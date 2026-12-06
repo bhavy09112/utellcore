@@ -72,14 +72,12 @@ which is why a VLM-only value never becomes a `value` at all.
 Slip line quantities and crate-label fields are merged only into rows/labels already found by OCR and matched on SKU / serial / PO;
 the VLM never creates a row, a label, or a read where OCR saw nothing in a table.
 
-## Known limitation (pre-existing engine policy, found while testing)
+## Previously found limitation (fixed)
 
-`install.py` (`serial_confirmed`, about line 343) treats a serial read as confirmed when `tag` independently matched AND the read
-value exactly equals a registered serial, **regardless of the read's level**. So when both OCR engines read the registered serial,
-a tag line also matches, and the vision reader then *contradicts* (level DISAGREE), the tool still returns PROCEED, exactly as it
-already does for a plain OCR-vs-OCR DISAGREE with no vision reader. Without an independent tag (many plates have none) the same
-contradiction ends in `NEEDS_HUMAN_REVIEW` (tested). If a contradicting vision reader must always force review, add
-`and lvs != "DISAGREE"` to that condition; that file is outside this milestone's scope, so it was not changed.
+While testing this milestone we found that `install.py` (`serial_confirmed`) treated a serial as confirmed when the tag matched and the
+read equalled a registered serial *regardless of the read's level*, so a vision-reader (or OCR-vs-OCR) DISAGREE could still end in
+PROCEED. This is fixed: a DISAGREE serial never confirms identity, FAT release stays UNKNOWN (`SERIAL_UNCONFIRMED`) and the verdict is
+`NEEDS_HUMAN_REVIEW`. Regression tests: `tests/test_hardening.py`.
 
 ## Environment variables
 

@@ -11,7 +11,7 @@ from typing import Any
 
 from .engine import (T_HOLD, T_PROCEED, Engine, composite, parse_when, quality_factor)
 from .reads import engine_values, level, to_int, trust, usable
-from .schemas import (Action, CheckResult, ChecklistItem, Citation, ConfidenceBreakdown, InstallResult, NextObservation, Resolution, Reversibility)
+from .schemas import (Action, CheckResult, ChecklistItem, Citation, ConfidenceBreakdown, GuidedRetake, InstallResult, NextObservation, Resolution, Reversibility)
 from .retake import attach as attach_retakes, make as make_retake, quality_reason
 from .util import alnum_key, confusable_distance, confusable_key, validate_synthetic_id
 
@@ -19,6 +19,16 @@ REQUIRED = ("IDENTITY", "SPEC", "SUBMITTAL_STATUS", "FAT_RELEASE", "LOCATION", "
 _SER_BASE = {"EXACT2": 1.0, "PASS2": 0.95, "CONF2": 0.9, "SINGLE": 0.6, "DISAGREE": 0.35}
 _TAG_REL = {"EXACT2": 1.0, "PASS2": 0.95, "CONF2": 0.95, "SINGLE": 0.9, "DISAGREE": 0.4}
 _MODEL_REL = {"EXACT2": 1.0, "PASS2": 0.95, "CONF2": 0.9, "SINGLE": 0.9, "DISAGREE": 0.3}
+_SPEC_LINE = {"model": "MODEL", "voltage_v": "VOLTS", "freq_hz": "HZ", "capacity": "CAPACITY", "weight_kg": "WEIGHT"}
+_DUAL_RE = re.compile(r"^\s*(\d{2,4})\s*V?\s*(?:/\s*(\d{2,4})\s*V?\s*)+$", re.I)
+
+
+def _rating_set(value) -> set[int]:
+    """'230/400' or '380/415 V' -> {230, 400} / {380, 415}: a dual-rated plate. Anything else -> set() (single value)."""
+    s = str(value or "")
+    if "/" not in s or not _DUAL_RE.match(s):
+        return set()
+    return {int(x) for x in re.findall(r"\d{2,4}", s)}
 
 
 # ============================================================ identity
@@ -346,6 +356,7 @@ def run(eng: Engine, image: str | None, zone_id: str | None, device_id: str | No
 
     # ---- SPEC (against the *approved* submittal revision, text taken from the PDF when available)
     corr_agree, corr_total = 0, 0
+    dual_rated = None             # (plate voltage string, approved voltage) when a dual-rated plate matched
     if asset:
         cur = store.current_rev(asset["submittal_id"])
         item, src = store.submittal_item(asset["submittal_id"], cur["rev"], asset["model"]) if cur else (None, "none")
@@ -366,6 +377,7 @@ def run(eng: Engine, image: str | None, zone_id: str | None, device_id: str | No
                     comp[0] = (comp[0][0], comp[0][1], comp[0][1], comp[0][3])
             fails, unk, oks = [], [], []
             fail_vals = {}
+            weak: list[tuple[str, Any, Any]] = []      # contradicting reads from ONE engine only: never a HOLD, never a PASS
             for name, exp, got, rd in comp + optional:
                 req = (name, exp, got, rd) in comp
                 if exp in (None, ""):          # no approved value on record: a plate read can never match nothing
@@ -377,11 +389,21 @@ def run(eng: Engine, image: str | None, zone_id: str | None, device_id: str | No
                         unk.append(name)
                     continue
                 corr_total += 1
-                tol_ok = (abs(got - exp) <= 0.1 * exp) if name == "weight_kg" else (got == exp)
+                vset = _rating_set(rd.value) if name == "voltage_v" else set()
+                if len(vset) > 1:              # dual-rated plate ('230/400'): a match only if the approved value is a member
+                    tol_ok = exp in vset
+                    if tol_ok:
+                        dual_rated = (rd.value, exp)
+                else:
+                    tol_ok = (abs(got - exp) <= 0.1 * exp) if name == "weight_kg" else (got == exp)
                 if tol_ok:
                     oks.append(name); corr_agree += 1
-                elif level(rd) == "DISAGREE":
+                elif level(rd) not in ("EXACT2", "PASS2", "CONF2"):
+                    # SINGLE (or DISAGREE) contradicting read: one engine's view (often a truncated / glared string) is not
+                    # enough to stop work, and it is certainly not a match -> INSUFFICIENT_EVIDENCE + guided retake.
+                    weak.append((name, rd, exp))
                     unk.append(name)
+                    corr_total -= 1            # treated like an unreadable field: neither agreement nor contradiction
                 else:
                     fails.append(f"{name}: plate {rd.value} vs approved {exp}")
                     fail_vals[name] = got
@@ -405,8 +427,24 @@ def run(eng: Engine, image: str | None, zone_id: str | None, device_id: str | No
                         break
             elif unk:
                 st, why = "UNKNOWN", "Unreadable / unreliable on the plate: " + ", ".join(unk) + " (a missing read is not a match)."
+                if weak:
+                    spec_code = "INSUFFICIENT_EVIDENCE"
+                    why += (" Single-engine mismatch: " + "; ".join(f"{n}: plate {r.value} vs approved {e} (read by one engine only)" for n, r, e in weak)
+                            + ". One reader's string is not enough to stop work, and it is not a match either; retake that line.")
             else:
                 st, why = "PASS", "Model, voltage and frequency on the plate match the approved submittal."
+            if fails and weak:
+                why += " Also unconfirmed (one engine only): " + ", ".join(n for n, _, _ in weak) + "."
+            if dual_rated and st != "FAIL":
+                why += f" Dual-rated plate ({dual_rated[0]} V includes the approved {dual_rated[1]} V): confirm the connection configuration on site."
+            if weak and not fails:
+                n0, r0, _ = weak[0]
+                lbl = _SPEC_LINE.get(n0, n0)
+                retakes.append(GuidedRetake(
+                    needed_shot="nameplate_closeup", reason_code="LOW_RES", image_id=img_id,
+                    target_bbox=[int(v) for v in r0.bbox] if getattr(r0, "bbox", None) else None, resolves=["CHK-SPEC"],
+                    worker_instruction=(f"The {lbl} line was read by only one reader and does not match the records: step closer and "
+                                        f"shoot just the {lbl} line square-on, flash off, tilted slightly so there is no glare.")))
             if spec_bridge:
                 why += f" Plate model {f['model'].value} equals {asset['model']} through alias bridge {spec_bridge[0]} ({spec_bridge[1]}={spec_bridge[2]})."
             checks.append(CheckResult(
@@ -804,6 +842,11 @@ def run(eng: Engine, image: str | None, zone_id: str | None, device_id: str | No
             cl.append(ChecklistItem(item_id="CL-SUBSTITUTION", text="Confirm with the engineer of record whether an RFI / substitution approval exists outside the loaded records.",
                                     applies_to=subst["slot"], basis="An off-system approval would not be visible to the engine."))
         out.human_checklist = cl
+    if dual_rated:
+        out.human_checklist = [*out.human_checklist, ChecklistItem(
+            item_id="CL-DUAL-VOLTAGE", applies_to=tag,
+            text=f"Dual-rated plate ({dual_rated[0]} V): confirm on site that {tag or 'the unit'} is connected for the approved {dual_rated[1]} V.",
+            basis="The plate lists several voltages; which one the unit is wired for is a physical connection SiteProof cannot see.")]
     eng.attach_intake(out, shots)
     attach_retakes(out, retakes)
     engines = list(getattr(obs, "engines_used", []) or []) or sorted({e for r in f.values() for e in (r.engines or {})})

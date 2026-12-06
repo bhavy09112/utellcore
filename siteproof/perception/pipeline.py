@@ -13,8 +13,8 @@ from .fuse import empty_read, fuse, gate_decision, merge_vlm
 from .normalize import confusable_key
 from .parse_label import LABEL_FIELDS, cluster_slots, parse_label, split_labels
 from .parse_plate import parse_plate
-from .parse_slip import (cells_for, column_lefts, find_header, header_fields, is_table_row, row_text, rows_of,
-                         table_value)
+from .parse_slip import (cells_for, column_lefts, find_header, header_fields, header_pairs, is_table_row, row_text,
+                         rows_of, table_value)
 from .privacy import guard, load_image
 from .quality import assess, glare_near, quality_factor
 from .types import PLATE_FIELDS, CargoObs, Label, PlateObs, PreparedImage, Privacy, Quality, Read, SlipLine, SlipObs
@@ -316,7 +316,23 @@ def perceive_slip(image) -> SlipObs:
                         src = next((i for i in row if v.replace(" ", "") in tx.get(i, "").upper().replace(" ", "")), row[0])
                         hits[k] = (v, src)
             per[eng][mode] = hits
+    # geometric label/value pairs (a PO printed in a box UNDER its label, see READER_GENERALIZATION.md 'Hook'): fill only
+    # keys that the strict KEY: VALUE parser found in NO engine / pass, so a strict value always wins. Values are the OCR
+    # text of that engine / pass only (nothing is completed or invented).
+    strict = {k for e in per for m in per[e] for k in per[e][m]}
+    paired: set[str] = set()
+    for eng in ran:
+        for mode in MODES:
+            tx = _texts(slots, eng, mode)
+            for k, hit in header_pairs([(i, t) for i, t in tx.items() if t], geom).items():
+                if k not in strict:
+                    per[eng][mode].setdefault(k, hit)
+                    paired.add(k)
     hdr = {k: _fuse_field(per, k, slots, ran, work, qf, glare_check=False) for k in ("po_number", "slip_no", "vendor", "date")}
+    for k in paired:                   # value came ONLY from geometric pairing: flag it and keep confidence conservative
+        if k in hdr and hdr[k].value:
+            hdr[k].notes.append("header_pair_geometric")
+            hdr[k].conf = round(min(hdr[k].conf, 0.85) * 0.9, 3)
     # line table
     lines: list[SlipLine] = []
     texts_any = {i: (s.text("rapidocr") or s.text("tesseract")) for i, s in enumerate(slots)}

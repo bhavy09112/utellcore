@@ -46,9 +46,14 @@ Package: `siteproof/perception/`. Public API (SPEC.md "Perception contract", unc
    * Confidence multipliers: x0.75 for confusable-only agreement, x0.55 for a single-engine read, x0.3 for
      disagreement, x0.4 for glare overlapping the field. If only one engine is available, conf is capped at 0.80.
    * `Read.notes` explains every penalty, e.g. `engines_disagree`, `key_visible_value_unreadable`, `glare_overlap:0.82`.
-7. **Optional VLM** (`vlm.py`, OFF unless `SITEPROOF_VLM=claude`). A blind read with `claude-sonnet-5-5`: the prompt
-   lists field names only and never any expected value. Its value is added as `engines["vlm"]`; disagreement lowers
-   conf. The client is injectable (`set_vlm_client`) and is unit-tested with a fake. It was not run on the dev box (no key).
+7. **Optional vision reader** (`vlm.py`, gated, OFF by default; full description in `docs/VISION_READER.md`). It is
+   called only when the deterministic gate fires (engines disagree on, or are unsure of, a critical identifier on a
+   good-quality image), at most a budgeted number of times per tool call. Provider via `SITEPROOF_VLM_PROVIDER`
+   (`claude` / `gemini` / `mock` / `off`; with no API key set it stays off), model via `SITEPROOF_VLM_MODEL` /
+   `SITEPROOF_VLM_GEMINI_MODEL`, budget via `SITEPROOF_VLM_MAX_CALLS_PER_RUN` / `SITEPROOF_VLM_MAX_USD_PER_RUN`;
+   `SITEPROOF_VLM=claude` is a legacy alias, still gated. The prompt is fixed and never contains an expected value. Its
+   value enters fusion as engine `vlm:<provider>`: it can break a tie at most to CONF2, a contradiction stays DISAGREE,
+   and a vision-only value is advisory (`Read.value` stays empty). Tested only against mocks: NOT live-tested.
 
 ## Results on the synthetic media set (30 images, `uv run python tests/test_perception.py`)
 

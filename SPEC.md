@@ -101,9 +101,12 @@ def ocr_engines_available() -> list[str]
   regions are blurred in the working copy (original never stored), EXIF stripped, `Privacy` reported. Provide a unit test
   with a stubbed detector proving redaction blurs the box.
 * `confusable_key`: uppercase, drop spaces/hyphens/dots, map O,Q,D,@->0 ; I,L,|,!->1 ; S->5 ; B->8 ; Z->2 ; G->6.
-* Optional third reader (OFF by default, no key available on dev box): `SITEPROOF_VLM=claude` runs a BLIND read with the
-  Anthropic API (model id `claude-sonnet-5-5`), prompt must NOT include any expected value. Implement behind a clean
-  interface `siteproof/perception/vlm.py` with a mockable client; unit-test with a fake client; never required.
+* Optional third reader (gated, OFF by default, NOT live-tested; see `docs/VISION_READER.md`): `siteproof/perception/vlm.py`
+  is called only when the deterministic gate fires on a critical identifier, within a per-call budget. Provider via
+  `SITEPROOF_VLM_PROVIDER` (`claude` / `gemini` / `mock` / `off`; off when no API key is set), model via `SITEPROOF_VLM_MODEL`
+  / `SITEPROOF_VLM_GEMINI_MODEL`, budget via `SITEPROOF_VLM_MAX_CALLS_PER_RUN` / `SITEPROOF_VLM_MAX_USD_PER_RUN`
+  (`SITEPROOF_VLM=claude` is a legacy alias). Fixed BLIND prompt, never any expected value; its value is graded like any
+  other engine (tie-break at most CONF2, never required). Unit-tested with mocks only.
 * Latency: record per-call wall ms in `Read`-independent `PlateObs.timing_ms` (dict). Keep one RapidOCR instance (lazy singleton).
 
 ## Media dataset (worker B renders images -> `data/helios/media/`, worker A everything else)

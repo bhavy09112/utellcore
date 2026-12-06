@@ -156,7 +156,8 @@ SLIP_SPECS = (
 def header_pairs(view: list[tuple[int, str]], geom: dict[int, dict]) -> dict[str, tuple[str, int]]:
     """Geometric slip header fields: a label box ('Order No.', 'PO', 'Bestell-Nr.', 'Delivery note no.') paired with the
     value box to its right or directly below it (layout.pair_fields). For ONE engine/pass; geometry shared.
-    Not wired into perceive_slip yet (see docs/READER_GENERALIZATION.md, 'hook')."""
+    Used by perceive_slip only for keys the strict header parser found in no engine/pass (flagged
+    'header_pair_geometric', confidence capped)."""
     return layout.pair_fields(view, geom, specs=SLIP_SPECS, upper=U)
 
 
