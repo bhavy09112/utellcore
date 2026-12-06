@@ -49,6 +49,59 @@ def parse_when(s: str | None, default_hour: int = 12) -> datetime | None:
     return d.replace(tzinfo=None)    # all project times are IST; compare naive
 
 
+# ---------------------------------------------------------------- Milestone 3: machine-readable evidence states
+# CheckResult.status stays PASS/FAIL/UNKNOWN (backward compatible); evidence_state splits UNKNOWN into
+# INSUFFICIENT_EVIDENCE (unreadable / missing / stale / conflicting) and UNLISTED_ENTITY (readable, but not in the records).
+UNLISTED_CODES = {"UNLISTED_ENTITY", "UNAPPROVED_SUBSTITUTION", "UNLISTED_PO", "UNLISTED_QUERY", "ZONE_ANCHOR_UNKNOWN"}
+_TOP_CODES = {"PRIVACY_REJECTED", "CITATION_INTEGRITY_FAILURE", "CONFIDENCE_BELOW_THRESHOLD", "CONFIDENCE_BELOW_PROCEED_THRESHOLD",
+              "POSSIBLE_HOLD_LOW_CONFIDENCE", "SLIP_UNREADABLE", "LINE_UNREADABLE", "UNLISTED_PO", "UNLISTED_ENTITY", "IDENTITY_AMBIGUOUS",
+              "UNREADABLE_PLATE", "UNBOUND_TAG", "TAG_BINDING_AMBIGUOUS", "NO_ASR_BACKEND", "NO_EVENT_FOUND", "UNRESOLVED_REFERENT",
+              "UNLISTED_QUERY", "DECISION_CONFLICTS_WITH_RECORDS", "UNAPPROVED_SUBSTITUTION"}
+
+
+def _default_code(chk: CheckResult) -> str:
+    if chk.status == "PASS":
+        return "CONSISTENT_WITH_RECORD"
+    if chk.status == "FAIL":
+        return f"{chk.category}_CONTRADICTS_RECORD"
+    ex = (chk.explanation or "").lower()
+    if "stale" in ex or "days old" in ex or "half-life" in ex:
+        return "STALE_EVIDENCE"
+    if "disagree" in ex or "conflict" in ex or "contradict" in ex:
+        return "CONFLICTING_EVIDENCE"
+    if "unreadable" in ex or "not read" in ex or "could not be read" in ex:
+        return "UNREADABLE"
+    return "INSUFFICIENT_EVIDENCE"
+
+
+def label_evidence_states(res: ToolResult) -> None:
+    """Fill reason_code / evidence_state on every check (explicit values set by a tool win) and the top-level summary."""
+    for chk in res.checks:
+        chk.reason_code = chk.reason_code or _default_code(chk)
+        if chk.evidence_state is None:
+            chk.evidence_state = {"PASS": "PASS", "FAIL": "FAIL"}.get(chk.status) or (
+                "UNLISTED_ENTITY" if chk.reason_code in UNLISTED_CODES else "INSUFFICIENT_EVIDENCE")
+    order = {"FAIL": 0, "UNLISTED_ENTITY": 1, "INSUFFICIENT_EVIDENCE": 2}
+    codes = list(res.confidence.reason_codes)
+    hr = res.confidence.handoff_reason
+    if hr in _TOP_CODES and res.verdict != "PROCEED" and hr not in codes:
+        codes.insert(0, hr)
+    for chk in sorted((c for c in res.checks if c.evidence_state != "PASS"), key=lambda c: order.get(c.evidence_state, 3)):
+        if chk.reason_code not in codes:
+            codes.append(chk.reason_code)
+    res.confidence.reason_codes = codes
+    if res.verdict == "HOLD":
+        res.confidence.evidence_state = "FAIL"
+    elif res.verdict == "NEEDS_HUMAN_REVIEW":
+        unl = any(c.evidence_state == "UNLISTED_ENTITY" for c in res.checks) or hr in UNLISTED_CODES
+        res.confidence.evidence_state = "UNLISTED_ENTITY" if unl else "INSUFFICIENT_EVIDENCE"
+    elif res.verdict == "PROCEED_WITH_NOTES":     # signed with footnotes: report the worst footnote, not a blanket PASS
+        worst = min((c.evidence_state for c in res.checks if c.evidence_state != "PASS"), key=lambda s_: order.get(s_, 3), default="PASS")
+        res.confidence.evidence_state = worst
+    else:
+        res.confidence.evidence_state = "PASS"
+
+
 class Engine:
     def __init__(self, store: Store | None = None, ledger: Ledger | None = None, db_path: str | None = None,
                  perceive: dict[str, Any] | None = None):
@@ -177,6 +230,7 @@ class Engine:
                 res.confidence.human_handoff_required = True
                 res.confidence.handoff_reason = "CITATION_INTEGRITY_FAILURE"
                 res.summary = "Citation integrity gate removed unverifiable sources; escalated. " + res.summary
+        label_evidence_states(res)
         res.record_as_of = self.store.project["as_of"]
         res.telemetry = Telemetry(models_used=models, latency_ms=round((time.perf_counter() - t0) * 1000, 1),
                                   stages_ms={k: round(v, 1) for k, v in stages.items()}, active_project=self.store.project.get("project_id"))

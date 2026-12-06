@@ -7,11 +7,12 @@ from pydantic import BaseModel, Field
 
 Verdict = Literal["PROCEED", "PROCEED_WITH_NOTES", "HOLD", "NEEDS_HUMAN_REVIEW"]
 Tri = Literal["PASS", "FAIL", "UNKNOWN"]
+EvidenceState = Literal["PASS", "FAIL", "INSUFFICIENT_EVIDENCE", "UNLISTED_ENTITY"]   # UNKNOWN splits into the last two
 Grade = Literal["A", "B", "C", "D", "U"]   # A two independent sources / B one direct reliable read / C record only / D reported / U unknown
 
 
 class Citation(BaseModel):
-    source_type: str = Field(description="PURCHASE_ORDER | SUBMITTAL | FAT_REPORT | DRAWING | EQUIPMENT_SCHEDULE | SCHEDULE_TASK | FIELD_REPORT | ZONE | SITE_PHOTO | PACKING_SLIP | AUDIO | LEDGER | SUPPLIER_HISTORY | ANCHOR (decoded QR/AprilTag: id=image, ref=payload + bbox) | TAG_BINDING (id=gate tag, ref=ledger seq)")
+    source_type: str = Field(description="PURCHASE_ORDER | SUBMITTAL | FAT_REPORT | DRAWING | EQUIPMENT_SCHEDULE | SCHEDULE_TASK | FIELD_REPORT | ZONE | SITE_PHOTO | PACKING_SLIP | AUDIO | LEDGER | SUPPLIER_HISTORY | ANCHOR (decoded QR/AprilTag: id=image, ref=payload + bbox) | TAG_BINDING (id=gate tag, ref=ledger seq) | CHANGE_ORDER (id=CO, ref=superseded revision) | ALIAS_BRIDGE (id=bridge row, ref=exact key used)")
     id: str
     ref: str = Field(description="line / page+row / grid / bbox / time span inside the source")
     quote: str | None = None
@@ -28,6 +29,18 @@ class CheckResult(BaseModel):
     evidence_grade: Grade = "U"
     confidence: float = Field(ge=0, le=1, default=0.0)
     citations: list[Citation] = []
+    reason_code: str | None = Field(default=None, description="machine-readable cause, e.g. SUPERSEDED_SUBMITTAL_REVISION, UNLISTED_ENTITY, STALE_EVIDENCE")
+    evidence_state: EvidenceState | None = Field(default=None, description="PASS / FAIL / INSUFFICIENT_EVIDENCE (unreadable, missing, stale, conflicting) / "
+                                                                       "UNLISTED_ENTITY (clearly readable identifier not in the loaded records)")
+
+
+class ChecklistItem(BaseModel):
+    """A confirmation only a person on site can give. SiteProof does NOT detect damage or count cartons automatically."""
+    item_id: str
+    text: str
+    applies_to: str | None = None
+    basis: str = Field(default="", description="why this is asked (e.g. 'clerk count is grade D', 'damage is never auto-detected')")
+    confirmed: bool | None = Field(default=None, description="always None in tool output: set by the human")
 
 
 class ConfidenceBreakdown(BaseModel):
@@ -38,6 +51,8 @@ class ConfidenceBreakdown(BaseModel):
     formula: str = "0.40*obs + 0.35*link + 0.25*corrob"
     human_handoff_required: bool
     handoff_reason: str | None = None
+    reason_codes: list[str] = Field(default=[], description="machine-readable codes of every non-PASS check, most severe first (handoff_reason is kept for compatibility)")
+    evidence_state: EvidenceState | None = Field(default=None, description="overall evidence state behind the verdict")
 
 
 class Action(BaseModel):
@@ -194,6 +209,7 @@ class ToolResult(BaseModel):
     evidence_summary: list[ImageEvidence] = Field(default=[], description="per shot: selected frame, privacy guard, quality metrics, decoded anchors")
     guided_retake: GuidedRetake | None = Field(default=None, description="the single most useful retake when an input was unreadable / occluded / missing an anchor")
     guided_retakes: list[GuidedRetake] = []
+    human_checklist: list[ChecklistItem] = Field(default=[], description="explicit confirmations a person must give (damage, carton count...): never automated")
     citation_integrity: Literal["ALL_VERIFIED", "UNVERIFIED_REMOVED"] = "ALL_VERIFIED"
     removed_citations: int = 0
     handoff_id: str | None = None

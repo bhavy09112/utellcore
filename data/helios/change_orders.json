@@ -1,0 +1,25 @@
+[
+  {
+    "co_id": "CO-HEL-007",
+    "date": "2026-10-14",
+    "status": "EXECUTED",
+    "title": "Chiller supply voltage confirmed 415 V / 50 Hz (utility letter UL-118, synthetic)",
+    "affects": {
+      "submittal_id": "SUB-23-6400",
+      "superseded_rev": "R1",
+      "new_rev": "R2",
+      "po_id": "PO-2026-0814",
+      "po_lines": [
+        1,
+        2
+      ]
+    },
+    "change": {
+      "voltage_v": {
+        "from": "380",
+        "to": "415"
+      }
+    },
+    "note": "Units built to R1 (380 V) are non-conforming even though model and PO line are unchanged."
+  }
+]

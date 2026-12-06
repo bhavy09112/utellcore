@@ -196,3 +196,8 @@ class Ledger:
                                                        "observed_at": (r["date"] + "T09:00:00+05:30") if r.get("date") else None,
                                                        "source": r.get("source") or f"signed gate receipt {r['receipt_id']} (slip {r['slip_no']})", "seeded": True}, actor="SEED")
             self.append("RECEIPT_SEEDED", r["po_id"], {"receipt_id": r["receipt_id"], "po_line": r["po_line"], "qty": r["qty"]}, actor="SEED")
+            if r.get("gate_tag") and len(r["serials"]) == 1:   # gate tag stuck on at that signed receipt (one unit -> one tag)
+                s = r["serials"][0]
+                self.bind_tag(r["gate_tag"], r["po_id"], r["po_line"], self.store.serial_to_tag.get(s), s,
+                              {"receipt_id": r["receipt_id"], "slip_no": r.get("slip_no"), "gate_id": r.get("gate"), "basis": f"signed gate receipt {r['receipt_id']}", "seeded": True},
+                              actor="SEED")

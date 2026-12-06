@@ -30,6 +30,8 @@
         "rev": "R2",
         "status": "APPROVED",
         "file": "SUB-23-6400_R2.pdf",
+        "supersedes": "R1",
+        "change_order": "CO-HEL-007",
         "items": [
           {
             "model": "HT-AC250",

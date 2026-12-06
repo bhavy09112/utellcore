@@ -167,7 +167,7 @@ def run(eng: Engine, audio: str | None, transcript: str | None, device_id: str |
                 if dz:
                     ev.entities["destination_zone"] = dz
                 ev.t_end, ev.text = s["t1"], ev.text + " " + s["text"]
-                ev.citations.append(Citation(source_type="AUDIO", id=afile, ref=f"{s['t0']:.1f}-{s['t1']:.1f}s", quote=s["text"]))
+                ev.citations.append(Citation(source_type="AUDIO", id=afile, ref=(f"{s['t0']:.1f}-{s['t1']:.1f}s" if s["t0"] is not None else "text"), quote=s["text"]))
             prev_ents = ents if (ents["tags"] or ents["po"]) else prev_ents
             continue
         carried = False
@@ -194,8 +194,10 @@ def run(eng: Engine, audio: str | None, transcript: str | None, device_id: str |
         prev_ents = ents
 
     # ---- reconcile each event with the records
+    codes: dict[str, str] = {}
     for ev in events:
         if ev.type == "UNRESOLVED":
+            codes[ev.event_id] = "UNRESOLVED_REFERENT"
             continue
         tags, po, line = ev.entities.get("tags", []), ev.entities.get("po"), ev.entities.get("line")
         if ev.type == "RELOCATION":
@@ -204,8 +206,17 @@ def run(eng: Engine, audio: str | None, transcript: str | None, device_id: str |
                 dz = ev.entities.get("destination_zone")
                 ev.linked_tasks.append(a["install_task_id"])
                 ev.citations += [c for c in [store.cite_drawing(tg), store.cite_schedule(tg)] if c]
+                zrec = store.zones.get(dz) or {}
+                sc = store.storage_class(a.get("po_id"), a.get("po_line"))
+                if dz and zrec.get("kind") in ("laydown", "staging", "gate") and zrec.get("covered") is not True and store.needs_cover(a.get("po_id"), a.get("po_line")):
+                    ev.status = "CONFLICTS_WITH_RECORDS"
+                    codes[ev.event_id] = "LAYDOWN_UNCOVERED_ZONE"
+                    ev.entities["storage_class"] = sc
+                    ev.conflicts.append(f"{tg} is moisture-sensitive (PO storage_class {sc}) but {dz} ({zrec.get('name')}) is not covered.")
+                    ev.citations.append(store.cite_po(a["po_id"], int(a["po_line"])))
                 if dz and store.zones[dz]["kind"] == "install" and dz != a["zone_id"]:
                     ev.status = "CONFLICTS_WITH_RECORDS"
+                    codes[ev.event_id] = "RELOCATION_CONFLICTS_WITH_DRAWING"
                     ev.conflicts.append(f"{tg} is approved for {a['zone_id']} (grid {a['grid']}), not {dz}.")
                     fr = store.fat.get(a["serial"])
                     if fr and fr["status"] != "SIGNED_RELEASED":
@@ -230,6 +241,7 @@ def run(eng: Engine, audio: str | None, transcript: str | None, device_id: str |
                 ev.citations.append(store.cite_task(a["install_task_id"]))
                 if tk and tk.get("rigging_booked"):
                     ev.status = "CONFLICTS_WITH_RECORDS"
+                    codes[ev.event_id] = "HOLD_NOT_IN_SCHEDULE"
                     ev.conflicts.append(f"Schedule still shows '{tk['name']}' starting {tk['start']} with crane booking {tk['rigging_booked']['booking_id']}; the hold is not in the system.")
                 elif tk:
                     ev.conflicts.append(f"Hold applies to {tk['task_id']} (no rigging booked yet).")
@@ -251,6 +263,7 @@ def run(eng: Engine, audio: str | None, transcript: str | None, device_id: str |
                     start = parse_when(tk["start"])
                     if start and when > start.date():
                         ev.status = "CONFLICTS_WITH_RECORDS"
+                        codes[ev.event_id] = "DELAY_AFTER_TASK_START"
                         ev.linked_tasks.append(tk["task_id"])
                         ev.conflicts.append(f"Reported arrival {when} is after {tk['task_id']} '{tk['name']}' start {tk['start'][:10]}.")
                         ev.citations.append(store.cite_task(tk["task_id"]))
@@ -261,6 +274,7 @@ def run(eng: Engine, audio: str | None, transcript: str | None, device_id: str |
                 ev.linked_tasks.append(store.assets[tg]["install_task_id"])
                 ev.citations.append(store.cite_schedule(tg))
                 ev.conflicts.append(f"Damage reported on {tg} (S/N {store.assets[tg]['serial']}); inspection required before it is released. Reported verbally, not photographed.")
+                codes[ev.event_id] = "DAMAGE_REPORTED_UNVERIFIED"
         for c in list(ev.citations):
             pass
     # ---- results
@@ -286,6 +300,15 @@ def run(eng: Engine, audio: str | None, transcript: str | None, device_id: str |
     actions = []
     nobs = []
     for e in conflicts:
+        if e.type == "RELOCATION" and e.entities.get("storage_class"):
+            tg0 = (e.entities.get("tags") or [None])[0]
+            a0 = store.assets.get(tg0) if tg0 else None
+            wt = float(a0["weight_kg"]) if a0 and str(a0.get("weight_kg") or "").replace(".", "", 1).isdigit() else None
+            from .delivery import _zone
+            mz, why = _zone(store, a0["description"] if a0 else "", a0["model"] if a0 else None, wt, True)
+            actions.append(Action(action_code="MOVE_TO_COVERED_ZONE", owner_role="YARD_LEAD", priority="IMMEDIATE", requires_human_approval=True,
+                                  instruction=f"Verify where {tg0} really is; if it is in {e.entities.get('destination_zone')}, move it to {mz or 'a covered zone in crane reach'} before weather exposure. {why}",
+                                  payload={"event_id": e.event_id, "tag": tg0, "reported_zone": e.entities.get("destination_zone"), "to_zone": mz}))
         if e.type == "RELOCATION":
             actions.append(Action(action_code="CONFIRM_OR_REVERSE_RELOCATION", owner_role="MEP_SUPERINTENDENT", priority="IMMEDIATE", requires_human_approval=True,
                                   instruction="Confirm the move with the planner before the unit is set: " + " ".join(e.conflicts[:2]), payload={"event_id": e.event_id, "tags": e.entities.get("tags")}))
@@ -312,6 +335,14 @@ def run(eng: Engine, audio: str | None, transcript: str | None, device_id: str |
     # per-check citations mirror the event citations (gated below with the events)
     for chk, e in zip(out.checks, events):
         chk.citations = list(e.citations)
+        chk.reason_code = codes.get(e.event_id) or ("REPORTED_CONSISTENT" if e.status == "CONSISTENT" else None)
+    from .schemas import ChecklistItem
+    out.human_checklist = [ChecklistItem(item_id=f"CL-{e.event_id}", text=f"Inspect and photograph the reported damage on {', '.join(e.entities.get('tags') or [])}.",
+                                         applies_to=", ".join(e.entities.get("tags") or []), basis="A spoken damage report is grade D; damage is never auto-detected.")
+                           for e in real if e.type == "DAMAGE_REPORT"]
+    out.human_checklist += [ChecklistItem(item_id=f"CL-{e.event_id}-LOC", text=f"Confirm the actual location of {', '.join(e.entities.get('tags') or [])} with a placard photo; the voice note was logged as reported only.",
+                                          applies_to=", ".join(e.entities.get("tags") or []), basis="ledger location stays unconfirmed (grade D, reported_only)")
+                            for e in real if e.type == "RELOCATION"]
     out = eng.finish(out, ctx, t0, models + ["rules:event-extractor"], stages)
     subj = (real[0].entities.get("tags") or [real[0].entities.get("po")])[0] if real else None
     eng.maybe_handoff(out, subj, "MEP_SUPERINTENDENT", "HIGH" if verdict == "HOLD" else "NORMAL", {"events": [e.event_id for e in events]})

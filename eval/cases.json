@@ -751,5 +751,329 @@
   "expect_line_states": {},
   "why": "same photo on a fresh ledger: SP-0001 never bound -> UNBOUND_TAG",
   "suite": "M2"
+ },
+ {
+  "id": "S1-superseded-rev",
+  "slice": "10 M3 failure modes",
+  "tool": "check_install",
+  "args": {
+   "image": "scenarios/S1_CH03_rev1_380V.jpg"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {
+   "SPEC": "FAIL"
+  },
+  "expect_line_states": {},
+  "why": "CH-03 plate = R1 values (380 V); CO-HEL-007 superseded R1 with R2 (415 V)",
+  "expect_reason_codes": [
+   "SUPERSEDED_SUBMITTAL_REVISION"
+  ],
+  "expect_citations": [
+   "SUBMITTAL:SUB-23-6400 R1",
+   "SUBMITTAL:SUB-23-6400 R2",
+   "CHANGE_ORDER:CO-HEL-007"
+  ],
+  "suite": "M3"
+ },
+ {
+  "id": "S2-cumulative-over",
+  "slice": "10 M3 failure modes",
+  "tool": "check_delivery",
+  "args": {
+   "slip_image": "scenarios/S2b_slip_CRAH4.jpg",
+   "manual_counts": {
+    "1": 4
+   },
+   "driver_id": "DRV-SYN-22"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {},
+  "expect_line_states": {
+   "1": "OVER_PO"
+  },
+  "why": "truck 1 (6 CRAH, committed) takes the ledger to 10/12; truck 2 brings 4 -> 14 > 12",
+  "expect_reason_codes": [
+   "OVER_PO_DELIVERY"
+  ],
+  "expect_actions": [
+   "DO_NOT_SIGN_OVER_DELIVERY"
+  ],
+  "setup": [
+   {
+    "tool": "check_delivery",
+    "args": {
+     "slip_image": "scenarios/S2a_slip_CRAH6.jpg",
+     "manual_counts": {
+      "1": 6
+     },
+     "driver_id": "DRV-SYN-21",
+     "commit": true
+    }
+   }
+  ],
+  "suite": "M3"
+ },
+ {
+  "id": "S3-partial-phased",
+  "slice": "10 M3 failure modes",
+  "tool": "check_delivery",
+  "args": {
+   "slip_image": "scenarios/S2b_slip_CRAH4.jpg",
+   "manual_counts": {
+    "1": 4
+   },
+   "driver_id": "DRV-SYN-22"
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {},
+  "expect_line_states": {
+   "1": "PARTIAL_DELIVERY_LOGGED"
+  },
+  "why": "same truck 2 on a fresh ledger: 4 + 4 = 8 of 12, normal phasing (no false shortage)",
+  "suite": "M3"
+ },
+ {
+  "id": "S4-short-vs-slip",
+  "slice": "10 M3 failure modes",
+  "tool": "check_delivery",
+  "args": {
+   "slip_image": "scenarios/S2b_slip_CRAH4.jpg",
+   "manual_counts": {
+    "1": 3
+   },
+   "driver_id": "DRV-SYN-22"
+  },
+  "expect_verdict": "PROCEED_WITH_NOTES",
+  "expect_checks": {},
+  "expect_line_states": {
+   "1": "SHORT_VS_SLIP"
+  },
+  "why": "slip says 4, clerk counts 3",
+  "expect_reason_codes": [
+   "SHORT_SHIP_VS_SLIP"
+  ],
+  "expect_fields": {
+   "human_checklist.CL-COUNT-L1": true
+  },
+  "expect_actions": [
+   "DRAFT_VENDOR_SHORTAGE_CLAIM"
+  ],
+  "suite": "M3"
+ },
+ {
+  "id": "S5-alias-bridge",
+  "slice": "10 M3 failure modes",
+  "tool": "check_install",
+  "args": {
+   "image": "scenarios/S5_CRAH02_factory_model.jpg"
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {
+   "SPEC": "PASS"
+  },
+  "expect_line_states": {},
+  "why": "CRAH-02 plate prints factory model NX-90CW-415 only; bridge BR-CRAH90 maps it to NA-CRAH90",
+  "expect_citations": [
+   "ALIAS_BRIDGE:BR-CRAH90"
+  ],
+  "suite": "M3"
+ },
+ {
+  "id": "S6-partial-model",
+  "slice": "10 M3 failure modes",
+  "tool": "check_install",
+  "args": {
+   "image": "scenarios/S6_partial_model_taped_serial.jpg"
+  },
+  "expect_verdict": "NEEDS_HUMAN_REVIEW",
+  "expect_checks": {
+   "IDENTITY": "UNKNOWN"
+  },
+  "expect_line_states": {},
+  "why": "'NX-90' + painted-over serial fits 12 CRAHs: never a best guess",
+  "expect_reason_codes": [
+   "IDENTITY_AMBIGUOUS"
+  ],
+  "expect_fields": {
+   "confidence.evidence_state": "INSUFFICIENT_EVIDENCE"
+  },
+  "suite": "M3"
+ },
+ {
+  "id": "S7-or-equal",
+  "slice": "10 M3 failure modes",
+  "tool": "check_install",
+  "args": {
+   "image": "scenarios/S7_or_equal_substitute.jpg"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {
+   "SUBSTITUTION": "FAIL"
+  },
+  "expect_line_states": {},
+  "why": "Hexa HX-AC250 (260 TR) wearing CH-03's tag, no RFI/approval on record",
+  "expect_reason_codes": [
+   "UNAPPROVED_SUBSTITUTION"
+  ],
+  "expect_actions": [
+   "SUBMIT_RFI_SUBSTITUTION_REQUEST"
+  ],
+  "suite": "M3"
+ },
+ {
+  "id": "S8-tag-SP0042-mismatch",
+  "slice": "10 M3 failure modes",
+  "tool": "check_install",
+  "args": {
+   "image": "scenarios/S8_CH04_tag_SP0042.jpg"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {
+   "GATE_TAG": "FAIL"
+  },
+  "expect_line_states": {},
+  "why": "SP-0042 bound to CH-03 at receipt GR-0101; nameplate reads CH-04",
+  "expect_reason_codes": [
+   "TAG_NAMEPLATE_MISMATCH"
+  ],
+  "expect_citations": [
+   "TAG_BINDING:SP-0042"
+  ],
+  "suite": "M3"
+ },
+ {
+  "id": "S9-tag-unbound",
+  "slice": "10 M3 failure modes",
+  "tool": "check_install",
+  "args": {
+   "image": "scenarios/S9_CH03_tag_SP0077.jpg"
+  },
+  "expect_verdict": "NEEDS_HUMAN_REVIEW",
+  "expect_checks": {
+   "GATE_TAG": "UNKNOWN"
+  },
+  "expect_line_states": {},
+  "why": "SP-0077 never bound",
+  "expect_reason_codes": [
+   "UNBOUND_TAG"
+  ],
+  "suite": "M3"
+ },
+ {
+  "id": "S10-tag-SP0042-match",
+  "slice": "10 M3 failure modes",
+  "tool": "check_install",
+  "args": {
+   "image": "scenarios/S10_CH03_tag_SP0042.jpg"
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {
+   "GATE_TAG": "PASS"
+  },
+  "expect_line_states": {},
+  "why": "SP-0042 on CH-03: consistent (control)",
+  "suite": "M3"
+ },
+ {
+  "id": "S11-laydown-uncovered",
+  "slice": "10 M3 failure modes",
+  "tool": "check_delivery",
+  "args": {
+   "evidence": [
+    {
+     "type": "slip",
+     "images": [
+      "G2_slip.jpg"
+     ]
+    },
+    {
+     "type": "cargo_wide",
+     "images": [
+      "G2_cargo.jpg"
+     ]
+    },
+    {
+     "type": "zone_placard",
+     "images": [
+      "scenarios/S11_placard_YARD-C1.jpg"
+     ]
+    }
+   ],
+   "driver_id": "DRV-SYN-19"
+  },
+  "expect_verdict": "PROCEED_WITH_NOTES",
+  "expect_checks": {
+   "STORAGE_ENVIRONMENT": "FAIL"
+  },
+  "expect_line_states": {
+   "1": "PARTIAL_DELIVERY_LOGGED"
+  },
+  "why": "UPS (indoor_dry) set down in open YARD-C1: sign with footnote, move to covered YARD-B2",
+  "expect_reason_codes": [
+   "LAYDOWN_UNCOVERED_ZONE"
+  ],
+  "expect_actions": [
+   "MOVE_TO_COVERED_ZONE"
+  ],
+  "suite": "M3"
+ },
+ {
+  "id": "S12-voice-uncovered",
+  "slice": "10 M3 failure modes",
+  "tool": "log_site_note",
+  "args": {
+   "audio": "V6.wav",
+   "device_id": "DEV-SYN-06"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "voice: SWG-2A moved to open yard C1 (reported only, grade D)",
+  "expect_reason_codes": [
+   "LAYDOWN_UNCOVERED_ZONE"
+  ],
+  "expect_fields": {
+   "handoff_id": true
+  },
+  "expect_actions": [
+   "MOVE_TO_COVERED_ZONE"
+  ],
+  "suite": "M3"
+ },
+ {
+  "id": "S13-face-redacted",
+  "slice": "10 M3 failure modes",
+  "tool": "check_install",
+  "args": {
+   "image": "scenarios/S13_face_beside_plate.jpg"
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "synthetic face beside CH-03 plate: redacted before OCR, plate + placard still read",
+  "expect_fields": {
+   "privacy_guard.status": "REDACTED"
+  },
+  "suite": "M3"
+ },
+ {
+  "id": "S14-face-rejected",
+  "slice": "10 M3 failure modes",
+  "tool": "check_install",
+  "args": {
+   "image": "scenarios/S14_face_fills_frame.jpg"
+  },
+  "expect_verdict": "NEEDS_HUMAN_REVIEW",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "face fills the frame: rejected, guided retake",
+  "expect_reason_codes": [
+   "PRIVACY_REJECTED"
+  ],
+  "expect_fields": {
+   "guided_retake.reason_code": "PRIVACY_REJECTED",
+   "privacy_guard.status": "REJECTED"
+  },
+  "suite": "M3"
  }
 ]

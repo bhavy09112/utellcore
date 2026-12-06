@@ -1,0 +1,48 @@
+[
+  {
+    "bridge_id": "BR-CRAH90",
+    "engineering_model": "NA-CRAH90",
+    "vendor_skus": [
+      "NA-CRAH90-CW"
+    ],
+    "factory_models": [
+      "NX-90CW-415"
+    ],
+    "submittal_id": "SUB-23-8100",
+    "functional_tags": [
+      "CRAH-01",
+      "CRAH-02",
+      "CRAH-03",
+      "CRAH-04",
+      "CRAH-05",
+      "CRAH-06",
+      "CRAH-07",
+      "CRAH-08",
+      "CRAH-09",
+      "CRAH-10",
+      "CRAH-11",
+      "CRAH-12"
+    ],
+    "source": "Nordair cross-reference letter NA-XREF-004 (synthetic)"
+  },
+  {
+    "bridge_id": "BR-UPS1200",
+    "engineering_model": "VP-UPS1200",
+    "vendor_skus": [
+      "VP-UPS1200-415V50"
+    ],
+    "factory_models": [
+      "VPX-1200K-T3"
+    ],
+    "submittal_id": "SUB-26-3300",
+    "functional_tags": [
+      "UPS-01",
+      "UPS-02",
+      "UPS-03",
+      "UPS-04",
+      "UPS-05",
+      "UPS-06"
+    ],
+    "source": "Voltara catalogue cross-reference VP-XREF-12 (synthetic)"
+  }
+]

@@ -84,6 +84,7 @@ SCHEMAS: dict[str, dict[str, tuple[bool, list[str]]]] = {
         "submittal_id": (False, ["submittal", "submittal no", "submittal id", "submittal number"]),
         "revision": (False, ["revision", "rev", "po rev", "po revision", "co", "co rev", "co no", "change order", "change order no", "change order rev"]),
         "effective_date": (False, ["effective date", "co effective", "co effective date", "rev date", "revision date", "co date", "effective"]),
+        "storage_class": (False, ["storage class", "storage requirement", "storage req", "laydown class"]),
     },
     "submittals": {
         "submittal_id": (True, ["submittal", "submittal no", "submittal id", "submittal number", "sub no", "submittal ref"]),
@@ -700,11 +701,11 @@ class Importer:
                 vendor=sval(rec.get("vendor")), sku=sku, description=sval(rec.get("description")), qty_ordered=qty, uom=sval(rec.get("uom")),
                 promised_date=self._date(sh, row, rec, "promised_date"), tolerance_pct=tol, model=sval(rec.get("model")), serialized=ser,
                 submittal_id=sval(rec.get("submittal_id")), qty_received_prior=recd, received_serials=split_list(rec.get("received_serials")),
-                received_date=self._date(sh, row, rec, "received_date")))
+                received_date=self._date(sh, row, rec, "received_date"), storage_class=_storage_class(rec.get("storage_class"))))
         pos: dict[str, dict] = {}
         receipts: list[dict] = []
         revs_used: list[dict] = []
-        line_fields = ("sku", "description", "qty_ordered", "uom", "promised_date", "tolerance_pct", "model", "serialized", "submittal_id", "vendor")
+        line_fields = ("sku", "description", "qty_ordered", "uom", "promised_date", "tolerance_pct", "model", "serialized", "submittal_id", "vendor", "storage_class")
         tol_defaulted = False
         for (po, ln), revs in sorted(groups.items(), key=lambda kv: (kv[0][0], kv[0][1])):
             revs.sort(key=lambda r: r["order"])
@@ -752,6 +753,7 @@ class Importer:
                     "qty_ordered": merged["qty_ordered"], "uom": merged.get("uom"), "serialized": merged.get("serialized"),
                     "tolerance_pct": merged.get("tolerance_pct") if merged.get("tolerance_pct") is not None else 0,
                     "asset_tags": [], "submittal_id": merged.get("submittal_id"), "promised_date": merged.get("promised_date"),
+                    "storage_class": merged.get("storage_class"),
                     "revision_used": used["revision"], "fields_carried_forward": carried, "revision_history": history,
                     "source": f"{used['sheet'].label}:{used['row']}"}
             hdr = pos.setdefault(po, {"po_id": po, "vendor": None, "project_id": None, "status": None, "lines": [], "_vendors": set()})
@@ -1381,3 +1383,17 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def _storage_class(v) -> str | None:
+    """Optional PO column -> indoor_dry | covered | outdoor_ok. Unrecognised text stays None (unknown is never 'outdoor_ok')."""
+    t = re.sub(r"[^a-z]", "", str(v or "").lower())
+    if not t:
+        return None
+    if t in ("indoordry", "indoor", "dry", "climatecontrolled", "conditioned"):
+        return "indoor_dry"
+    if t in ("covered", "undercover", "sheltered", "moisturesensitive", "yes", "true"):
+        return "covered"
+    if t in ("outdoorok", "outdoor", "open", "outside", "none", "no", "false"):
+        return "outdoor_ok"
+    return None

@@ -1,0 +1,254 @@
+[
+  {
+    "file": "scenarios/S1_CH03_rev1_380V.jpg",
+    "kind": "scene",
+    "scenario_id": "S1_CH03_rev1_380V",
+    "seed": 1025530852,
+    "truth": {
+      "plate": "CH-03 4471K3307 L3-CH03",
+      "voltage_v": "380",
+      "freq_hz": "50",
+      "placard_text": "L3-PR-01"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:-1.9",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:2.9",
+      "jpeg_q:80"
+    ],
+    "note": "plate values = superseded R1; approved R2 says 415 V -> HOLD, SPEC FAIL, SUPERSEDED_SUBMITTAL_REVISION citing R1, R2 and CO-HEL-007"
+  },
+  {
+    "file": "scenarios/S2a_slip_CRAH6.jpg",
+    "kind": "slip",
+    "scenario_id": "S2a_slip_CRAH6",
+    "seed": 512391519,
+    "truth": {
+      "vendor": "NORDAIR SYSTEMS",
+      "slip_no": "NA-DN-21101",
+      "po_number": "PO-2026-0842",
+      "lines": [
+        {
+          "slip_line": 1,
+          "sku": "NA-CRAH90-CW",
+          "qty": 6
+        }
+      ]
+    },
+    "degradation": [
+      "perspective:0.020",
+      "rotation_deg:0.3",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:2.7",
+      "jpeg_q:87"
+    ],
+    "note": "CRAH x6 on blanket PO-2026-0842"
+  },
+  {
+    "file": "scenarios/S2b_slip_CRAH4.jpg",
+    "kind": "slip",
+    "scenario_id": "S2b_slip_CRAH4",
+    "seed": 1300405965,
+    "truth": {
+      "vendor": "NORDAIR SYSTEMS",
+      "slip_no": "NA-DN-21102",
+      "po_number": "PO-2026-0842",
+      "lines": [
+        {
+          "slip_line": 1,
+          "sku": "NA-CRAH90-CW",
+          "qty": 4
+        }
+      ]
+    },
+    "degradation": [
+      "perspective:0.020",
+      "rotation_deg:0.4",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.6",
+      "jpeg_q:84"
+    ],
+    "note": "CRAH x4 on blanket PO-2026-0842"
+  },
+  {
+    "file": "scenarios/S5_CRAH02_factory_model.jpg",
+    "kind": "scene",
+    "scenario_id": "S5_CRAH02_factory_model",
+    "seed": 395165255,
+    "truth": {
+      "plate": "CRAH-02 NA9-05014 (no tag line)",
+      "model": "NX-90CW-415",
+      "placard_text": "L3-PR-01"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:1.7",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.4",
+      "jpeg_q:82"
+    ],
+    "note": "zero shared model string: resolves by serial; model linked through alias bridge BR-CRAH90 (cited) -> PROCEED"
+  },
+  {
+    "file": "scenarios/S6_partial_model_taped_serial.jpg",
+    "kind": "scene",
+    "scenario_id": "S6_partial_model_taped_serial",
+    "seed": 530911218,
+    "truth": {
+      "plate": "model 'NX-90' (partial), S/N painted over, no tag",
+      "placard_text": "L3-PR-01"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:1.8",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:2.6",
+      "jpeg_q:79"
+    ],
+    "note": "partial model fits 12 assets -> NEEDS_HUMAN_REVIEW, IDENTITY_AMBIGUOUS (INSUFFICIENT_EVIDENCE), never a best guess"
+  },
+  {
+    "file": "scenarios/S7_or_equal_substitute.jpg",
+    "kind": "scene",
+    "scenario_id": "S7_or_equal_substitute",
+    "seed": 1841367289,
+    "truth": {
+      "plate": "HEXA THERMAL HX-AC250 S/N HX25-30417 TAG L3-CH03, 415 V 50 Hz 260 TR",
+      "placard_text": "L3-PR-01"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:-1.7",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:2.8",
+      "jpeg_q:80"
+    ],
+    "note": "unapproved or-equal for CH-03 (approved Helix HT-AC250), no RFI -> HOLD UNAPPROVED_SUBSTITUTION + RFI action"
+  },
+  {
+    "file": "scenarios/S8_CH04_tag_SP0042.jpg",
+    "kind": "scene",
+    "scenario_id": "S8_CH04_tag_SP0042",
+    "seed": 6598030,
+    "truth": {
+      "plate": "CH-04 4482Q9012 L4-CH04",
+      "zone_code": "ZONE:L4-PR-02",
+      "gate_tag": "SP-0042"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:1.7",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.1",
+      "jpeg_q:83"
+    ],
+    "note": "SP-0042 is bound to CH-03 (receipt GR-0101) but the nameplate is CH-04 -> HOLD TAG_NAMEPLATE_MISMATCH"
+  },
+  {
+    "file": "scenarios/S9_CH03_tag_SP0077.jpg",
+    "kind": "scene",
+    "scenario_id": "S9_CH03_tag_SP0077",
+    "seed": 741551035,
+    "truth": {
+      "plate": "CH-03 4471K3307 L3-CH03",
+      "placard_text": "L3-PR-01",
+      "gate_tag": "SP-0077"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:1.3",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.8",
+      "jpeg_q:76"
+    ],
+    "note": "SP-0077 never bound in the ledger -> NEEDS_HUMAN_REVIEW UNBOUND_TAG"
+  },
+  {
+    "file": "scenarios/S10_CH03_tag_SP0042.jpg",
+    "kind": "scene",
+    "scenario_id": "S10_CH03_tag_SP0042",
+    "seed": 473569260,
+    "truth": {
+      "plate": "CH-03 4471K3307 L3-CH03",
+      "placard_text": "L3-PR-01",
+      "gate_tag": "SP-0042"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:1.0",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.0",
+      "jpeg_q:76"
+    ],
+    "note": "tag and nameplate agree -> GATE_TAG PASS, PROCEED"
+  },
+  {
+    "file": "scenarios/S11_placard_YARD-C1.jpg",
+    "kind": "placard",
+    "scenario_id": "S11_placard_YARD-C1",
+    "seed": 182868091,
+    "truth": {
+      "placard_text": "YARD-C1",
+      "zone_code": "ZONE:YARD-C1 (QR only: no AprilTag id in the registry for YARD-C1)"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:1.0",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.8",
+      "jpeg_q:87"
+    ],
+    "note": "with G2 slip+cargo: UPS (storage_class indoor_dry) set down in uncovered YARD-C1 -> PROCEED_WITH_NOTES, LAYDOWN_UNCOVERED_ZONE, move to YARD-B2"
+  },
+  {
+    "file": "scenarios/S13_face_beside_plate.jpg",
+    "kind": "scene",
+    "scenario_id": "S13_face_beside_plate",
+    "seed": 488883918,
+    "truth": {
+      "plate": "CH-03 4471K3307 L3-CH03",
+      "placard_text": "L3-PR-01",
+      "synthetic_face_bbox": [
+        1270,
+        40,
+        1530,
+        300
+      ]
+    },
+    "degradation": [
+      "persp:0.02",
+      "jpeg_q:90",
+      "face_pasted_after_camera"
+    ],
+    "note": "face is redacted before OCR; plate and placard still read from the redacted copy -> PROCEED, privacy_guard REDACTED"
+  },
+  {
+    "file": "scenarios/S14_face_fills_frame.jpg",
+    "kind": "scene",
+    "scenario_id": "S14_face_fills_frame",
+    "seed": 1259993037,
+    "truth": {
+      "synthetic_face_bbox": [
+        0,
+        0,
+        1000,
+        1000
+      ]
+    },
+    "degradation": [
+      "jpeg_q:90"
+    ],
+    "note": "person fills the frame -> REJECTED, no OCR, PRIVACY_REJECTED retake"
+  }
+]

@@ -34,6 +34,9 @@ class Store:
         sched = _load(d / "schedule.json")
         self.tasks = {t["task_id"]: t for t in sched["tasks"]}
         self.supplier_history = _load(d / "supplier_history.json")
+        # optional Milestone-3 records (an imported project may not have them: empty, never invented)
+        self.change_orders = {c["co_id"]: c for c in (_load(d / "change_orders.json") if (d / "change_orders.json").is_file() else [])}
+        self.bridge = {b["bridge_id"]: b for b in (_load(d / "alias_bridge.json") if (d / "alias_bridge.json").is_file() else [])}
         with open(d / "equipment_schedule.csv", newline="", encoding="utf-8") as f:
             self.assets = {r["tag"]: r for r in csv.DictReader(f)}
         self.as_of = datetime.fromisoformat(self.project["as_of"])
@@ -73,6 +76,44 @@ class Store:
         for tag, a in self.assets.items():
             self.model_assets.setdefault(a["model"], []).append(tag)
         self.serial_to_tag = {s: a["tag"] for s, a in self.by_serial.items()}
+        # alias bridge: exact alnum key of every identifier spelling -> (bridge_id, field, spelling as written in the record)
+        self.bridge_keys: dict[str, tuple[str, str, str]] = {}
+        for bid, b in self.bridge.items():
+            for fld in ("engineering_model", "vendor_skus", "factory_models"):
+                vals = b.get(fld) or []
+                for v in ([vals] if isinstance(vals, str) else vals):
+                    self.bridge_keys.setdefault(alnum_key(v), (bid, fld, v))
+
+    # ------------------------------------------------------------------ Milestone 3 helpers
+    def bridge_lookup(self, text: str | None) -> tuple[dict, str, str] | None:
+        """Exact (alnum) lookup of a printed model / SKU in the alias bridge -> (row, field, spelling). Never fuzzy."""
+        hit = self.bridge_keys.get(alnum_key(text)) if text else None
+        return (self.bridge[hit[0]], hit[1], hit[2]) if hit else None
+
+    def bridge_prefix(self, text: str | None) -> list[tuple[dict, str, str]]:
+        """Bridge spellings that START with a partial printed string (>= 3 alnum chars) but are longer than it."""
+        k = alnum_key(text)
+        if len(k) < 3:
+            return []
+        return [(self.bridge[bid], fld, v) for kk, (bid, fld, v) in self.bridge_keys.items() if kk.startswith(k) and kk != k]
+
+    def storage_class(self, po_id: str | None, line: int | None) -> str | None:
+        """Storage requirement of a PO line: indoor_dry | covered | outdoor_ok (None = not on record)."""
+        try:
+            return (self.po_line.get((po_id, int(line))) or {}).get("storage_class")
+        except (TypeError, ValueError):
+            return None
+
+    def needs_cover(self, po_id: str | None, line: int | None) -> bool | None:
+        sc = self.storage_class(po_id, line)
+        return None if sc is None else sc in ("indoor_dry", "covered")
+
+    def superseding_change_order(self, submittal_id: str, old_rev: str) -> dict | None:
+        for c in self.change_orders.values():
+            af = c.get("affects") or {}
+            if af.get("submittal_id") == submittal_id and af.get("superseded_rev") == old_rev:
+                return c
+        return None
 
     # ------------------------------------------------------------------ lookups
     def asset_by_key(self, tag: str | None = None, serial: str | None = None) -> dict | None:
@@ -165,6 +206,15 @@ class Store:
     def cite_zone(self, zone_id: str) -> Citation:
         return Citation(source_type="ZONE", id=zone_id, ref=self.zones.get(zone_id, {}).get("name", ""))
 
+    def cite_change_order(self, co_id: str) -> Citation:
+        c = self.change_orders.get(co_id, {})
+        af = c.get("affects") or {}
+        return Citation(source_type="CHANGE_ORDER", id=co_id, ref=f"supersedes {af.get('submittal_id')} {af.get('superseded_rev')} with {af.get('new_rev')}", quote=c.get("title"))
+
+    def cite_bridge(self, bridge_id: str, field: str, spelling: str) -> Citation:
+        b = self.bridge.get(bridge_id, {})
+        return Citation(source_type="ALIAS_BRIDGE", id=bridge_id, ref=f"{field}={spelling} -> engineering_model={b.get('engineering_model')}", quote=b.get("source"))
+
     # ------------------------------------------------------------------ citation integrity gate
     def verify_citation(self, c: Citation, ctx: dict[str, Any] | None = None) -> bool:
         """Re-resolve a citation against the stores/documents. Anything that cannot be resolved is rejected."""
@@ -244,6 +294,17 @@ class Store:
                 seq = int(c.ref.split("seq ")[1].split(":")[0].split()[0])
                 ev = led.event(seq) if led is not None else None
                 return bool(ev) and ev["kind"] == "TAG_BOUND" and ev["payload"].get("tag_id") == c.id
+            if t == "CHANGE_ORDER":   # must be a loaded change-order row that really supersedes that revision
+                co = self.change_orders.get(c.id)
+                af = (co or {}).get("affects") or {}
+                return bool(co) and c.ref == f"supersedes {af.get('submittal_id')} {af.get('superseded_rev')} with {af.get('new_rev')}"
+            if t == "ALIAS_BRIDGE":   # the exact bridge key used must exist in that loaded bridge row
+                b = self.bridge.get(c.id)
+                left, right = c.ref.split(" -> engineering_model=")
+                fld, spelling = left.split("=", 1)
+                vals = (b or {}).get(fld)
+                vals = [vals] if isinstance(vals, str) else (vals or [])
+                return bool(b) and spelling in vals and right == b.get("engineering_model")
             if t == "AUDIO":
                 return c.id in ctx.get("audio", {})
             if t == "LEDGER":

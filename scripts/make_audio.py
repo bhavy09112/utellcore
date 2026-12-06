@@ -35,6 +35,10 @@ CLIPS = [
     dict(file="V5.wav", device_id="DEV-SYN-05", role="gate receiving clerk (synthetic voice)", voice="zira", rate=170, seed=1105,
          script="Crate for UPS zero three has a crushed corner at gate one. Photos to follow.",
          expected_events=[dict(type="DAMAGE_REPORT", tag="UPS-03", serial="VU12-A0419", zone="GATE-1", damage="crushed corner", photos="to follow")]),
+    # Milestone 3: moisture-sensitive switchgear reported moved to an OPEN yard (YARD-C1, covered=false)
+    dict(file="V6.wav", device_id="DEV-SYN-06", role="yard foreman (synthetic voice)", voice="david", rate=165, seed=1106,
+         script="Site walk note. Switchgear S W G two A was moved to yard C one this morning to free up the staging bay.",
+         expected_events=[dict(type="RELOCATION", tag="SWG-2A", zone="YARD-C1", conflict="indoor_dry storage class in an uncovered zone")]),
 ]
 
 
@@ -92,7 +96,16 @@ def _add_noise(path: pathlib.Path, seed: int, snr_db: float = 28.0) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-noise", action="store_true")
+    ap.add_argument("--only", help="comma-separated clip files to (re)generate, e.g. V6.wav; other clips and manifest entries are kept as they are")
     args = ap.parse_args()
+    global CLIPS
+    keep = []
+    if args.only:
+        want = set(args.only.split(","))
+        mpath = OUT / "audio_manifest.json"
+        old = json.loads(mpath.read_text(encoding="utf-8")) if mpath.is_file() else []
+        keep = [e for e in old if e["file"] not in want]
+        CLIPS = [c for c in CLIPS if c["file"] in want]
     OUT.mkdir(parents=True, exist_ok=True)
     have_audio = True
     engine_name = "pyttsx3/SAPI5 (offline Microsoft desktop voices)"
@@ -102,7 +115,7 @@ def main() -> int:
     except Exception as e:                  # TTS impossible -> transcript-only, documented
         print("TTS unavailable, writing transcript-only manifest:", e, file=sys.stderr)
         have_audio, raw, engine_name = False, {}, "none (transcript-only)"
-    manifest = []
+    manifest = list(keep)
     for c in CLIPS:
         entry = {k: c[k] for k in ("file", "script", "device_id", "role", "expected_events")}
         for k in ("abstain", "note"):

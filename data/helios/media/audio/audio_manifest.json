@@ -132,5 +132,31 @@
     "duration_s": 6.19,
     "sample_rate": 16000,
     "channels": 1
+  },
+  {
+    "file": "V6.wav",
+    "script": "Site walk note. Switchgear S W G two A was moved to yard C one this morning to free up the staging bay.",
+    "device_id": "DEV-SYN-06",
+    "role": "yard foreman (synthetic voice)",
+    "expected_events": [
+      {
+        "type": "RELOCATION",
+        "tag": "SWG-2A",
+        "zone": "YARD-C1",
+        "conflict": "indoor_dry storage class in an uncovered zone"
+      }
+    ],
+    "seed": 1106,
+    "synthetic": true,
+    "tts": {
+      "engine": "pyttsx3/SAPI5 (offline Microsoft desktop voices)",
+      "voice": "david",
+      "rate": 165,
+      "noise_snr_db": 28.0
+    },
+    "audio": true,
+    "duration_s": 7.95,
+    "sample_rate": 16000,
+    "channels": 1
   }
 ]

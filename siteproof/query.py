@@ -69,7 +69,21 @@ def _asset(eng, tag, t0, ctx) -> QueryResult:
             why += " Fact is stale: treat as unknown until re-observed."
         checks.append(CheckResult(check_id="CHK-LOCATION_FRESH", category="LOCATION", status=status, expected=f"in/near {approved} (grid {a['grid']}) with a fresh sighting", observed=z, explanation=why,
                                   evidence_grade=p.get("grade", "U") if not stale else "U", confidence=0.9 if status == "PASS" else 0.5,
+                                  reason_code="WRONG_LOCATION" if wrong else ("REPORTED_NOT_OBSERVED" if reported else ("STALE_EVIDENCE" if stale else None)),
                                   citations=[c for c in [store.cite_zone(z) if z else None, store.cite_drawing(tag), Citation(source_type="LEDGER", id="ledger", ref=f"event #{loc['seq']}")] if c]))
+        # storage environment: a moisture-sensitive unit whose last location is an uncovered zone
+        zr = store.zones.get(z) or {}
+        if z and zr.get("kind") in ("laydown", "staging", "gate") and zr.get("covered") is not True and store.needs_cover(a["po_id"], pl_no):
+            sc = store.storage_class(a["po_id"], pl_no)
+            observed = not (stale or reported)
+            checks.append(CheckResult(check_id="CHK-STORAGE_ENVIRONMENT", category="STORAGE_ENVIRONMENT", status="FAIL" if observed else "UNKNOWN",
+                                      expected=f"covered storage (PO storage_class {sc})", observed=f"{z} covered={zr.get('covered')} ({'observed' if observed else 'reported or stale'})",
+                                      explanation=f"{tag} is moisture-sensitive (storage_class {sc}); its last {'observed' if observed else 'reported'} location {z} is not covered."
+                                                  + ("" if observed else " Not a fact until re-observed, but check it now."),
+                                      evidence_grade=p.get("grade", "U") if observed else "U", confidence=0.8 if observed else 0.5, reason_code="LAYDOWN_UNCOVERED_ZONE",
+                                      citations=[store.cite_zone(z), store.cite_po(a["po_id"], pl_no), Citation(source_type="LEDGER", id="ledger", ref=f"event #{loc['seq']}")]))
+            actions.append(Action(action_code="MOVE_TO_COVERED_ZONE", owner_role="YARD_LEAD", priority="IMMEDIATE" if observed else "HIGH", requires_human_approval=False,
+                                  instruction=f"Check {tag} in {z}; if it is there, move it to a covered zone in crane reach.", payload={"tag": tag, "from_zone": z}))
         if status == "UNKNOWN":
             unknowns.append(f"current location of {tag}")
             nobs.append(NextObservation(request=f"Photograph {tag}'s nameplate with the room placard (or the yard bay sign) in frame today.", resolves=["CHK-LOCATION_FRESH"], why="The last location fact is stale or only spoken."))

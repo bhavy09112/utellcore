@@ -4,8 +4,11 @@ import json, pathlib
 
 H, S, N, P = "HOLD", "PROCEED_WITH_NOTES", "NEEDS_HUMAN_REVIEW", "PROCEED"
 cases = []
-def add(id, slice_, tool, args, verdict, checks=None, why="", states=None, setup=None, suite=None):
+def add(id, slice_, tool, args, verdict, checks=None, why="", states=None, setup=None, suite=None, reasons=None, fields=None, actions=None, cites=None):
     c = dict(id=id, slice=slice_, tool=tool, args=args, expect_verdict=verdict, expect_checks=checks or {}, expect_line_states=states or {}, why=why)
+    for k, v in (("expect_reason_codes", reasons), ("expect_fields", fields), ("expect_actions", actions), ("expect_citations", cites)):
+        if v:
+            c[k] = v        # Milestone 3: reason codes / output fields / actions / citations that must be present
     if setup:
         c["setup"] = setup      # earlier tool calls on the SAME fresh ledger (e.g. the gate delivery that bound a tag)
     if suite:
@@ -70,5 +73,39 @@ add("A5-gate-tag-bind", "9 M2 anchors & bundles", "check_delivery", G1_TAG, S, {
 add("A6-tag-match", "9 M2 anchors & bundles", "check_install", {"image": "anchors/A6_I13_tag_SP0001.jpg"}, H, {"GATE_TAG": "PASS", "FAT_RELEASE": "FAIL", "LOCATION": "PASS"}, setup=[{"tool": "check_delivery", "args": G1_TAG}], why="tag bound to CH-04 at the gate, plate is CH-04 (consistent); FAT hold still -> HOLD", suite=M2)
 add("A7-tag-mismatch", "9 M2 anchors & bundles", "check_install", {"image": "anchors/A7_I2_tag_SP0001.jpg"}, H, {"GATE_TAG": "FAIL"}, setup=[{"tool": "check_delivery", "args": G1_TAG}], why="SP-0001 was bound to CH-04 but the plate is CH-03 -> TAG_NAMEPLATE_MISMATCH", suite=M2)
 add("A8-tag-unbound", "9 M2 anchors & bundles", "check_install", {"image": "anchors/A7_I2_tag_SP0001.jpg"}, N, {"GATE_TAG": "UNKNOWN"}, why="same photo on a fresh ledger: SP-0001 never bound -> UNBOUND_TAG", suite=M2)
+# ---- 10. Milestone 3: construction failure modes (images: scripts/make_scenarios.py -> media/scenarios/, audio V6: scripts/make_audio.py).
+# Labels = what was PLANTED (media/scenarios/manifest.json, audio_manifest.json) under the documented policy (docs/SCENARIOS.md).
+M3, SL = "M3", "10 M3 failure modes"
+SC = lambda f: f"scenarios/{f}"  # noqa: E731
+CRAH6 = {"slip_image": SC("S2a_slip_CRAH6.jpg"), "manual_counts": {"1": 6}, "driver_id": "DRV-SYN-21", "commit": True}
+CRAH4 = lambda n: {"slip_image": SC("S2b_slip_CRAH4.jpg"), "manual_counts": {"1": n}, "driver_id": "DRV-SYN-22"}  # noqa: E731
+add("S1-superseded-rev", SL, "check_install", {"image": SC("S1_CH03_rev1_380V.jpg")}, H, {"SPEC": "FAIL"}, reasons=["SUPERSEDED_SUBMITTAL_REVISION"],
+    cites=["SUBMITTAL:SUB-23-6400 R1", "SUBMITTAL:SUB-23-6400 R2", "CHANGE_ORDER:CO-HEL-007"], why="CH-03 plate = R1 values (380 V); CO-HEL-007 superseded R1 with R2 (415 V)", suite=M3)
+add("S2-cumulative-over", SL, "check_delivery", CRAH4(4), H, states={"1": "OVER_PO"}, reasons=["OVER_PO_DELIVERY"], actions=["DO_NOT_SIGN_OVER_DELIVERY"],
+    setup=[{"tool": "check_delivery", "args": CRAH6}], why="truck 1 (6 CRAH, committed) takes the ledger to 10/12; truck 2 brings 4 -> 14 > 12", suite=M3)
+add("S3-partial-phased", SL, "check_delivery", CRAH4(4), P, states={"1": "PARTIAL_DELIVERY_LOGGED"}, why="same truck 2 on a fresh ledger: 4 + 4 = 8 of 12, normal phasing (no false shortage)", suite=M3)
+add("S4-short-vs-slip", SL, "check_delivery", CRAH4(3), S, states={"1": "SHORT_VS_SLIP"}, reasons=["SHORT_SHIP_VS_SLIP"], actions=["DRAFT_VENDOR_SHORTAGE_CLAIM"],
+    fields={"human_checklist.CL-COUNT-L1": True}, why="slip says 4, clerk counts 3", suite=M3)
+add("S5-alias-bridge", SL, "check_install", {"image": SC("S5_CRAH02_factory_model.jpg")}, P, {"SPEC": "PASS"}, cites=["ALIAS_BRIDGE:BR-CRAH90"],
+    why="CRAH-02 plate prints factory model NX-90CW-415 only; bridge BR-CRAH90 maps it to NA-CRAH90", suite=M3)
+add("S6-partial-model", SL, "check_install", {"image": SC("S6_partial_model_taped_serial.jpg")}, N, {"IDENTITY": "UNKNOWN"}, reasons=["IDENTITY_AMBIGUOUS"],
+    fields={"confidence.evidence_state": "INSUFFICIENT_EVIDENCE"}, why="'NX-90' + painted-over serial fits 12 CRAHs: never a best guess", suite=M3)
+add("S7-or-equal", SL, "check_install", {"image": SC("S7_or_equal_substitute.jpg")}, H, {"SUBSTITUTION": "FAIL"}, reasons=["UNAPPROVED_SUBSTITUTION"],
+    actions=["SUBMIT_RFI_SUBSTITUTION_REQUEST"], why="Hexa HX-AC250 (260 TR) wearing CH-03's tag, no RFI/approval on record", suite=M3)
+add("S8-tag-SP0042-mismatch", SL, "check_install", {"image": SC("S8_CH04_tag_SP0042.jpg")}, H, {"GATE_TAG": "FAIL"}, reasons=["TAG_NAMEPLATE_MISMATCH"],
+    cites=["TAG_BINDING:SP-0042"], why="SP-0042 bound to CH-03 at receipt GR-0101; nameplate reads CH-04", suite=M3)
+add("S9-tag-unbound", SL, "check_install", {"image": SC("S9_CH03_tag_SP0077.jpg")}, N, {"GATE_TAG": "UNKNOWN"}, reasons=["UNBOUND_TAG"],
+    why="SP-0077 never bound", suite=M3)
+add("S10-tag-SP0042-match", SL, "check_install", {"image": SC("S10_CH03_tag_SP0042.jpg")}, P, {"GATE_TAG": "PASS"}, why="SP-0042 on CH-03: consistent (control)", suite=M3)
+add("S11-laydown-uncovered", SL, "check_delivery", {"evidence": [{"type": "slip", "images": ["G2_slip.jpg"]}, {"type": "cargo_wide", "images": ["G2_cargo.jpg"]},
+                                                                 {"type": "zone_placard", "images": [SC("S11_placard_YARD-C1.jpg")]}], "driver_id": "DRV-SYN-19"},
+    S, {"STORAGE_ENVIRONMENT": "FAIL"}, states={"1": "PARTIAL_DELIVERY_LOGGED"}, reasons=["LAYDOWN_UNCOVERED_ZONE"], actions=["MOVE_TO_COVERED_ZONE"],
+    why="UPS (indoor_dry) set down in open YARD-C1: sign with footnote, move to covered YARD-B2", suite=M3)
+add("S12-voice-uncovered", SL, "log_site_note", {"audio": "V6.wav", "device_id": "DEV-SYN-06"}, H, reasons=["LAYDOWN_UNCOVERED_ZONE"], actions=["MOVE_TO_COVERED_ZONE"],
+    fields={"handoff_id": True}, why="voice: SWG-2A moved to open yard C1 (reported only, grade D)", suite=M3)
+add("S13-face-redacted", SL, "check_install", {"image": SC("S13_face_beside_plate.jpg")}, P, fields={"privacy_guard.status": "REDACTED"},
+    why="synthetic face beside CH-03 plate: redacted before OCR, plate + placard still read", suite=M3)
+add("S14-face-rejected", SL, "check_install", {"image": SC("S14_face_fills_frame.jpg")}, N, reasons=["PRIVACY_REJECTED"],
+    fields={"guided_retake.reason_code": "PRIVACY_REJECTED", "privacy_guard.status": "REJECTED"}, why="face fills the frame: rejected, guided retake", suite=M3)
 pathlib.Path(__file__).with_name("cases.json").write_text(json.dumps(cases, indent=1), encoding="utf-8")
 print(len(cases), "cases")

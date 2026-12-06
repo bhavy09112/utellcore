@@ -80,24 +80,24 @@ with open(OUT / "equipment_schedule.csv", "w", newline="", encoding="utf-8") as 
 # ---------------------------------------------------------------- purchase orders
 purchase_orders = [
     {"po_id": "PO-2026-0814", "vendor": "Helix Thermal", "project_id": "HELIOS", "status": "OPEN", "lines": [
-        {"line_no": 1, "sku": "HT-AC250-415V50", "model": "HT-AC250", "description": "250 TR air-cooled chiller, 415V/3PH/50Hz", "qty_ordered": 1, "uom": "EA", "serialized": True, "tolerance_pct": 0, "asset_tags": ["CH-03"], "submittal_id": "SUB-23-6400", "promised_date": "2026-12-03"},
-        {"line_no": 2, "sku": "HT-AC300-415V50", "model": "HT-AC300", "description": "300 TR air-cooled chiller, 415V/3PH/50Hz", "qty_ordered": 1, "uom": "EA", "serialized": True, "tolerance_pct": 0, "asset_tags": ["CH-04"], "submittal_id": "SUB-23-6400", "promised_date": "2026-12-07"},
-        {"line_no": 3, "sku": "HT-VIB-KIT-02", "model": "HT-VIB-KIT-02", "description": "Spring vibration isolator kit for HT-AC chillers", "qty_ordered": 2, "uom": "EA", "serialized": False, "tolerance_pct": 0, "asset_tags": [], "submittal_id": None, "promised_date": "2026-12-07"}]},
+        {"line_no": 1, "sku": "HT-AC250-415V50", "model": "HT-AC250", "description": "250 TR air-cooled chiller, 415V/3PH/50Hz", "qty_ordered": 1, "uom": "EA", "serialized": True, "tolerance_pct": 0, "asset_tags": ["CH-03"], "submittal_id": "SUB-23-6400", "promised_date": "2026-12-03", "storage_class": "outdoor_ok"},
+        {"line_no": 2, "sku": "HT-AC300-415V50", "model": "HT-AC300", "description": "300 TR air-cooled chiller, 415V/3PH/50Hz", "qty_ordered": 1, "uom": "EA", "serialized": True, "tolerance_pct": 0, "asset_tags": ["CH-04"], "submittal_id": "SUB-23-6400", "promised_date": "2026-12-07", "storage_class": "outdoor_ok"},
+        {"line_no": 3, "sku": "HT-VIB-KIT-02", "model": "HT-VIB-KIT-02", "description": "Spring vibration isolator kit for HT-AC chillers", "qty_ordered": 2, "uom": "EA", "serialized": False, "tolerance_pct": 0, "asset_tags": [], "submittal_id": None, "promised_date": "2026-12-07", "storage_class": "outdoor_ok"}]},
     {"po_id": "PO-2026-0821", "vendor": "Voltara Power", "project_id": "HELIOS", "status": "OPEN", "lines": [
-        {"line_no": 1, "sku": "VP-SG4000-415V50", "model": "VP-SG4000", "description": "4000 A LV switchgear lineup, 415V/3PH/50Hz", "qty_ordered": 2, "uom": "EA", "serialized": True, "tolerance_pct": 0, "asset_tags": ["SWG-2A", "SWG-2B"], "submittal_id": "SUB-26-2400", "promised_date": "2026-12-09"},
-        {"line_no": 2, "sku": "VP-LUG-KIT-4", "model": "VP-LUG-KIT-4", "description": "Breaker lug kit (set of 4)", "qty_ordered": 4, "uom": "EA", "serialized": False, "tolerance_pct": 0, "asset_tags": [], "submittal_id": None, "promised_date": "2026-12-09"}]},
+        {"line_no": 1, "sku": "VP-SG4000-415V50", "model": "VP-SG4000", "description": "4000 A LV switchgear lineup, 415V/3PH/50Hz", "qty_ordered": 2, "uom": "EA", "serialized": True, "tolerance_pct": 0, "asset_tags": ["SWG-2A", "SWG-2B"], "submittal_id": "SUB-26-2400", "promised_date": "2026-12-09", "storage_class": "indoor_dry"},
+        {"line_no": 2, "sku": "VP-LUG-KIT-4", "model": "VP-LUG-KIT-4", "description": "Breaker lug kit (set of 4)", "qty_ordered": 4, "uom": "EA", "serialized": False, "tolerance_pct": 0, "asset_tags": [], "submittal_id": None, "promised_date": "2026-12-09", "storage_class": "covered"}]},
     {"po_id": "PO-2026-0830", "vendor": "Voltara Power", "project_id": "HELIOS", "status": "OPEN", "blanket": True, "lines": [
-        {"line_no": 1, "sku": "VP-UPS1200-415V50", "model": "VP-UPS1200", "description": "1200 kVA UPS module, 415V/3PH/50Hz (phased delivery)", "qty_ordered": 6, "uom": "EA", "serialized": True, "tolerance_pct": 0, "asset_tags": [f"UPS-0{i}" for i in range(1, 7)], "submittal_id": "SUB-26-3300", "promised_date": "2026-12-14"}]},
+        {"line_no": 1, "sku": "VP-UPS1200-415V50", "model": "VP-UPS1200", "description": "1200 kVA UPS module, 415V/3PH/50Hz (phased delivery)", "qty_ordered": 6, "uom": "EA", "serialized": True, "tolerance_pct": 0, "asset_tags": [f"UPS-0{i}" for i in range(1, 7)], "submittal_id": "SUB-26-3300", "promised_date": "2026-12-14", "storage_class": "indoor_dry"}]},
     {"po_id": "PO-2026-0842", "vendor": "Nordair Systems", "project_id": "HELIOS", "status": "OPEN", "blanket": True, "lines": [
-        {"line_no": 1, "sku": "NA-CRAH90-CW", "model": "NA-CRAH90", "description": "90 kW chilled-water CRAH (phased delivery)", "qty_ordered": 12, "uom": "EA", "serialized": True, "tolerance_pct": 0, "asset_tags": [f"CRAH-{i:02d}" for i in range(1, 13)], "submittal_id": "SUB-23-8100", "promised_date": "2026-12-18"}]},
+        {"line_no": 1, "sku": "NA-CRAH90-CW", "model": "NA-CRAH90", "description": "90 kW chilled-water CRAH (phased delivery)", "qty_ordered": 12, "uom": "EA", "serialized": True, "tolerance_pct": 0, "asset_tags": [f"CRAH-{i:02d}" for i in range(1, 13)], "submittal_id": "SUB-23-8100", "promised_date": "2026-12-18", "storage_class": "covered"}]},
     {"po_id": "PO-2026-0855", "vendor": "Linkwell Electrical", "project_id": "HELIOS", "status": "OPEN", "lines": [
-        {"line_no": 1, "sku": "LW-BUS-800A-3M", "model": "LW-BUS-800A-3M", "description": "800 A busway section, 3 m", "qty_ordered": 100, "uom": "EA", "serialized": False, "tolerance_pct": 2, "asset_tags": [], "submittal_id": "SUB-26-4100", "promised_date": "2026-12-10"},
-        {"line_no": 2, "sku": "LW-BUS-EF-800", "model": "LW-BUS-EF-800", "description": "800 A busway end-feed unit", "qty_ordered": 4, "uom": "EA", "serialized": False, "tolerance_pct": 0, "asset_tags": [], "submittal_id": "SUB-26-4100", "promised_date": "2026-12-10"}]},
+        {"line_no": 1, "sku": "LW-BUS-800A-3M", "model": "LW-BUS-800A-3M", "description": "800 A busway section, 3 m", "qty_ordered": 100, "uom": "EA", "serialized": False, "tolerance_pct": 2, "asset_tags": [], "submittal_id": "SUB-26-4100", "promised_date": "2026-12-10", "storage_class": "covered"},
+        {"line_no": 2, "sku": "LW-BUS-EF-800", "model": "LW-BUS-EF-800", "description": "800 A busway end-feed unit", "qty_ordered": 4, "uom": "EA", "serialized": False, "tolerance_pct": 0, "asset_tags": [], "submittal_id": "SUB-26-4100", "promised_date": "2026-12-10", "storage_class": "covered"}]},
 ]
 
 # prior receipts (cumulative ledger seeds). Every row is a past, signed gate event.
 prior_receipts = [
-    {"receipt_id": "GR-0101", "date": "2026-12-03", "gate": "GATE-1", "po_id": "PO-2026-0814", "po_line": 1, "qty": 1, "serials": ["4471K3307"], "zone_id": "YARD-B2", "slip_no": "HT-DN-88120"},
+    {"receipt_id": "GR-0101", "date": "2026-12-03", "gate": "GATE-1", "po_id": "PO-2026-0814", "po_line": 1, "qty": 1, "serials": ["4471K3307"], "zone_id": "YARD-B2", "slip_no": "HT-DN-88120", "gate_tag": "SP-0042"},
     {"receipt_id": "GR-0102", "date": "2026-12-02", "gate": "GATE-1", "po_id": "PO-2026-0821", "po_line": 1, "qty": 1, "serials": ["VP4000-7731"], "zone_id": "STG-L1-E", "slip_no": "VP-DN-55031"},
     {"receipt_id": "GR-0103", "date": "2026-11-30", "gate": "GATE-1", "po_id": "PO-2026-0830", "po_line": 1, "qty": 2, "serials": ["VU12-A0417", "VU12-A0418"], "zone_id": "STG-L1-E", "slip_no": "VP-DN-54870"},
     {"receipt_id": "GR-0104", "date": "2026-12-01", "gate": "GATE-1", "po_id": "PO-2026-0842", "po_line": 1, "qty": 4, "serials": [f"NA9-{5000 + i * 7:05d}" for i in range(1, 5)], "zone_id": "YARD-B2", "slip_no": "NA-DN-20991"},
@@ -109,7 +109,7 @@ submittals = [
         {"rev": "R1", "status": "SUPERSEDED", "file": "SUB-23-6400_R1.pdf", "items": [
             {"model": "HT-AC250", "page": 3, "voltage_v": "380", "freq_hz": "50", "capacity": "250 TR", "weight_kg": 4200},
             {"model": "HT-AC300", "page": 4, "voltage_v": "380", "freq_hz": "50", "capacity": "300 TR", "weight_kg": 4900}]},
-        {"rev": "R2", "status": "APPROVED", "file": "SUB-23-6400_R2.pdf", "items": [
+        {"rev": "R2", "status": "APPROVED", "file": "SUB-23-6400_R2.pdf", "supersedes": "R1", "change_order": "CO-HEL-007", "items": [
             {"model": "HT-AC250", "page": 3, "voltage_v": "415", "freq_hz": "50", "capacity": "250 TR", "weight_kg": 4200},
             {"model": "HT-AC300", "page": 4, "voltage_v": "415", "freq_hz": "50", "capacity": "300 TR", "weight_kg": 4900}]}]},
     {"submittal_id": "SUB-26-2400", "title": "LV switchgear", "revisions": [
@@ -195,7 +195,28 @@ schedule["tasks"] += [
      "start": "2026-12-15T07:00:00+05:30", "prerequisites": ["T-301" if i <= 6 else "T-401"], "rigging_booked": None,
      "irreversible_after": "floor anchoring and chilled-water connection"} for i in range(1, 13)]
 
-for name, obj in {"project.json": project, "zones.json": zones, "purchase_orders.json": purchase_orders,
+# ---------------------------------------------------------------- change orders (Milestone 3). A change order is the record that
+# SUPERSEDED a submittal revision; the engine cites it next to both revisions when a plate still matches the old one.
+change_orders = [
+    {"co_id": "CO-HEL-007", "date": "2026-10-14", "status": "EXECUTED", "title": "Chiller supply voltage confirmed 415 V / 50 Hz (utility letter UL-118, synthetic)",
+     "affects": {"submittal_id": "SUB-23-6400", "superseded_rev": "R1", "new_rev": "R2", "po_id": "PO-2026-0814", "po_lines": [1, 2]},
+     "change": {"voltage_v": {"from": "380", "to": "415"}},
+     "note": "Units built to R1 (380 V) are non-conforming even though model and PO line are unchanged."},
+]
+
+# ---------------------------------------------------------------- alias bridge (Milestone 3): one row per engineering model, joining
+# the identifiers each party uses for the SAME product: vendor SKU (PO), engineering model (submittal), factory model printed on the
+# nameplate, functional tags (drawing). Resolution through it is exact (alnum key); a partial string that fits several assets never resolves.
+alias_bridge = [
+    {"bridge_id": "BR-CRAH90", "engineering_model": "NA-CRAH90", "vendor_skus": ["NA-CRAH90-CW"], "factory_models": ["NX-90CW-415"],
+     "submittal_id": "SUB-23-8100", "functional_tags": [f"CRAH-{i:02d}" for i in range(1, 13)],
+     "source": "Nordair cross-reference letter NA-XREF-004 (synthetic)"},
+    {"bridge_id": "BR-UPS1200", "engineering_model": "VP-UPS1200", "vendor_skus": ["VP-UPS1200-415V50"], "factory_models": ["VPX-1200K-T3"],
+     "submittal_id": "SUB-26-3300", "functional_tags": [f"UPS-0{i}" for i in range(1, 7)],
+     "source": "Voltara catalogue cross-reference VP-XREF-12 (synthetic)"},
+]
+
+for name, obj in {"project.json": project, "change_orders.json": change_orders, "alias_bridge.json": alias_bridge, "zones.json": zones, "purchase_orders.json": purchase_orders,
                   "prior_receipts.json": prior_receipts, "submittals.json": submittals, "fat_register.json": fat_register,
                   "drawings.json": drawings, "schedule.json": schedule, "supplier_history.json": supplier_history}.items():
     dump(name, obj)

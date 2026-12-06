@@ -18,6 +18,8 @@ from .schemas import (Action, CheckResult, Citation, ConfidenceBreakdown, Delive
 from .retake import attach as attach_retakes, make as make_retake, quality_reason
 from .util import alnum_key, confusable_key, validate_synthetic_id
 
+LINE_CODES = {"OVER_PO": "OVER_PO_DELIVERY", "SHORT_VS_SLIP": "SHORT_SHIP_VS_SLIP", "VERIFIED": "LINE_COMPLETE", "PARTIAL_DELIVERY_LOGGED": "PARTIAL_DELIVERY_LOGGED",
+              "NOT_OBSERVED": "NOT_OBSERVED", "PARTIALLY_OBSERVED": "PARTIALLY_OBSERVED", "QUARANTINE_FAT": "FAT_NOT_RELEASED", "WITHIN_TOLERANCE": "WITHIN_TOLERANCE"}
 FAIL_STATES = {"OVER_PO", "SKU_NOT_ON_PO", "SKU_VARIANT_MISMATCH", "SERIAL_NOT_ON_RECORD", "DUPLICATE_SERIAL"}
 NOTE_STATES = {"SHORT_VS_SLIP", "PARTIALLY_OBSERVED", "NOT_OBSERVED", "QUARANTINE_FAT", "WITHIN_TOLERANCE"}
 ELECTRICAL = ("switchgear", "ups", "crah", "busway", "lug", "breaker")
@@ -63,10 +65,11 @@ def _match_line(store, po_id, sku_read):
     return None, "NONE", 0.9      # a clean read that matches nothing is a confident non-match
 
 
-def _zone(store, line_desc: str, model: str | None, weight_kg: float | None) -> tuple[str | None, str]:
+def _zone(store, line_desc: str, model: str | None, weight_kg: float | None, needs_cover: bool | None = None) -> tuple[str | None, str]:
     heavy = (weight_kg or 0) > 1000
-    elec = any(w in line_desc.lower() for w in ELECTRICAL)
-    need = [n for n, c in (("crane reach (unit > 1000 kg)", heavy), ("covered storage (moisture-sensitive electrical)", elec)) if c]
+    # storage_class on the PO line (indoor_dry / covered / outdoor_ok) decides; the keyword rule is only a fallback for records without it
+    elec = needs_cover if needs_cover is not None else any(w in line_desc.lower() for w in ELECTRICAL)
+    need = [n for n, c in (("crane reach (unit > 1000 kg)", heavy), ("covered storage (moisture-sensitive)", elec)) if c]
     for zid in [z for z, v in store.zones.items() if v.get("kind") in ("laydown", "staging")]:   # record order (Helios: YARD-B2, YARD-C1, STG-L1-E)
         z = store.zones[zid]
         if (not heavy or z["crane_reach"] is True) and (not elec or z["covered"] is True):   # unknown is never 'yes'
@@ -152,7 +155,7 @@ def run(eng: Engine, slip_image, cargo_images, gate_id, driver_id, po_hint, manu
         summary = (f"NEEDS_HUMAN_REVIEW ({reason}): {po_src}. The slip cannot be tied to a purchase order, so nothing is reconciled or guessed." if po_id is None
                    else "NEEDS_HUMAN_REVIEW (SLIP_UNREADABLE): no line items could be read from the delivery note.")
         checks.append(CheckResult(check_id="CHK-PO_MATCH", category="PO_MATCH", status="UNKNOWN", expected="a purchase order on record", observed=po_read.value if po_read else None,
-                                  explanation=po_src, evidence_grade="U", citations=[Citation(source_type="PACKING_SLIP", id=slip_id, ref="header")]))
+                                  explanation=po_src, evidence_grade="U", reason_code=reason, citations=[Citation(source_type="PACKING_SLIP", id=slip_id, ref="header")]))
         nobs.append(NextObservation(request="Retake the delivery note flat and square-on in good light so the PO number and the line table are legible, or pass po_hint with the PO number.",
                                     resolves=["CHK-PO_MATCH"], why="Without a PO there is nothing to reconcile the truck against."))
         c_obs, c_link, c_corr = round(qf * (trust(po_read) if po_read else 0.0), 3), 0.0, 0.0
@@ -190,7 +193,7 @@ def run(eng: Engine, slip_image, cargo_images, gate_id, driver_id, po_hint, manu
                 ls.note = f"SKU {sl.sku.value} is not on {po_id}" + (f" (it belongs to {other[0]} line {other[1]})" if other else "") + "."
                 ls.citations = lc + [store.cite_po(po_id)]
                 lines.append(ls)
-                checks.append(CheckResult(check_id=f"CHK-LINE{sl.slip_line}-SKU", category="SKU", status="FAIL", expected="a SKU on the PO", observed=sl.sku.value, explanation=ls.note,
+                checks.append(CheckResult(check_id=f"CHK-LINE{sl.slip_line}-SKU", category="SKU", status="FAIL", expected="a SKU on the PO", observed=sl.sku.value, explanation=ls.note, reason_code="SKU_NOT_ON_PO",
                                           evidence_grade=("A" if level(sl.sku) == "EXACT2" else "B"), confidence=trust(sl.sku), citations=ls.citations))
                 continue
             ls.po_line, ls.po_ordered = pol["line_no"], pol["qty_ordered"]
@@ -200,7 +203,7 @@ def run(eng: Engine, slip_image, cargo_images, gate_id, driver_id, po_hint, manu
                 ls.note = f"Slip SKU {sl.sku.value} is a variant of PO line {pol['line_no']} SKU {pol['sku']}; the voltage/frequency variant ordered is not what is being delivered."
                 ls.citations = lc
                 lines.append(ls)
-                checks.append(CheckResult(check_id=f"CHK-LINE{sl.slip_line}-SKU", category="SKU", status="FAIL", expected=pol["sku"], observed=sl.sku.value, explanation=ls.note,
+                checks.append(CheckResult(check_id=f"CHK-LINE{sl.slip_line}-SKU", category="SKU", status="FAIL", expected=pol["sku"], observed=sl.sku.value, explanation=ls.note, reason_code="SKU_VARIANT_MISMATCH",
                                           evidence_grade=("A" if level(sl.sku) == "EXACT2" else "B"), confidence=trust(sl.sku) * 0.9, citations=lc))
                 continue
             checks.append(CheckResult(check_id=f"CHK-LINE{sl.slip_line}-SKU", category="SKU", status="PASS", expected=pol["sku"], observed=sl.sku.value,
@@ -294,7 +297,7 @@ def run(eng: Engine, slip_image, cargo_images, gate_id, driver_id, po_hint, manu
                     cur = store.current_rev(pol["submittal_id"])
                     it = store.submittal_item(pol["submittal_id"], cur["rev"], pol["model"])[0] if cur else None
                     wt = float(it["weight_kg"]) if it and it.get("weight_kg") not in (None, "") else None
-                ls.assigned_zone, ls.zone_reason = _zone(store, pol["description"], pol["model"], wt)
+                ls.assigned_zone, ls.zone_reason = _zone(store, pol["description"], pol["model"], wt, store.needs_cover(po_id, pol["line_no"]))
                 if ls.assigned_zone:
                     lc.append(store.cite_zone(ls.assigned_zone))
             if ls.state == "SHORT_VS_SLIP":
@@ -303,11 +306,14 @@ def run(eng: Engine, slip_image, cargo_images, gate_id, driver_id, po_hint, manu
                 lc.append(Citation(source_type="SUPPLIER_HISTORY", id=po["vendor"], ref=f"accessory series n={ls.replacement_forecast['n_history']}"))
             if ls.physical_qty is not None:
                 corr_total += 1
-                corr_hits += int(ls.physical_qty == ls.slip_qty)
+                # a counted shortage is a FINDING, not doubt: the count and the slip are both clear reads that disagree
+                corr_hits += int(ls.physical_qty == ls.slip_qty or ls.state == "SHORT_VS_SLIP")
             ls.citations = lc
             lines.append(ls)
             checks.append(CheckResult(
-                check_id=f"CHK-LINE{sl.slip_line}-QTY", category="QUANTITY_VS_PO", status="FAIL" if ls.state in FAIL_STATES else ("UNKNOWN" if ls.state in ("NOT_OBSERVED", "PARTIALLY_OBSERVED") else "PASS"),
+                check_id=f"CHK-LINE{sl.slip_line}-QTY", category="QUANTITY_VS_PO",
+                status="FAIL" if ls.state in FAIL_STATES or ls.state == "SHORT_VS_SLIP" else ("UNKNOWN" if ls.state in ("NOT_OBSERVED", "PARTIALLY_OBSERVED") else "PASS"),
+                reason_code=LINE_CODES.get(ls.state, ls.state),
                 expected=f"<= {pol['qty_ordered']} cumulative ({ls.received_before} before)", observed=f"slip {ls.slip_qty}; physical {ls.physical_qty if ls.physical_qty is not None else 'not counted'}",
                 explanation=f"[{ls.state}] {ls.note}", evidence_grade="D" if ls.physical_basis and "clerk" in ls.physical_basis else ("B" if ls.physical_qty is not None else "U"), confidence=0.9 if ls.physical_qty is not None else 0.5, citations=lc))
         qs = [trust(slip.po_number)] if slip.po_number else [0.5]
@@ -349,9 +355,14 @@ def run(eng: Engine, slip_image, cargo_images, gate_id, driver_id, po_hint, manu
         retakes.append(make_retake("slip", quality_reason(slip_shot.quality) or "SLIP_UNREADABLE", image_id=slip_id, resolves=["CHK-PO_MATCH"]))
     if reason == "UNLISTED_PO":
         pass        # a clean read of a PO that is not on record: a retake would read the same thing
+    storage_viol = _laydown_check(eng, po_id, lines, [*placard_shots, *cargo_shots], checks, actions)
+    if storage_viol and verdict == "PROCEED":
+        verdict = "PROCEED_WITH_NOTES"      # receipt is fine; the storage placement is a correctable footnote with an IMMEDIATE action
 
     # ---- signature with footnotes + actions
     foot = []
+    for zv in storage_viol:
+        foot.append(f"line {zv['slip_line']}: stored in uncovered {zv['zone']} - move to {zv['move_to']}")
     for l in lines:
         tag = {"VERIFIED": "verified", "PARTIAL_DELIVERY_LOGGED": "verified (phased)", "SHORT_VS_SLIP": f"{l.physical_qty} of {l.slip_qty} counted", "PARTIALLY_OBSERVED": "not fully observed",
                "NOT_OBSERVED": "not seen", "QUARANTINE_FAT": "received - QUARANTINE", "WITHIN_TOLERANCE": "within tolerance"}.get(l.state, l.state)
@@ -437,6 +448,7 @@ def run(eng: Engine, slip_image, cargo_images, gate_id, driver_id, po_hint, manu
         checks=checks, actions=actions, next_best_observations=nobs, privacy=eng.privacy_from([slip, *cargos], "DEV-SYN-00"),
         po_id=po_id, slip_no=slip.slip_no.value if slip.slip_no else None, gate_id=gate, driver_id=driver, lines=lines, receipt=receipt, committed=committed,
         tag_bindings=tag_plans)
+    out.human_checklist = _checklist(lines, counts, damage_notes)
     eng.attach_intake(out, shots)
     attach_retakes(out, retakes)
     stages["reconcile"] = (time.perf_counter() - t) * 1000
@@ -528,3 +540,68 @@ def _plan_tag_bindings(eng, po_id, lines, cargo_shots, line_imgs, line_label_ser
                                           evidence_grade="A", confidence=0.9, citations=[bcite, *tcite]))
         plans.append(plan)
     return plans, retakes
+
+
+def _laydown_check(eng, po_id, lines, shots, checks, actions) -> list[dict]:
+    """Where were the goods actually put down? Only a decoded zone anchor (exact payload) counts as the observed laydown zone.
+    Moisture-sensitive lines (PO storage_class indoor_dry / covered) in an uncovered zone -> LAYDOWN_UNCOVERED_ZONE + move action."""
+    store = eng.store
+    zones: dict[str, object] = {}
+    for s_ in shots:
+        a = s_.anchors
+        if s_.rejected or a is None or a.conflict or not a.observed_zone:
+            continue
+        rz = store.zone_alias.get(alnum_key(a.observed_zone))
+        if rz and store.zones[rz]["kind"] in ("laydown", "staging"):
+            zones.setdefault(rz, s_)
+    if po_id is None or len(zones) != 1:
+        return []                       # no anchor, or two different zone codes: nothing is inferred about storage
+    zid, s_ = next(iter(zones.items()))
+    z = store.zones[zid]
+    an = next((x for x in s_.anchors.anchors if x.recognized and x.payload and x.payload.startswith("ZONE:")), None)
+    zc = [store.cite_zone(zid), *([eng.cite_anchor(s_.image_id, an)] if an else [])]
+    s_.evidence.used_for.append("LAYDOWN_ZONE:anchor")
+    out = []
+    for l in lines:
+        if l.po_line is None or l.state in FAIL_STATES or l.state == "UNREADABLE":
+            continue
+        need = store.needs_cover(po_id, l.po_line)
+        sc = store.storage_class(po_id, l.po_line)
+        if need is None:
+            continue
+        cite = [*zc, store.cite_po(po_id, l.po_line)]
+        if need and z.get("covered") is not True:
+            move_to = l.assigned_zone if l.assigned_zone and store.zones[l.assigned_zone].get("covered") is True else None
+            checks.append(CheckResult(check_id=f"CHK-LINE{l.slip_line}-STORAGE", category="STORAGE_ENVIRONMENT", status="FAIL",
+                                      expected=f"covered storage (PO storage_class {sc})", observed=f"{zid} ({z['name']}): covered={z.get('covered')}",
+                                      explanation=f"LAYDOWN_UNCOVERED_ZONE: line {l.slip_line} ({l.sku}) is moisture-sensitive (storage_class {sc}) but the zone code in the photo places it in {zid}, "
+                                                  "which is not covered." + (f" Move it to {move_to}." if move_to else " No covered laydown zone satisfies its needs: escalate."),
+                                      evidence_grade="A", confidence=0.9, reason_code="LAYDOWN_UNCOVERED_ZONE", citations=cite))
+            actions.append(Action(action_code="MOVE_TO_COVERED_ZONE", owner_role="YARD_LEAD", priority="IMMEDIATE", requires_human_approval=False,
+                                  instruction=f"Move line {l.slip_line} ({l.sku}) out of uncovered {zid} to {move_to or 'a covered zone in crane reach'} before weather exposure. {l.zone_reason or ''}".strip(),
+                                  payload={"from_zone": zid, "to_zone": move_to, "po_id": po_id, "po_line": l.po_line, "storage_class": sc}))
+            out.append({"slip_line": l.slip_line, "zone": zid, "move_to": move_to or "a covered zone"})
+        else:
+            checks.append(CheckResult(check_id=f"CHK-LINE{l.slip_line}-STORAGE", category="STORAGE_ENVIRONMENT", status="PASS",
+                                      expected=f"storage_class {sc}", observed=f"{zid}: covered={z.get('covered')}",
+                                      explanation=f"Laydown zone {zid} satisfies storage_class {sc}.", evidence_grade="A", confidence=0.9, citations=cite))
+    return out
+
+
+def _checklist(lines, counts, damage_notes):
+    """Human confirmations, explicit and machine-readable. No CV counting or damage classifier exists in SiteProof."""
+    from .schemas import ChecklistItem
+    items = [ChecklistItem(item_id="CL-DAMAGE", text="Confirm no visible damage to crates / units before signing (photograph any damage).",
+                           basis="Damage is never detected automatically; only the clerk can confirm it." + (" Clerk note recorded: damage reported." if damage_notes else ""))]
+    for l in lines:
+        if l.po_line is None or l.state == "UNREADABLE":
+            continue
+        if str(l.slip_line) in counts:
+            basis = f"clerk count {counts[str(l.slip_line)]} is a reported value (grade D)"
+        elif l.physical_qty is not None:
+            basis = "serial labels photographed; cartons without labels are not counted by the system"
+        else:
+            basis = "no count supplied; the system does not count cartons from photos"
+        items.append(ChecklistItem(item_id=f"CL-COUNT-L{l.slip_line}", text=f"Confirm carton count for line {l.slip_line} ({l.sku}) matches the slip quantity {l.slip_qty}.",
+                                   applies_to=f"slip line {l.slip_line}", basis=basis))
+    return items

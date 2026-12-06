@@ -18,7 +18,8 @@
           "CH-03"
         ],
         "submittal_id": "SUB-23-6400",
-        "promised_date": "2026-12-03"
+        "promised_date": "2026-12-03",
+        "storage_class": "outdoor_ok"
       },
       {
         "line_no": 2,
@@ -33,7 +34,8 @@
           "CH-04"
         ],
         "submittal_id": "SUB-23-6400",
-        "promised_date": "2026-12-07"
+        "promised_date": "2026-12-07",
+        "storage_class": "outdoor_ok"
       },
       {
         "line_no": 3,
@@ -46,7 +48,8 @@
         "tolerance_pct": 0,
         "asset_tags": [],
         "submittal_id": null,
-        "promised_date": "2026-12-07"
+        "promised_date": "2026-12-07",
+        "storage_class": "outdoor_ok"
       }
     ]
   },
@@ -70,7 +73,8 @@
           "SWG-2B"
         ],
         "submittal_id": "SUB-26-2400",
-        "promised_date": "2026-12-09"
+        "promised_date": "2026-12-09",
+        "storage_class": "indoor_dry"
       },
       {
         "line_no": 2,
@@ -83,7 +87,8 @@
         "tolerance_pct": 0,
         "asset_tags": [],
         "submittal_id": null,
-        "promised_date": "2026-12-09"
+        "promised_date": "2026-12-09",
+        "storage_class": "covered"
       }
     ]
   },
@@ -112,7 +117,8 @@
           "UPS-06"
         ],
         "submittal_id": "SUB-26-3300",
-        "promised_date": "2026-12-14"
+        "promised_date": "2026-12-14",
+        "storage_class": "indoor_dry"
       }
     ]
   },
@@ -147,7 +153,8 @@
           "CRAH-12"
         ],
         "submittal_id": "SUB-23-8100",
-        "promised_date": "2026-12-18"
+        "promised_date": "2026-12-18",
+        "storage_class": "covered"
       }
     ]
   },
@@ -168,7 +175,8 @@
         "tolerance_pct": 2,
         "asset_tags": [],
         "submittal_id": "SUB-26-4100",
-        "promised_date": "2026-12-10"
+        "promised_date": "2026-12-10",
+        "storage_class": "covered"
       },
       {
         "line_no": 2,
@@ -181,7 +189,8 @@
         "tolerance_pct": 0,
         "asset_tags": [],
         "submittal_id": "SUB-26-4100",
-        "promised_date": "2026-12-10"
+        "promised_date": "2026-12-10",
+        "storage_class": "covered"
       }
     ]
   }
