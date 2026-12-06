@@ -1,0 +1,106 @@
+HTTP Request: GET https://huggingface.co/api/models/Systran/faster-whisper-base.en/revision/main "HTTP/1.1 200 OK"
+Processing audio with duration 00:11.787
+state dir: <temp folder>
+synthetic images: orion_slip.jpg, orion_cargo.jpg, orion_plate.jpg   voice note: pyttsx3 / Microsoft SAPI voice (synthetic speech, no real person)
+tools/list -> ['check_install', 'check_delivery', 'log_site_note', 'query_asset', 'list_handoffs', 'resolve_handoff', 'import_project_records', 'export_evidence_pack']
+every tool advertises an outputSchema: True
+
+=== a import  [import_project_records]  1129 ms round trip
+    schema+citations: OK  (0 citation(s) checked)
+    status=OK_WITH_WARNINGS  project=ORION-RIDGE  activated=True  counts={'zones': 5, 'purchase_orders': 2, 'po_lines': 4, 'prior_receipts': 1, 'submittals': 2, 'submittal_revisions': 3, 'fat_serials': 3, 'assets': 5, 'drawings': 2, 'tasks': 7, 'documents': 1}
+    warnings=14  validation_errors=1  rejected_rows=1  duplicates=0  dangling_references=3
+      rejected orion_purchase_orders.csv row 8 (purchase_orders PO-OR-1102 line 3): INVALID_NUMBER
+      warning UNMAPPED_COLUMNS: Columns not loaded (kept in report): ['Remarks']
+      warning UNMAPPED_COLUMNS: Columns not loaded (kept in report): ['Test Bench']
+      warning UNMAPPED_COLUMNS: Columns not loaded (kept in report): ['Buyer Notes']
+
+=== b delivery  [check_delivery]  27585 ms round trip
+    schema+citations: OK  (12 citation(s) checked)
+    verdict=PROCEED  confidence=0.871  handoff=None  citation_integrity=ALL_VERIFIED
+    summary: PROCEED: PO-OR-1102 deliveries reconcile line by line against the PO ledger and physical evidence. line 1: verified (phased).
+      PASS    PO_MATCH          Slip tied to PO-OR-1102 (Vantrel Power) via slip.  <- PURCHASE_ORDER PO-OR-1102 [header]; PACKING_SLIP orion_slip.jpg [line header bbox [181, 462, 507, 503]]
+      PASS    SKU               SKU matches PO line 1 (exact match).  <- PACKING_SLIP orion_slip.jpg [line 1 bbox [177, 589, 1089, 645]]; PURCHASE_ORDER PO-OR-1102 [Line 1 (SKU VT-PDU400-400V50)]
+      PASS    QUANTITY_VS_PO    [PARTIAL_DELIVERY_LOGGED] Normal phased delivery: 1 of 2 received after this truck;   <- PACKING_SLIP orion_slip.jpg [line 1 bbox [177, 589, 1089, 645]]; PURCHASE_ORDER PO-OR-1102 [Line 1 (SKU VT-PDU400-400V50)]
+      ACTION ASSIGN_LAYDOWN_ZONE -> YARD_LEAD (NORMAL)
+      ACTION SYNC_AMBER_GOODS_RECEIPT -> AMBER_ORCHESTRATOR (NORMAL)
+      line 1 -> PO line 1 VT-PDU400-400V50: PARTIAL_DELIVERY_LOGGED  serials ['VTP4-55103']  Normal phased delivery: 1 of 2 received after this truck; 1 still to come.
+    committed=True  po=PO-OR-1102  slip=VP-DN-90041  receipt=GR-0202  handoff=None
+
+=== c voice note  [log_site_note]  6269 ms round trip
+    schema+citations: OK  (10 citation(s) checked)
+    input: audio WAV, transcribed locally; transcript heard: 'Site walk note. We are moving power distribution unit PDUB to the level 2 mechanical room this afternoon. It will be set in the level 2 mechanical room tomorrow morning.'
+    verdict=HOLD  confidence=0.922  handoff=DECISION_CONFLICTS_WITH_RECORDS  citation_integrity=ALL_VERIFIED
+    summary: HOLD (do not auto-apply): 1 spoken decision(s) contradict the records. PDU-B is approved for R1-ELEC (grid A4), not R2-MECH.
+      FAIL    RELOCATION        PDU-B is approved for R1-ELEC (grid A4), not R2-MECH.  <- AUDIO site_note.wav [1.8-6.8s]; AUDIO site_note.wav [7.7-10.9s]
+      ACTION CONFIRM_OR_REVERSE_RELOCATION -> MEP_SUPERINTENDENT (IMMEDIATE)
+      EVENT RELOCATION 1.82-10.86s status=CONFLICTS_WITH_RECORDS entities={'tags': ['PDU-B'], 'zones': ['R2-MECH'], 'floors': ['L2'], 'destination_zone': 'R2-MECH'}
+        conflict: PDU-B is approved for R1-ELEC (grid A4), not R2-MECH.
+    handoff=HO-0001
+
+=== d install  [check_install]  12110 ms round trip
+    schema+citations: OK  (15 citation(s) checked)
+    verdict=HOLD  confidence=0.954  handoff=PREREQUISITES  citation_integrity=ALL_VERIFIED
+    summary: HOLD: A-401 marked COMPLETE but evidence FR-OR-2150 is 17 days old (half-life 72 h) or low-grade; completion cannot be relied on | A-402 'Level 1 busduct riser installed' is IN_PROGRESS
+      PASS    IDENTITY          Linked via independent key(s): serial, tag; link margin 1.00.  <- EQUIPMENT_SCHEDULE equipment_schedule.csv [Row PDU-B]; SITE_PHOTO orion_plate.jpg [serial bbox [345, 785, 615, 821]]
+      PASS    SPEC              Model, voltage and frequency on the plate match the approved submittal. (spec source  <- SUBMITTAL SUB-16-4400 R1 [Page 3]; SITE_PHOTO orion_plate.jpg [model bbox [344, 738, 670, 775]]
+      PASS    SUBMITTAL_STATUS  Record shows SUB-16-4400 R1 APPROVED; no tag on the unit contradicts it.  <- SUBMITTAL SUB-16-4400 R1 [Page 3]
+      PASS    FAT_RELEASE       FAT register status for S/N VTP4-55103: SIGNED_RELEASED.  <- FAT_REPORT FATR-VT-0090 [Register fat_release_register.csv row 4 (S/N VTP4-55103)]
+      UNKNOWN LOCATION          LOCATION_CHECK: INSUFFICIENT_EVIDENCE. The nameplate proves what the unit is, not wh  <- DRAWING E-110 rev A [Level 1 Electrical Plan, grid A4 (tag PDU-B)]
+      FAIL    PREREQUISITES     A-401 marked COMPLETE but evidence FR-OR-2150 is 17 days old (half-life 72 h) or low  <- SCHEDULE_TASK A-420 [Set PDU-B]; SCHEDULE_TASK A-401 [Level 1 electrical room cable trench inspected]
+      ACTION NOTIFY_AMBER_SCHEDULE_RISK -> AMBER_ORCHESTRATOR (HIGH)
+    resolved asset=PDU-B  handoff=HO-0002
+    last responsible moment: 2026-12-13T07:00:00+05:30 (143.0 h) A-420 start (no rigging booked yet)
+
+=== e query  [query_asset]  351 ms round trip
+    schema+citations: OK  (7 citation(s) checked)
+    verdict=HOLD  confidence=0.86  handoff=NOT_READY  citation_integrity=ALL_VERIFIED
+    summary: PDU-B is NOT ready for A-420 (2026-12-13T07:00): Last location: R2-MECH (grade D, reported by voice, not observed, 0 h old; this kind of fact goes stale after 2160 h). That is an install zone different from the approved R1-ELEC.; A-402 'Level 1 busduct riser installed' is IN_PROGRESS
+      FAIL    LOCATION          Last location: R2-MECH (grade D, reported by voice, not observed, 0 h old; this kind  <- ZONE R2-MECH [Level 2 mechanical room]; DRAWING E-110 rev A [Level 1 Electrical Plan, grid A4 (tag PDU-B)]
+      PASS    FAT_RELEASE       FAT SIGNED_RELEASED  <- FAT_REPORT FATR-VT-0090 [Register fat_release_register.csv row 4 (S/N VTP4-55103)]; EQUIPMENT_SCHEDULE equipment_schedule.csv [Row PDU-B]
+      UNKNOWN PREREQUISITES     A-401 marked COMPLETE but evidence FR-OR-2150 is 17 days old (half-life 72 h) or low  <- SCHEDULE_TASK A-401 [Level 1 electrical room cable trench inspected]
+      FAIL    PREREQUISITES     A-402 'Level 1 busduct riser installed' is IN_PROGRESS  <- SCHEDULE_TASK A-402 [Level 1 busduct riser installed]
+    readiness=NOT_READY  unknowns=['completion of A-401 (Level 1 electrical room cable trench inspected)']
+      custody: {'seq': 3, 'kind': 'ASSET_RECEIVED', 'zone_id': 'YARD-A', 'grade': 'B', 'source': 'gate receipt GR-0202', 'reported_only': None}
+      custody: {'seq': 5, 'kind': 'ASSET_MOVED_REPORTED', 'zone_id': 'R2-MECH', 'grade': 'D', 'source': 'voice note site_note.wav 1.82-10.86s', 'reported_only': True}
+      custody: {'seq': 6, 'kind': 'SITE_NOTE', 'zone_id': None, 'grade': None, 'source': None, 'reported_only': None}
+      custody: {'seq': 7, 'kind': 'INSTALL_CHECK', 'zone_id': None, 'grade': None, 'source': None, 'reported_only': None}
+
+=== f handoffs  [list_handoffs]  41 ms round trip
+    schema+citations: OK  (0 citation(s) checked)
+    open=2  ledger_chain_ok=True
+      HO-0001 HIGH     DECISION_CONFLICTS_WITH_RECORDS   tool=log_site_note subject=PDU-B owner=MEP_SUPERINTENDENT
+      HO-0002 HIGH     PREREQUISITES                     tool=check_install subject=PDU-B owner=MEP_SUPERINTENDENT
+
+=== g resolve  [resolve_handoff]  54 ms round trip
+    schema+citations: OK  (0 citation(s) checked)
+    HO-0001 -> RESOLVED by role MEP_SUPERINTENDENT: CONFIRM_VERDICT (ledger seq 8)
+
+=== h pack json  [export_evidence_pack]  365 ms round trip
+    schema+citations: OK  (17 citation(s) checked)
+    Goods Receipt / L2 SAT Evidence Pack: PDU-B S/N VTP4-55103  PO PO-OR-1102 line 1: ordered 2, received 1, remaining 1
+    FAT known=True status=SIGNED_RELEASED  events=5  handoffs=[('HO-0001', 'RESOLVED'), ('HO-0002', 'OPEN')]  tag_bindings=0
+    chain verified=True (8 events, head 6cee011a05ce...)
+      unknown: completion of A-401 (Level 1 electrical room cable trench inspected)
+      unknown: gate tag: no gate tag (TAG:SP-xxxx) is bound to this asset
+      unknown: handoffs are attributed to an asset only when the handoff subject equals the asset tag; handoffs without a subject are not listed here
+
+=== h pack md  [export_evidence_pack]  17 ms round trip
+    schema+citations: OK  (0 citation(s) checked)
+    markdown: 6293 chars, 102 lines; first line: # Goods Receipt / L2 SAT Evidence Pack: PDU-B
+
+====================================================================================================
+TELEMETRY
+step          tool                    verdict           conf   latency ms  server ms  models used                                       est. cost USD  escalation
+------------  ----------------------  ----------------  -----  ----------  ---------  ------------------------------------------------  -------------  ----------
+a import      import_project_records  OK_WITH_WARNINGS  -      1129        -          -                                                 -              -         
+b delivery    check_delivery          PROCEED           0.871  27585       27049      ocr:rapidocr,ocr:tesseract                        0.0000         False     
+c voice note  log_site_note           HOLD              0.922  6269        5869       asr:faster-whisper-base.en,rules:event-extractor  0.0000         False     
+d install     check_install           HOLD              0.954  12110       11707      ocr:rapidocr,ocr:tesseract                        0.0000         False     
+e query       query_asset             HOLD              0.860  351         4          rules:record-store                                0.0000         False     
+f handoffs    list_handoffs           -                 -      41          -          -                                                 -              -         
+g resolve     resolve_handoff         RESOLVED          -      54          -          -                                                 -              -         
+h pack json   export_evidence_pack    -                 -      365         -          -                                                 -              -         
+h pack md     export_evidence_pack    -                 -      17          -          -                                                 -              -         
+
+TOTAL: 9 steps, 47.9 s in tool calls (52.5 s wall incl. setup), estimated cost $0.0000, 0 escalation(s) to the vision reader, 0 validation failure(s)
+All results matched their advertised outputSchema; every citation had source_type/id/ref and none was removed by the gate.
