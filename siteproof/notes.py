@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import os
 import re
+import threading
 import time
 import wave
 from datetime import timedelta
@@ -26,13 +27,17 @@ TRIGGERS = [
 DEICTIC = re.compile(r"\b(that|this|those|these|the other|over there|it|them)\b")
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 _model = None
+_MODEL_LOCK = threading.Lock()
 
 
 def _whisper():
+    """Lazy singleton: faster-whisper is imported and the model loaded on the first audio note only (thread-safe, once per process)."""
     global _model
     if _model is None:
-        from faster_whisper import WhisperModel
-        _model = WhisperModel(os.environ.get("SITEPROOF_WHISPER", "base.en"), device="cpu", compute_type="int8")
+        with _MODEL_LOCK:
+            if _model is None:
+                from faster_whisper import WhisperModel
+                _model = WhisperModel(os.environ.get("SITEPROOF_WHISPER", "base.en"), device="cpu", compute_type="int8")
     return _model
 
 
@@ -281,6 +286,7 @@ def run(eng: Engine, audio: str | None, transcript: str | None, device_id: str |
     real = [e for e in events if e.type != "UNRESOLVED"]
     unres = [e for e in events if e.type == "UNRESOLVED"]
     conflicts = [e for e in real if e.status == "CONFLICTS_WITH_RECORDS"]
+    clarify = [e for e in real if e.status == "NEEDS_CLARIFICATION"]
     pw = sum(s["p"] for s in sents) / len(sents) if sents else 0.0
     c_obs = round(pw if audio else 0.9, 3)
     c_link = round(sum(0.8 if e.entities.get("referent_carried_from_previous_sentence") else 1.0 for e in real) / len(real), 3) if real else 0.0
@@ -293,8 +299,12 @@ def run(eng: Engine, audio: str | None, transcript: str | None, device_id: str |
     elif conflicts and overall >= T_HOLD:
         verdict, reason = "HOLD", "DECISION_CONFLICTS_WITH_RECORDS"
         summary = f"HOLD (do not auto-apply): {len(conflicts)} spoken decision(s) contradict the records. " + " ".join(c for e in conflicts for c in e.conflicts[:2])[:380]
-    elif conflicts or unres:
-        verdict, reason, summary = "PROCEED_WITH_NOTES", None, f"Logged {len(real)} event(s) with {len(conflicts)} conflict(s) and {len(unres)} unresolved statement(s)."
+    elif not conflicts and clarify and len(clarify) == len(real):
+        # every extracted event is under-specified (e.g. a relocation with no stated destination): never PROCEED on a guess
+        verdict, reason = "NEEDS_HUMAN_REVIEW", "UNRESOLVED_DESTINATION"
+        summary = "NEEDS_HUMAN_REVIEW: the note describes an action but not precisely enough to compare with the records. " + " ".join(c for e in clarify for c in e.conflicts[:1])[:300]
+    elif conflicts or unres or clarify:
+        verdict, reason, summary = "PROCEED_WITH_NOTES", None, f"Logged {len(real)} event(s) with {len(conflicts)} conflict(s), {len(clarify)} needing clarification and {len(unres)} unresolved statement(s)."
     else:
         verdict, reason, summary = "PROCEED", None, f"Logged {len(real)} event(s), consistent with the records."
     actions = []

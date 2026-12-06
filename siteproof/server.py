@@ -6,14 +6,18 @@ from __future__ import annotations
 
 import argparse
 import json
+from typing import Literal
 
 try:                                    # MCP python SDK 2.x
     from mcp.server.mcpserver import MCPServer as _Server
+    _SDK2 = True
 except ImportError:                     # SDK 1.x
     from mcp.server.fastmcp import FastMCP as _Server
+    _SDK2 = False
 
 from .engine import Engine
-from .schemas import DeliveryResult, EvidenceItem, HandoffItem, HandoffList, ImportReport, InstallResult, NoteResult, QueryResult
+from .schemas import (DeliveryResult, EvidenceItem, EvidencePackResult, HandoffItem, HandoffList, ImportReport, InstallResult, NoteResult,
+                      QueryResult)
 
 INSTRUCTIONS = """SiteProof gives Amber eyes and ears on the job site. It reads photos/paperwork/voice notes, then DETERMINISTICALLY
 reconciles them with the project records. Verdicts: PROCEED | PROCEED_WITH_NOTES | HOLD | NEEDS_HUMAN_REVIEW.
@@ -120,6 +124,15 @@ def build(eng: Engine | None = None) -> _Server:
         """path: existing local file or directory (no URLs, no '..'). project_id: optional override of the id found in the records."""
         return import_and_activate(path, project_id, activate)
 
+    @mcp.tool(description="EXPORT EVIDENCE PACK. The Goods Receipt / L2 SAT Evidence Pack for one asset (tag, alias or serial): identity, PO line with cumulative receipts, FAT status for the serial, "
+                          "location history with evidence grades, human handoffs and their resolutions, gate-tag bindings, EVERY ledger event of the asset with seq, hash and a LEDGER citation, "
+                          "the hash-chain verification result and an explicit `unknowns` list. Holds only what the ledger and records hold; gaps are listed, never filled. "
+                          "format='json' returns the typed `pack`; format='markdown' returns the same pack rendered as a document in `markdown`. Read-only: nothing is appended to the ledger.")
+    def export_evidence_pack(asset_tag: str, format: Literal["json", "markdown"] = "json") -> EvidencePackResult:
+        """asset_tag: equipment tag (e.g. CH-04), its alias or its serial number. Unknown assets are an error, never an empty guess."""
+        from .evidence_pack import export
+        return export(engine(), asset_tag, format)
+
     @mcp.resource("siteproof://project/{project_id}/asset/{tag}", mime_type="application/json", description="Canonical asset record + custody chain")
     def asset_resource(project_id: str, tag: str) -> str:
         return engine().query_asset(tag).model_dump_json(indent=1)
@@ -147,8 +160,11 @@ def main() -> None:
     a = ap.parse_args()
     mcp = build()
     if a.http:
-        mcp.settings.port = a.port if hasattr(mcp, "settings") else None
-        mcp.run("streamable-http")
+        if _SDK2:                                       # SDK 2.x (MCPServer): transport options are run() keywords
+            mcp.run("streamable-http", port=a.port)
+        else:                                           # SDK 1.x (FastMCP): port lives in settings
+            mcp.settings.port = a.port
+            mcp.run("streamable-http")
     else:
         mcp.run()
 

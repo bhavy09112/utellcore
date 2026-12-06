@@ -31,6 +31,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Res
 from starlette.concurrency import run_in_threadpool
 
 from .engine import AUDIO_EXT, IMG_EXT, Engine
+from .evidence_pack import build_pack, pack_markdown
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = Path(__file__).resolve().parent / "web"
@@ -105,52 +106,6 @@ class IdemStore:
 
     def count(self) -> int:
         return int(self.db.execute("SELECT COUNT(*) FROM idem").fetchone()[0])
-
-
-# ---------------------------------------------------------------------------------------------- evidence pack (markdown)
-def _cell(v: Any) -> str:
-    if v is None or v == "":
-        return "unknown"
-    if isinstance(v, (dict, list)):
-        v = json.dumps(v, sort_keys=True, default=str)
-    return str(v).replace("|", "\\|").replace("\n", " ")
-
-
-def _table(headers: list[str], rows: list[list[Any]]) -> list[str]:
-    if not rows:
-        return ["_none on record_", ""]
-    out = ["| " + " | ".join(headers) + " |", "|" + "|".join("---" for _ in headers) + "|"]
-    out += ["| " + " | ".join(_cell(c) for c in r) + " |" for r in rows]
-    return out + [""]
-
-
-def pack_markdown(p: dict) -> str:
-    i, po, fat, loc, ch = p["identity"], p["purchase_order"], p["fat"], p["location"], p["chain"]
-    L: list[str] = [f"# {p['title']}: {i['tag']}", "",
-                    f"SYNTHETIC DATA. Project {_cell(p['project'].get('project_id'))} ({_cell(p['project'].get('name'))}), record as of {_cell(p['record_as_of'])}.",
-                    "Only what the SiteProof ledger and record store hold is listed. Anything else is shown as `unknown`.", "",
-                    "## 1. Identity", ""]
-    L += _table(["field", "value"], [[k, i.get(k)] for k in ("tag", "model", "serial", "vendor", "approved_zone", "grid", "submittal", "install_task", "po")])
-    L += ["## 2. Purchase order line and cumulative receipts", ""]
-    L += _table(["field", "value"], [[k, po.get(k)] for k in ("po_id", "po_line", "vendor", "sku", "ordered", "received_to_date", "remaining", "promised_date")])
-    L += ["Receipts on this PO line (seeded history and live commits):", ""]
-    L += _table(["receipt_id", "qty", "serials", "zone", "status", "source"], [[r.get("receipt_id"), r.get("qty"), ", ".join(r.get("serials") or []), r.get("zone_id"), r.get("status"), r.get("source")] for r in po["receipts"]])
-    L += ["## 3. FAT status for this serial", ""]
-    L += _table(["field", "value"], [["serial", i.get("serial")], ["fat_status", fat.get("status")], ["open_punch", "; ".join(f"{x.get('punch_id')} {x.get('text')}" for x in fat.get("open_punch") or []) or ("none" if fat.get("known") else None)]])
-    L += ["## 4. Location history (with evidence grades)", ""]
-    L += [f"Approved zone: {_cell(loc['approved_zone'])}. Last seen: {_cell((loc['last_seen'] or {}).get('zone_id'))} (grade {_cell((loc['last_seen'] or {}).get('grade'))}).", ""]
-    L += _table(["seq", "ts", "kind", "zone", "grade", "reported_only", "source"], [[e["seq"], e["ts"], e["kind"], e.get("zone_id"), e.get("grade"), e.get("reported_only"), e.get("source")] for e in loc["history"]])
-    L += ["## 5. Readiness and checks (query_asset)", "", f"Readiness: **{p['readiness']['readiness']}**; verdict {p['readiness']['verdict']}. {p['readiness']['summary']}", ""]
-    L += _table(["check", "status", "grade", "observed", "citations"], [[c["check_id"], c["status"], c["evidence_grade"], c.get("observed"), "; ".join(f"{x['source_type']}:{x['id']} {x['ref']}" for x in c.get("citations", []))] for c in p["readiness"]["checks"]])
-    L += ["## 6. Human handoffs and resolutions", ""]
-    L += _table(["handoff", "created", "severity", "reason", "status", "resolution"], [[h["handoff_id"], h["created"], h["severity"], h["reason"], h["status"], h.get("resolution")] for h in p["handoffs"]])
-    L += ["## 7. Gate tag bindings", ""]
-    L += _table(["tag", "po", "line", "asset", "serial", "event_seq", "ts"], [[b.get("tag_id"), b.get("po_id"), b.get("po_line"), b.get("asset_tag"), b.get("serial"), b.get("event_seq"), b.get("ts")] for b in p["tag_bindings"]])
-    L += ["## 8. Ledger events for this asset", ""]
-    L += _table(["seq", "ts", "kind", "actor", "hash", "citation", "payload"], [[e["seq"], e["ts"], e["kind"], e["actor"], e["hash"], f"{e['citation']['source_type']} {e['citation']['ref']}", e["payload"]] for e in p["events"]])
-    L += ["## 9. Chain verification", "", f"Hash chain verified: **{ch['verified']}** ({ch['events_total']} events in the ledger, {ch['asset_events']} for this asset). Head hash: `{_cell(ch['head_hash'])}`.", "",
-          "## 10. Unknowns (explicit)", ""] + [f"- {u}" for u in p["unknowns"]] + ["", "## 11. Not held by SiteProof", ""] + [f"- {u}" for u in p["not_held"]] + [""]
-    return "\n".join(L)
 
 
 class Trace:
@@ -540,73 +495,6 @@ def create_app(engine: Engine | None = None, media_dir: Path | None = None) -> F
                 "subject": q["subject"], "custody": q["custody"], "unknowns": q["unknowns"], "next_best_observations": q.get("next_best_observations", []),
                 "record_as_of": q.get("record_as_of"), "ledger_chain_ok": chain, "source": "query_asset"}
 
-    LOC_KINDS = ("ASSET_RECEIVED", "ASSET_OBSERVED", "ASSET_MOVED_REPORTED")
-
-    def make_pack(q: dict) -> dict:
-        store, ledger = eng.store, eng.ledger
-        tag = q["subject"]["tag"]
-        a = store.assets[tag]
-        po_id = a.get("po_id") or None
-        pl_no = int(a["po_line"]) if str(a.get("po_line") or "").strip().isdigit() else None
-        po = store.pos.get(po_id) if po_id else None
-        ln = store.po_line.get((po_id, pl_no)) if po_id and pl_no else None
-        events = ledger.events_for(tag, 1000)
-        receipts: list[dict] = []
-        if po_id and pl_no:
-            for r in store.prior_receipts:
-                if r["po_id"] == po_id and r["po_line"] == pl_no:
-                    receipts.append({"receipt_id": r["receipt_id"], "qty": r["qty"], "serials": r["serials"], "zone_id": r.get("zone_id"), "status": "ACCEPTED",
-                                     "source": r.get("source") or f"signed gate receipt (slip {r.get('slip_no')})"})
-            for r in ledger.db.execute("SELECT receipt_id, qty, serials, zone_id, status FROM received WHERE po_id=? AND po_line=? ORDER BY id", (po_id, pl_no)):
-                if not any(x["receipt_id"] == r["receipt_id"] for x in receipts):
-                    receipts.append({"receipt_id": r["receipt_id"], "qty": r["qty"], "serials": json.loads(r["serials"] or "[]"), "zone_id": r["zone_id"], "status": r["status"], "source": "ledger receiving table"})
-        received = ledger.received_qty(po_id, pl_no) if po_id and pl_no else None
-        fr = store.fat.get(a.get("serial") or "")
-        history = [{"seq": e["seq"], "ts": e["ts"], "kind": e["kind"], "zone_id": e["payload"].get("zone_id"), "grade": e["payload"].get("grade"),
-                    "observed_at": e["payload"].get("observed_at"), "reported_only": bool(e["payload"].get("reported_only")), "source": e["payload"].get("source")}
-                   for e in events if e["kind"] in LOC_KINDS]
-        handoffs = []
-        for h in ledger.list_handoffs():
-            if h["subject"] == tag:
-                handoffs.append({**{k: h[k] for k in ("handoff_id", "created", "tool", "request_id", "severity", "reason", "owner_role", "status", "subject")},
-                                 "resolution": json.loads(h["resolution"]) if h["resolution"] else None})
-        binds = [dict(r) for r in ledger.db.execute("SELECT * FROM tag_bindings WHERE asset_tag=? OR (serial IS NOT NULL AND serial=?) ORDER BY event_seq", (tag, a.get("serial") or ""))]
-        head = ledger.db.execute("SELECT hash FROM events ORDER BY seq DESC LIMIT 1").fetchone()
-        unknowns = list(q.get("unknowns") or [])
-        if not po or not ln:
-            unknowns.append("PO line: the asset has no resolvable PO line in the records")
-        if fr is None:
-            unknowns.append(f"FAT status: no register entry for serial {a.get('serial') or '(no serial on record)'}")
-        if not any(e["kind"] == "ASSET_RECEIVED" for e in events):
-            unknowns.append("goods receipt: no ASSET_RECEIVED event for this asset in the ledger")
-        if not history:
-            unknowns.append("location: no custody event (receipt, sighting or reported move) for this asset")
-        if not binds:
-            unknowns.append("gate tag: no gate tag (TAG:SP-xxxx) is bound to this asset")
-        if not any(e["kind"] == "INSTALL_CHECK" for e in events):
-            unknowns.append("install check: no INSTALL_CHECK event attributed to this asset")
-        unknowns.append("handoffs are attributed to an asset only when the handoff subject equals the asset tag; handoffs without a subject are not listed here")
-        events_out = [{"seq": e["seq"], "ts": e["ts"], "kind": e["kind"], "actor": e["actor"], "hash": e["hash"], "prev_hash": e["prev_hash"], "payload": e["payload"],
-                       "citation": {"source_type": "LEDGER", "id": "ledger", "ref": f"event #{e['seq']}"}} for e in events]
-        return {
-            "schema": "siteproof.evidence_pack/1", "title": "Goods Receipt / L2 SAT Evidence Pack", "synthetic": True,
-            "project": {"project_id": store.project.get("project_id"), "name": store.project.get("name")}, "record_as_of": q.get("record_as_of"),
-            "identity": {"tag": tag, "model": a.get("model"), "serial": a.get("serial") or None, "vendor": (po or {}).get("vendor"), "approved_zone": a.get("zone_id"),
-                         "grid": a.get("grid"), "submittal": q["subject"].get("submittal"), "install_task": a.get("install_task_id") or None, "po": q["subject"].get("po")},
-            "purchase_order": {"po_id": po_id, "po_line": pl_no, "vendor": (po or {}).get("vendor"), "sku": (ln or {}).get("sku"), "ordered": (ln or {}).get("qty_ordered"),
-                               "received_to_date": received, "remaining": (ln["qty_ordered"] - received) if ln and received is not None else None,
-                               "promised_date": (ln or {}).get("promised_date"), "receipts": receipts},
-            "fat": {"known": fr is not None, "status": (fr or {}).get("status"), "open_punch": (fr or {}).get("open_punch") or [], "record": fr},
-            "location": {"approved_zone": a.get("zone_id"), "last_seen": history[-1] if history else None, "history": history},
-            "readiness": {"readiness": q["readiness"], "verdict": q["verdict"], "summary": q["summary"], "request_id": q["request_id"],
-                          "checks": [{k: c.get(k) for k in ("check_id", "category", "status", "expected", "observed", "explanation", "evidence_grade", "citations")} for c in q["checks"]]},
-            "handoffs": handoffs, "tag_bindings": binds, "events": events_out,
-            "chain": {"verified": ledger.verify_chain(), "events_total": ledger.count(), "asset_events": len(events), "head_hash": head["hash"] if head else None},
-            "unknowns": unknowns,
-            "not_held": ["Photographs: only redacted in-memory working copies exist during a check; no image is stored by SiteProof.",
-                         "Signatures or sign-offs: the receipt is a DRAFT pending clerk approval; no signature is held.",
-                         "L2 SAT test results (readings, witness sign-off): SiteProof holds receipt, location and install-readiness evidence only."]}
-
     @app.get("/api/asset/{tag}/evidence-pack")
     def evidence_pack(tag: str, format: str = "json"):
         if format not in ("json", "md"):
@@ -614,7 +502,7 @@ def create_app(engine: Engine | None = None, media_dir: Path | None = None) -> F
         t0 = time.perf_counter()
         with lock:
             q = asset_query(tag)
-            pack = make_pack(q)
+            pack = build_pack(eng.store, eng.ledger, q)
         trace.add("query_asset", {"query": tag, "via": "evidence-pack"}, t0, q.get("verdict"))
         name = f"evidence-pack-{pack['identity']['tag']}"
         if format == "md":

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 Verdict = Literal["PROCEED", "PROCEED_WITH_NOTES", "HOLD", "NEEDS_HUMAN_REVIEW"]
 Tri = Literal["PASS", "FAIL", "UNKNOWN"]
@@ -321,6 +321,165 @@ class HandoffList(BaseModel):
     items: list[HandoffItem]
     open_count: int
     ledger_chain_ok: bool
+
+
+# ---------------------------------------------------------------- evidence pack (siteproof/evidence_pack.py)
+class PackProject(BaseModel):
+    project_id: str | None = None
+    name: str | None = None
+
+
+class PackIdentity(BaseModel):
+    tag: str
+    model: str | None = None
+    serial: str | None = None
+    vendor: str | None = None
+    approved_zone: str | None = None
+    grid: str | None = None
+    submittal: str | None = None
+    install_task: str | None = None
+    po: str | None = None
+
+
+class PackReceipt(BaseModel):
+    receipt_id: str | None = None
+    qty: int | None = None
+    serials: list[str] = []
+    zone_id: str | None = None
+    status: str | None = None
+    source: str | None = None
+
+
+class PackPurchaseOrder(BaseModel):
+    po_id: str | None = None
+    po_line: int | None = None
+    vendor: str | None = None
+    sku: str | None = None
+    ordered: int | None = None
+    received_to_date: int | None = None
+    remaining: int | None = None
+    promised_date: str | None = None
+    receipts: list[PackReceipt] = []
+
+
+class PackFat(BaseModel):
+    known: bool = Field(description="False when the FAT register has no entry for this serial (absence is not a release)")
+    status: str | None = None
+    open_punch: list[dict[str, Any]] = []
+    record: dict[str, Any] | None = None
+
+
+class PackLocationEvent(BaseModel):
+    seq: int
+    ts: str
+    kind: str
+    zone_id: str | None = None
+    grade: str | None = None
+    observed_at: str | None = None
+    reported_only: bool = False
+    source: str | None = None
+
+
+class PackLocation(BaseModel):
+    approved_zone: str | None = None
+    last_seen: PackLocationEvent | None = None
+    history: list[PackLocationEvent] = []
+
+
+class PackCheck(BaseModel):
+    check_id: str | None = None
+    category: str | None = None
+    status: str | None = None
+    expected: str | None = None
+    observed: str | None = None
+    explanation: str | None = None
+    evidence_grade: str | None = None
+    citations: list[Citation] = []
+
+
+class PackReadiness(BaseModel):
+    readiness: str
+    verdict: str
+    summary: str
+    request_id: str | None = None
+    checks: list[PackCheck] = []
+
+
+class PackHandoff(BaseModel):
+    handoff_id: str
+    created: str | None = None
+    tool: str | None = None
+    request_id: str | None = None
+    severity: str | None = None
+    reason: str | None = None
+    owner_role: str | None = None
+    status: str | None = None
+    subject: str | None = None
+    resolution: dict[str, Any] | None = None
+
+
+class PackTagBinding(BaseModel):
+    tag_id: str
+    project_id: str | None = None
+    po_id: str | None = None
+    po_line: int | None = None
+    asset_tag: str | None = None
+    serial: str | None = None
+    event_seq: int | None = None
+    ts: str | None = None
+
+
+class PackEvent(BaseModel):
+    seq: int
+    ts: str
+    kind: str
+    actor: str | None = None
+    subject: str | None = None
+    hash: str
+    prev_hash: str
+    payload: dict[str, Any] = {}
+    citation: Citation
+    citations: list[Citation] = Field(description="the ledger event itself (source_type LEDGER); same content as `citation`")
+
+
+class PackChain(BaseModel):
+    verified: bool = Field(description="True iff every event in the whole ledger re-hashes correctly and links to its predecessor")
+    events_total: int
+    asset_events: int
+    head_hash: str | None = None
+
+
+class EvidencePack(BaseModel):
+    """Goods Receipt / L2 SAT Evidence Pack for one asset. Holds only what the ledger and record store hold; every gap is in `unknowns`."""
+    model_config = ConfigDict(populate_by_name=True)
+    schema_id: str = Field(alias="schema", description="pack format id, e.g. siteproof.evidence_pack/1")
+    title: str
+    synthetic: bool = True
+    project: PackProject
+    record_as_of: str | None = None
+    identity: PackIdentity
+    purchase_order: PackPurchaseOrder
+    fat: PackFat
+    location: PackLocation
+    readiness: PackReadiness
+    handoffs: list[PackHandoff] = []
+    tag_bindings: list[PackTagBinding] = []
+    events: list[PackEvent] = []
+    chain: PackChain
+    unknowns: list[str] = Field(description="explicit list of facts the ledger/records do not hold for this asset; never filled in")
+    not_held: list[str] = Field(description="things SiteProof never holds (photos, signatures, L2 SAT test results)")
+
+
+class EvidencePackResult(BaseModel):
+    """export_evidence_pack output: `pack` is set for format=json, `markdown` for format=markdown (the rendering of the same pack)."""
+    asset_tag: str
+    format: Literal["json", "markdown"]
+    generated_from: str = "query_asset + evidence ledger"
+    pack: EvidencePack | None = None
+    markdown: str | None = None
+    chain_verified: bool
+    event_count: int
+    unknown_count: int
 
 
 # ---------------------------------------------------------------- record import (siteproof/importer.py)

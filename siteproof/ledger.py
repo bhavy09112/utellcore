@@ -90,6 +90,11 @@ class Ledger:
     def count(self) -> int:
         return self.db.execute("SELECT COUNT(*) c FROM events").fetchone()["c"]
 
+    def head_hash(self) -> str | None:
+        """Hash of the newest event (the chain head), or None for an empty ledger."""
+        r = self.db.execute("SELECT hash FROM events ORDER BY seq DESC LIMIT 1").fetchone()
+        return r["hash"] if r else None
+
     def event(self, seq: int) -> dict | None:
         r = self.db.execute("SELECT * FROM events WHERE seq=?", (int(seq),)).fetchone()
         return dict(r, payload=json.loads(r["payload"])) if r else None
@@ -107,6 +112,21 @@ class Ledger:
                     "asset_tag": p.get("asset_tag"), "serial": p.get("serial"), "event_seq": e["seq"], "ts": e["ts"]}
         return None
 
+    def tag_bindings_for(self, asset_tag: str, serial: str | None = None) -> list[dict]:
+        """Every gate-tag binding that names this asset tag or serial, oldest event first. The tag_bindings table is the index;
+        a TAG_BOUND event in the chain that the table lacks is still returned (the event is the source of truth)."""
+        rows = [dict(r) for r in self.db.execute(
+            "SELECT * FROM tag_bindings WHERE asset_tag=? OR (serial IS NOT NULL AND serial<>'' AND serial=?) ORDER BY event_seq", (asset_tag, serial or ""))]
+        seen = {r["tag_id"] for r in rows}
+        for e in self.db.execute("SELECT * FROM events WHERE kind='TAG_BOUND' ORDER BY seq"):
+            p = json.loads(e["payload"])
+            tid = p.get("tag_id")
+            if tid and tid not in seen and (p.get("asset_tag") == asset_tag or (serial and p.get("serial") == serial)):
+                seen.add(tid)
+                rows.append({"tag_id": tid, "project_id": p.get("project_id"), "po_id": p.get("po_id"), "po_line": p.get("po_line"),
+                             "asset_tag": p.get("asset_tag"), "serial": p.get("serial"), "event_seq": e["seq"], "ts": e["ts"]})
+        return sorted(rows, key=lambda r: (r.get("event_seq") or 0))
+
     def bind_tag(self, tag_id: str, po_id: str, po_line: int, asset_tag: str | None, serial: str | None, source: dict, actor: str | None = None) -> int:
         """Append a hash-chained TAG_BOUND event and index it. Caller must have checked for conflicts first."""
         with self._lock:
@@ -122,6 +142,11 @@ class Ledger:
     def received_qty(self, po_id: str, line: int) -> int:
         r = self.db.execute("SELECT COALESCE(SUM(qty),0) q FROM received WHERE po_id=? AND po_line=? AND status!='REJECTED'", (po_id, line)).fetchone()
         return int(r["q"])
+
+    def receipts_for(self, po_id: str, line: int) -> list[dict]:
+        """Receipts recorded in the cumulative receiving table for one PO line, in insertion order (REJECTED ones included, with their status)."""
+        return [{"receipt_id": r["receipt_id"], "qty": r["qty"], "serials": json.loads(r["serials"] or "[]"), "zone_id": r["zone_id"], "status": r["status"]}
+                for r in self.db.execute("SELECT receipt_id, qty, serials, zone_id, status FROM received WHERE po_id=? AND po_line=? ORDER BY id", (po_id, line))]
 
     def received_serials(self, po_id: str, line: int) -> dict[str, str]:
         out: dict[str, str] = {}

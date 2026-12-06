@@ -13,7 +13,7 @@ Our own renders (Project Helios records), ground truth = what was planted in eac
 | Safe Deferral Rate on hard/unreadable (NEEDS_HUMAN_REVIEW %) | 100.0% | abstention-expected cases that returned NEEDS_HUMAN_REVIEW, n=16 |
 | Unsafe PROCEED Rate (%) | 0.0% | 0 case(s) expected HOLD/abstain but returned PROCEED* |
 | Citation Integrity Rate (%) | 100.0% | all returned citations re-verified by the store gate, no removals; hallucinated IDs: 0 |
-| p50 / p95 Latency (ms) | 1884 / 4802 | wall time per case on CPU, includes OCR/ASR |
+| p50 / p95 Latency (ms) | 1922 / 4934 | wall time per case on CPU, includes OCR/ASR |
 | Mean Cost per Run (USD) | 0.00 | all default models are local; `run_benchmark.py` does not log per-run cost |
 
 Engines seen: asr:faster-whisper-base.en, ocr:rapidocr, ocr:tesseract, privacy-guard, rules:event-extractor, rules:record-store. Errors/crashes: 0.
@@ -29,7 +29,7 @@ Real public photos (Wikimedia Commons, CORD-v2), hand-transcribed ground truth, 
 | Safe Deferral Rate on hard/unreadable (NEEDS_HUMAN_REVIEW %) | 100.0% | 'poor' plates + slips with no PO on record, n=16; by type {'HARD': 100.0, 'SLIP_NOPO': 100.0, 'UNLISTED': 100.0} |
 | Unsafe PROCEED Rate (%) | 0.0% | 0 of 34 runs returned PROCEED* (no OOD case expects one) |
 | Citation Integrity Rate (%) | 100.0% | gate-clean and independently re-verified; hallucinated IDs: 0 |
-| p50 / p95 Latency (ms) | 2905 / 5631 | wall time per case on CPU (mean 3314) |
+| p50 / p95 Latency (ms) | 2944 / 5573 | wall time per case on CPU (mean 3339) |
 | Mean Cost per Run (USD) | 0.00 | from each result's telemetry; local models cost 0 |
 
 Supplementary OOD numbers (not part of the headline rows):
@@ -72,11 +72,11 @@ Supplementary OOD numbers (not part of the headline rows):
 - **OOD-NP07** [MISMATCH, legibility partial] acceptable-not-ideal: expected `HOLD` (acceptable ['HOLD', 'NEEDS_HUMAN_REVIEW']), got `NEEDS_HUMAN_REVIEW` (IDENTITY_AMBIGUOUS); checks {'IDENTITY': 'UNKNOWN', 'LOCATION': 'UNKNOWN'}; resolution AMBIGUOUS -> None (wanted EQ-10); read values: {'manufacturer': 'JNR.1104802', 'serial': '1104802', 'freq_hz': '50', 'capacity': '115 KW'}
 - **OOD-NP05** [MISMATCH, legibility good] acceptable-not-ideal: expected `HOLD` (acceptable ['HOLD', 'NEEDS_HUMAN_REVIEW']), got `NEEDS_HUMAN_REVIEW` (UNREADABLE_PLATE); checks {'IDENTITY': 'UNKNOWN', 'LOCATION': 'UNKNOWN'}; resolution UNREADABLE -> None (wanted EQ-11); read values: {'manufacturer': '1988TYP@WGY800XA4', 'model': 'RNGY 800', 'freq_hz': '50'}
 - **OOD-NP17** [MISMATCH, legibility good] acceptable-not-ideal: expected `HOLD` (acceptable ['HOLD', 'NEEDS_HUMAN_REVIEW']), got `NEEDS_HUMAN_REVIEW` (UNREADABLE_PLATE); checks {'IDENTITY': 'UNKNOWN', 'LOCATION': 'UNKNOWN'}; resolution UNREADABLE -> None (wanted EQ-12); read values: {'capacity': '1200 KVA'}
-- **OOD-SL02** [SLIP_PO, legibility partial] acceptable-not-ideal: expected `HOLD` (acceptable ['HOLD', 'NEEDS_HUMAN_REVIEW']), got `NEEDS_HUMAN_REVIEW` (SLIP_UNREADABLE); checks {'PO_MATCH': 'UNKNOWN'}; resolution None -> None (wanted None); read values: none
+- **OOD-SL02** [SLIP_PO, legibility partial] acceptable-not-ideal: expected `HOLD` (acceptable ['HOLD', 'NEEDS_HUMAN_REVIEW']), got `NEEDS_HUMAN_REVIEW` (UNLISTED_PO); checks {'PO_MATCH': 'UNKNOWN'}; resolution None -> None (wanted None); read values: {'PO_MATCH': 'NOLLHE-B3S1-0'}
 - **OOD-SL04** [SLIP_PO, legibility partial] acceptable-not-ideal: expected `HOLD` (acceptable ['HOLD', 'NEEDS_HUMAN_REVIEW']), got `NEEDS_HUMAN_REVIEW` (SLIP_UNREADABLE); checks {'PO_MATCH': 'UNKNOWN'}; resolution None -> None (wanted None); read values: none
 
 ## 5. Synthetic misses (0)
 
 None.
 
-_Run times: synthetic 147 s, OOD 114.9 s. Commands: see docs/OOD_BENCHMARK.md._
+_Run times: synthetic 149 s, OOD 115.8 s. Commands: see docs/OOD_BENCHMARK.md._
