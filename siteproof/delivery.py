@@ -15,6 +15,7 @@ from .engine import T_HOLD, Engine, composite, quality_factor
 from .forecast import replacement_eta
 from .reads import level, to_int, trust, usable
 from .schemas import (Action, CheckResult, Citation, ConfidenceBreakdown, DeliveryResult, LineState, NextObservation)
+from .retake import attach as attach_retakes, make as make_retake, quality_reason
 from .util import alnum_key, confusable_key, validate_synthetic_id
 
 FAIL_STATES = {"OVER_PO", "SKU_NOT_ON_PO", "SKU_VARIANT_MISMATCH", "SERIAL_NOT_ON_RECORD", "DUPLICATE_SERIAL"}
@@ -73,22 +74,65 @@ def _zone(store, line_desc: str, model: str | None, weight_kg: float | None) -> 
     return None, "No laydown zone satisfies: " + ", ".join(need)
 
 
-def run(eng: Engine, slip_image, cargo_images, gate_id, driver_id, po_hint, manual_counts, damage_notes, commit) -> DeliveryResult:
+def _intake(eng: Engine, slip_image, cargo_images, evidence, ctx):
+    """Legacy arguments and/or a typed evidence bundle -> (slip_shot, cargo_shots, plate_shots, placard_shots)."""
+    from .intake import normalize_evidence
+    items = normalize_evidence(evidence)
+    slips = [refs for typ, refs in items if typ == "slip"]
+    if slip_image:
+        slips.insert(0, [slip_image])
+    if not slips:
+        raise ValueError("check_delivery needs `slip_image` or an evidence item of type slip (the delivery note)")
+    if len(slips) > 1:
+        raise ValueError("one delivery note per check: pass several frames of the same slip as one evidence item (burst)")
+    cargo = [[c] for c in cargo_images] + [refs for typ, refs in items if typ == "cargo_wide"]
+    slip_shot = eng.take_shot(slips[0], "slip", ctx, anchors=False)        # paperwork carries no anchors: skip the decoder
+    cargo_shots = [eng.take_shot(r, "cargo_wide", ctx, anchors=True) for r in cargo]
+    plate_shots = [eng.take_shot(r, "nameplate_closeup", ctx, anchors=True) for typ, r in items if typ == "nameplate_closeup"]
+    placard_shots = [eng.take_shot(r, "zone_placard", ctx, anchors=True) for typ, r in items if typ == "zone_placard"]
+    return slip_shot, cargo_shots, plate_shots, placard_shots
+
+
+def run(eng: Engine, slip_image, cargo_images, gate_id, driver_id, po_hint, manual_counts, damage_notes, commit, evidence=None) -> DeliveryResult:
     t0 = time.perf_counter()
     store, ledger, stages, ctx = eng.store, eng.ledger, {}, {}
     driver = validate_synthetic_id(driver_id, "driver")
     gate = gate_id or "GATE-1"
     if gate not in store.zones or store.zones[gate]["kind"] != "gate":
         raise ValueError(f"unknown gate_id {gate!r}; known gates: {[z for z, v in store.zones.items() if v['kind'] == 'gate']}")
-    data, slip_id = eng.load_image(slip_image, ctx)
+    slip_shot, cargo_shots, plate_shots, placard_shots = _intake(eng, slip_image, cargo_images, evidence, ctx)
+    shots = [slip_shot, *cargo_shots, *plate_shots, *placard_shots]
+    for k in ("privacy_ms", "quality_ms", "anchors_ms"):
+        stages[k] = sum(s.timing_ms.get(k, 0.0) for s in shots)
+    if slip_shot.rejected:
+        return eng.rejected_result(DeliveryResult, "check_delivery", shots, ctx, t0, "DEV-SYN-00", gate_id=gate, driver_id=driver)
+    slip_id = slip_shot.image_id
     t = time.perf_counter()
-    slip = eng.perceive("slip")(data)
+    slip = eng.perceive("slip")(slip_shot.prepared)
+    slip_shot.evidence.ocr_run = True
+    slip_shot.evidence.used_for.append("SLIP")
     cargos = []
-    for ci in cargo_images:
-        d, cid = eng.load_image(ci, ctx)
-        co = eng.perceive("cargo")(d)
-        co.image_id = cid
+    for s_ in cargo_shots:
+        if s_.rejected:
+            continue
+        co = eng.perceive("cargo")(s_.prepared)
+        co.image_id = s_.image_id
+        s_.evidence.ocr_run = True
+        s_.evidence.used_for.append("CARGO_LABELS")
         cargos.append(co)
+    plate_serials = []        # serial read on a nameplate close-up at the gate (used only to complete a tag binding)
+    for s_ in plate_shots:
+        if s_.rejected:
+            continue
+        po_ = eng.perceive("plate")(s_.prepared)
+        s_.evidence.ocr_run = True
+        sr = po_.fields.get("serial")
+        if sr is not None and level(sr) in ("EXACT2", "PASS2", "CONF2") and sr.value in store.by_serial:
+            plate_serials.append(sr.value)
+            s_.evidence.used_for.append("SERIAL")
+    for s_ in placard_shots:
+        if not s_.rejected and s_.anchors is not None and s_.anchors.observed_zone:
+            s_.evidence.notes.append(f"zone code {s_.anchors.observed_zone} decoded (recorded only; the gate is gate_id={gate})")
     stages["perception"] = (time.perf_counter() - t) * 1000
     t = time.perf_counter()
     qf = quality_factor(slip.quality.flags)
@@ -97,6 +141,8 @@ def run(eng: Engine, slip_image, cargo_images, gate_id, driver_id, po_hint, manu
     actions: list[Action] = []
     nobs: list[NextObservation] = []
     counts = {str(k): int(v) for k, v in (manual_counts or {}).items()}
+    line_imgs: dict[int, set] = {}
+    line_label_serials: dict[int, dict] = {}
 
     po_id, po_src, po_read = _po(store, slip, po_hint)
     slip_cite = lambda sl, rd: Citation(source_type="PACKING_SLIP", id=slip_id, ref=f"line {sl}" + (f" bbox {[int(x) for x in rd.bbox]}" if rd is not None and getattr(rd, 'bbox', None) else ""))  # noqa: E731
@@ -164,6 +210,8 @@ def run(eng: Engine, slip_image, cargo_images, gate_id, driver_id, po_hint, manu
             mylabels = [(co, lb) for co, lb in all_labels
                         if (lb.po_line.value and to_int(lb.po_line) == pol["line_no"] and (not lb.po.value or alnum_key(lb.po.value) == alnum_key(po_id)))
                         or (lb.sku.value and alnum_key(lb.sku.value) == alnum_key(pol["sku"]))]
+            line_imgs[sl.slip_line] = {co.image_id for co, _ in mylabels}
+            line_label_serials[sl.slip_line] = {co.image_id: [lb.serial.value for c2, lb in mylabels if c2 is co and lb.serial.value and usable(lb.serial)] for co, _ in mylabels}
             serial_slip = [s for s in sl.serials]
             seen_serials = []
             for co, lb in mylabels:
@@ -285,6 +333,23 @@ def run(eng: Engine, slip_image, cargo_images, gate_id, driver_id, po_hint, manu
     if verdict in ("PROCEED", "PROCEED_WITH_NOTES") and overall < 0.70:
         verdict, reason = "NEEDS_HUMAN_REVIEW", "CONFIDENCE_BELOW_THRESHOLD"
 
+    # ---- gate tags (TAG:SP-xxxx stickers decoded on the cargo): bind tag -> PO line / asset / serial, or flag a conflict
+    tag_plans, retakes = _plan_tag_bindings(eng, po_id, lines, cargo_shots, line_imgs, line_label_serials, plate_serials, checks)
+    if any(p["status"] == "CONFLICT" for p in tag_plans):
+        prior = reason if verdict == "HOLD" else None
+        verdict, reason = "HOLD", "+".join(x for x in (prior, "DUPLICATE_TAG_BINDING") if x)
+    elif any(p["status"].startswith("NOT_BOUND_AMBIGUOUS") for p in tag_plans) and verdict in ("PROCEED", "PROCEED_WITH_NOTES"):
+        verdict, reason = "NEEDS_HUMAN_REVIEW", "TAG_BINDING_AMBIGUOUS"
+    rejected = [s_ for s_ in shots if s_.rejected]
+    for s_ in rejected:
+        retakes.insert(0, make_retake(s_.role, "PRIVACY_REJECTED", image_id=s_.image_id))
+    if rejected and verdict in ("PROCEED", "PROCEED_WITH_NOTES"):
+        verdict, reason = "NEEDS_HUMAN_REVIEW", "PRIVACY_REJECTED"
+    if verdict == "NEEDS_HUMAN_REVIEW" and reason in ("SLIP_UNREADABLE", "LINE_UNREADABLE", "CONFIDENCE_BELOW_THRESHOLD", "POSSIBLE_HOLD_LOW_CONFIDENCE"):
+        retakes.append(make_retake("slip", quality_reason(slip_shot.quality) or "SLIP_UNREADABLE", image_id=slip_id, resolves=["CHK-PO_MATCH"]))
+    if reason == "UNLISTED_PO":
+        pass        # a clean read of a PO that is not on record: a retake would read the same thing
+
     # ---- signature with footnotes + actions
     foot = []
     for l in lines:
@@ -315,16 +380,38 @@ def run(eng: Engine, slip_image, cargo_images, gate_id, driver_id, po_hint, manu
     if verdict in ("PROCEED", "PROCEED_WITH_NOTES"):
         actions.append(Action(action_code="SYNC_AMBER_GOODS_RECEIPT", owner_role="AMBER_ORCHESTRATOR", priority="NORMAL", requires_human_approval=True,
                               instruction="Post the digital goods receipt to the PO ledger once the receiving clerk approves the footnoted signature."))
+    for c in checks:
+        if c.category == "GATE_TAG" and c.status == "FAIL":
+            actions.append(Action(action_code="QUARANTINE_DUPLICATE_GATE_TAG", owner_role="SUPERINTENDENT", priority="IMMEDIATE", requires_human_approval=True,
+                                  instruction=c.explanation + " Keep the crate at the gate until the tag is checked against the earlier binding."))
     if damage_notes:
         actions.append(Action(action_code="RECORD_DAMAGE_CLAIM", owner_role="SITE_RECEIVING_CLERK", priority="HIGH", requires_human_approval=True,
                               instruction=f"Clerk-reported damage recorded verbatim: '{damage_notes[:200]}'. Photograph before signing. (Damage is not auto-detected.)"))
     summary = {
         "PROCEED": f"PROCEED: {po_id} deliveries reconcile line by line against the PO ledger and physical evidence. " + "; ".join(foot) + ".",
         "PROCEED_WITH_NOTES": f"SIGN WITH FOOTNOTES on {po_id}: " + "; ".join(foot) + ".",
-        "HOLD": f"HOLD - do not sign {po_id}: " + " ".join(l.note for l in lines if l.state in FAIL_STATES)[:400],
+        "HOLD": f"HOLD - do not sign {po_id}: " + " ".join([l.note for l in lines if l.state in FAIL_STATES]
+                                                           + [c.explanation for c in checks if c.category == "GATE_TAG" and c.status == "FAIL"])[:400],
         "NEEDS_HUMAN_REVIEW": summary or f"NEEDS_HUMAN_REVIEW ({reason}): " + "; ".join(foot),
     }[verdict]
 
+    for p_ in tag_plans:          # bind only on an accepted delivery: a held or doubtful truck binds nothing
+        if p_["status"] != "TO_BIND":
+            continue
+        if verdict not in ("PROCEED", "PROCEED_WITH_NOTES"):
+            p_["status"] = "NOT_BOUND_VERDICT"
+            continue
+        seq = ledger.bind_tag(p_["tag_id"], p_["po_id"], p_["po_line"], p_["asset_tag"], p_["serial"],
+                              {"image_id": p_["image_id"], "slip_no": slip.slip_no.value if slip.slip_no else None, "gate_id": gate, "basis": p_["basis"]}, actor=gate)
+        p_["status"], p_["event_seq"] = "BOUND", seq
+        s_ = next(x for x in cargo_shots if x.image_id == p_["image_id"])
+        an = next((x for x in s_.anchors.anchors if x.recognized and x.payload == f"TAG:{p_['tag_id']}"), None)
+        checks.append(CheckResult(check_id="CHK-GATE_TAG", category="GATE_TAG", status="PASS", expected=f"TAG:{p_['tag_id']} on one PO line",
+                                  observed=f"bound to {p_['po_id']} line {p_['po_line']}" + (f" ({p_['asset_tag']}" + (f", S/N {p_['serial']}" if p_['serial'] else "") + ")" if p_["asset_tag"] else ""),
+                                  explanation=f"Gate tag {p_['tag_id']} bound via the {p_['basis']}; later installs can cross-check it against the nameplate.",
+                                  evidence_grade="A", confidence=0.9,
+                                  citations=[Citation(source_type="TAG_BINDING", id=p_["tag_id"], ref=f"ledger seq {seq}: {p_['po_id']} line {p_['po_line']}"),
+                                             *([eng.cite_anchor(s_.image_id, an)] if an else []), store.cite_po(p_["po_id"], p_["po_line"])]))
     receipt = None
     committed = False
     if po_id and lines:
@@ -348,7 +435,10 @@ def run(eng: Engine, slip_image, cargo_images, gate_id, driver_id, po_hint, manu
         request_id=eng.request_id("check_delivery"), tool="check_delivery", verdict=verdict, summary=summary,
         confidence=ConfidenceBreakdown(overall=overall, observation=c_obs, linking=c_link, corroboration=c_corr, human_handoff_required=verdict in ("HOLD", "NEEDS_HUMAN_REVIEW"), handoff_reason=reason),
         checks=checks, actions=actions, next_best_observations=nobs, privacy=eng.privacy_from([slip, *cargos], "DEV-SYN-00"),
-        po_id=po_id, slip_no=slip.slip_no.value if slip.slip_no else None, gate_id=gate, driver_id=driver, lines=lines, receipt=receipt, committed=committed)
+        po_id=po_id, slip_no=slip.slip_no.value if slip.slip_no else None, gate_id=gate, driver_id=driver, lines=lines, receipt=receipt, committed=committed,
+        tag_bindings=tag_plans)
+    eng.attach_intake(out, shots)
+    attach_retakes(out, retakes)
     stages["reconcile"] = (time.perf_counter() - t) * 1000
     engines = sorted(set(getattr(slip, "engines_used", []) or []) | {e for c in cargos for e in (getattr(c, "engines_used", []) or [])})
     out = eng.finish(out, ctx, t0, [f"ocr:{e}" for e in engines] or ["ocr"], stages)
@@ -356,3 +446,85 @@ def run(eng: Engine, slip_image, cargo_images, gate_id, driver_id, po_hint, manu
     eng.maybe_handoff(out, po_id, "SITE_RECEIVING_CLERK" if out.verdict == "NEEDS_HUMAN_REVIEW" else "SUPERINTENDENT", sev, {"lines": {l.slip_line: l.state for l in lines}})
     out.ledger_seq = ledger.append("DELIVERY_CHECK", po_id or "UNRESOLVED_PO", {"verdict": out.verdict, "reason": reason, "slip_image": slip_id, "committed": committed, "footnote": " | ".join(foot)}, actor=gate)
     return out
+
+
+def _plan_tag_bindings(eng, po_id, lines, cargo_shots, line_imgs, line_label_serials, plate_serials, checks):
+    """Decide, per cargo photo with a decoded gate tag, what the tag should be bound to. Writes nothing.
+
+    * candidates = the PO lines whose crate labels were read in THAT photo; if the photo has no readable label, every
+      matched line of this delivery. Bind only if exactly one non-rejected line remains (otherwise: human review).
+    * asset: from a serial read on the label (or a nameplate close-up) of that line, else the line's single asset tag.
+    * a tag already bound to a different PO line / asset / serial in this project's ledger is a CONFLICT (HOLD)."""
+    from .retake import make as make_retake
+    store, ledger = eng.store, eng.ledger
+    plans, retakes = [], []
+    for s_ in cargo_shots:
+        a = s_.anchors
+        if s_.rejected or a is None:
+            continue
+        tag_conflict = any(d.startswith("CONFLICTING_TAGS") for d in a.conflict_detail)
+        if not a.physical_tag_id and not tag_conflict:
+            if a.undecoded_qr:
+                retakes.append(make_retake("cargo_wide", "TAG_UNREADABLE", image_id=s_.image_id))
+            continue
+        an = next((x for x in a.anchors if x.recognized and x.payload and x.payload.startswith("TAG:")), None)
+        tcite = [eng.cite_anchor(s_.image_id, an)] if an else []
+        s_.evidence.used_for.append("GATE_TAG")
+        if tag_conflict:
+            plans.append({"tag_id": ",".join(a.tag_candidates), "image_id": s_.image_id, "status": "NOT_BOUND_AMBIGUOUS_MULTIPLE_TAGS"})
+            checks.append(CheckResult(check_id="CHK-GATE_TAG", category="GATE_TAG", status="UNKNOWN", expected="one gate tag per crate photo",
+                                      observed=", ".join(a.tag_candidates), explanation="Several gate tags in one photo: which tag sits on which crate is not visible, so none is bound.",
+                                      evidence_grade="U", citations=tcite))
+            retakes.append(make_retake("cargo_wide", "TAG_BINDING_AMBIGUOUS", image_id=s_.image_id))
+            continue
+        tid = a.physical_tag_id
+        ok_lines = [l for l in lines if l.po_line is not None and l.state not in FAIL_STATES and l.state != "UNREADABLE"]
+        cand = [l for l in ok_lines if s_.image_id in line_imgs.get(l.slip_line, set())]
+        basis = "crate label in the same photo"
+        if not cand and not any(s_.image_id in v for v in line_imgs.values()):
+            cand, basis = ok_lines, "only matched line of this delivery (no readable label in the tag photo)"
+        rejected_here = [l for l in lines if s_.image_id in line_imgs.get(l.slip_line, set()) and l.state in FAIL_STATES]
+        if po_id is None or len(cand) != 1 or rejected_here:
+            st = "NOT_BOUND_LINE_REJECTED" if rejected_here and len(cand) <= 1 else "NOT_BOUND_AMBIGUOUS"
+            plans.append({"tag_id": tid, "image_id": s_.image_id, "status": st, "candidate_lines": [l.po_line for l in cand]})
+            checks.append(CheckResult(check_id="CHK-GATE_TAG", category="GATE_TAG", status="UNKNOWN", expected="exactly one accepted PO line for the tagged crate",
+                                      observed=f"TAG:{tid}; candidate PO lines {[l.po_line for l in cand]}",
+                                      explanation=("The crate in the tag photo belongs to a rejected line; the tag is not bound." if st == "NOT_BOUND_LINE_REJECTED"
+                                                   else "The gate tag cannot be tied to exactly one PO line; it is not bound (human review)."), evidence_grade="U", citations=tcite))
+            if st == "NOT_BOUND_AMBIGUOUS":
+                retakes.append(make_retake("cargo_wide", "TAG_BINDING_AMBIGUOUS", image_id=s_.image_id, target_bbox=an.bbox if an else None))
+            continue
+        ln = cand[0]
+        pol = store.po_line[(po_id, ln.po_line)]
+        sers = [x for x in line_label_serials.get(ln.slip_line, {}).get(s_.image_id, []) if x in store.by_serial]
+        sers = sorted(set(sers)) or sorted({x for x in plate_serials if store.by_serial[x]["po_id"] == po_id and int(store.by_serial[x]["po_line"]) == ln.po_line})
+        serial = sers[0] if len(sers) == 1 else None
+        asset = store.serial_to_tag.get(serial) if serial else (pol["asset_tags"][0] if len(pol.get("asset_tags") or []) == 1 else None)
+        want = {"po_id": po_id, "po_line": ln.po_line, "asset_tag": asset, "serial": serial}
+        b = ledger.tag_binding(tid)
+        plan = {"tag_id": tid, "image_id": s_.image_id, "slip_line": ln.slip_line, **want, "basis": basis}
+        if b is None:
+            plan["status"] = "TO_BIND"
+        else:
+            diff = []
+            if (b["po_id"], int(b["po_line"])) != (po_id, ln.po_line):
+                diff.append(f"bound to {b['po_id']} line {b['po_line']}")
+            if b.get("asset_tag") and asset and b["asset_tag"] != asset:
+                diff.append(f"bound to asset {b['asset_tag']}")
+            if b.get("serial") and serial and b["serial"] != serial:
+                diff.append(f"bound to S/N {b['serial']}")
+            bcite = Citation(source_type="TAG_BINDING", id=tid, ref=f"ledger seq {b['event_seq']}: {b['po_id']} line {b['po_line']}"
+                             + (f", asset {b['asset_tag']}" if b.get("asset_tag") else "") + (f", S/N {b['serial']}" if b.get("serial") else ""))
+            plan["existing_binding"] = {k: b.get(k) for k in ("po_id", "po_line", "asset_tag", "serial", "event_seq")}
+            if diff:
+                plan["status"] = "CONFLICT"
+                checks.append(CheckResult(check_id="CHK-GATE_TAG", category="GATE_TAG", status="FAIL", expected=f"TAG:{tid} on {po_id} line {ln.po_line}" + (f" ({asset})" if asset else ""),
+                                          observed="; ".join(diff), explanation=f"DUPLICATE_TAG_BINDING: gate tag {tid} is already {'; '.join(diff)}. One sticker cannot identify two items.",
+                                          evidence_grade="A", confidence=0.9, citations=[bcite, *tcite, store.cite_po(po_id, ln.po_line)]))
+            else:
+                plan["status"], plan["event_seq"] = "ALREADY_BOUND", b["event_seq"]
+                checks.append(CheckResult(check_id="CHK-GATE_TAG", category="GATE_TAG", status="PASS", expected=f"TAG:{tid} on {po_id} line {ln.po_line}",
+                                          observed=f"TAG:{tid} already bound to the same line", explanation="Gate tag re-read on the same crate: consistent with its existing binding.",
+                                          evidence_grade="A", confidence=0.9, citations=[bcite, *tcite]))
+        plans.append(plan)
+    return plans, retakes

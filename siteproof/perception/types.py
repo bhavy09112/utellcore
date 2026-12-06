@@ -107,5 +107,16 @@ class CargoObs(BaseModel):
     engines_used: list[str] = Field(default_factory=list)      # extra
 
 
-__all__ = ["Read", "Quality", "Privacy", "OcrLine", "PlateObs", "SlipLine", "SlipObs", "Label", "CargoObs",
+class PreparedImage:
+    """An image that already went through the engine's intake (privacy guard FIRST, then quality/anchors).
+
+    `bgr` is the REDACTED working copy (never the original pixels when anything was detected); `privacy` is the guard's
+    report. perceive_* accept it in place of a path/bytes and then skip their own privacy pass (it already ran)."""
+    __slots__ = ("bgr", "privacy", "source_id")
+
+    def __init__(self, bgr, privacy: Privacy, source_id: str):
+        self.bgr, self.privacy, self.source_id = bgr, privacy, source_id
+
+
+__all__ = ["PreparedImage", "Read", "Quality", "Privacy", "OcrLine", "PlateObs", "SlipLine", "SlipObs", "Label", "CargoObs",
            "PLATE_FIELDS"]

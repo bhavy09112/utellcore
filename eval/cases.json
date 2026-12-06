@@ -549,5 +549,207 @@
   "expect_checks": {},
   "expect_line_states": {},
   "why": "not on record"
+ },
+ {
+  "id": "A1-zone-anchor",
+  "slice": "9 M2 anchors & bundles",
+  "tool": "check_install",
+  "args": {
+   "image": "anchors/A1_I2_zone_anchor.jpg"
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {
+   "LOCATION": "PASS"
+  },
+  "expect_line_states": {},
+  "why": "CH-03 in L3-PR-01; placard QR/AprilTag ZONE:L3-PR-01 agrees with its print",
+  "suite": "M2"
+ },
+ {
+  "id": "A2-bundle-placard",
+  "slice": "9 M2 anchors & bundles",
+  "tool": "check_install",
+  "args": {
+   "evidence": [
+    {
+     "type": "nameplate_closeup",
+     "images": [
+      "I5.jpg"
+     ]
+    },
+    {
+     "type": "zone_placard",
+     "images": [
+      "anchors/A2_placard_L3.jpg"
+     ]
+    }
+   ]
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {
+   "LOCATION": "PASS"
+  },
+  "expect_line_states": {},
+  "why": "plate-only close-up + separate zone placard shot (ZONE:L3-PR-01)",
+  "suite": "M2"
+ },
+ {
+  "id": "A3-zone-conflict",
+  "slice": "9 M2 anchors & bundles",
+  "tool": "check_install",
+  "args": {
+   "image": "anchors/A3_zone_conflict.jpg"
+  },
+  "expect_verdict": "NEEDS_HUMAN_REVIEW",
+  "expect_checks": {
+   "LOCATION": "UNKNOWN"
+  },
+  "expect_line_states": {},
+  "why": "placard prints L3-PR-01 but its code says L4-PR-02: conflict, never a pass",
+  "suite": "M2"
+ },
+ {
+  "id": "A4-burst",
+  "slice": "9 M2 anchors & bundles",
+  "tool": "check_install",
+  "args": {
+   "evidence": [
+    {
+     "type": "nameplate_closeup",
+     "images": [
+      "anchors/A4_I2_burst_blur.jpg",
+      "I2.jpg"
+     ]
+    }
+   ]
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "burst [defocused decoy, I2]: the sharp frame (I2 content) must be used",
+  "suite": "M2"
+ },
+ {
+  "id": "A5-gate-tag-bind",
+  "slice": "9 M2 anchors & bundles",
+  "tool": "check_delivery",
+  "args": {
+   "evidence": [
+    {
+     "type": "slip",
+     "images": [
+      "G1_slip.jpg"
+     ]
+    },
+    {
+     "type": "cargo_wide",
+     "images": [
+      "anchors/A5_G1_cargo_tag_SP0001.jpg"
+     ]
+    }
+   ],
+   "driver_id": "DRV-SYN-19"
+  },
+  "expect_verdict": "PROCEED_WITH_NOTES",
+  "expect_checks": {
+   "GATE_TAG": "PASS"
+  },
+  "expect_line_states": {
+   "2": "QUARANTINE_FAT",
+   "3": "NOT_OBSERVED"
+  },
+  "why": "CH-04 crate + gate tag SP-0001: bind to PO-2026-0814 line 2; vib kits not photographed",
+  "suite": "M2"
+ },
+ {
+  "id": "A6-tag-match",
+  "slice": "9 M2 anchors & bundles",
+  "tool": "check_install",
+  "args": {
+   "image": "anchors/A6_I13_tag_SP0001.jpg"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {
+   "GATE_TAG": "PASS",
+   "FAT_RELEASE": "FAIL",
+   "LOCATION": "PASS"
+  },
+  "expect_line_states": {},
+  "why": "tag bound to CH-04 at the gate, plate is CH-04 (consistent); FAT hold still -> HOLD",
+  "setup": [
+   {
+    "tool": "check_delivery",
+    "args": {
+     "evidence": [
+      {
+       "type": "slip",
+       "images": [
+        "G1_slip.jpg"
+       ]
+      },
+      {
+       "type": "cargo_wide",
+       "images": [
+        "anchors/A5_G1_cargo_tag_SP0001.jpg"
+       ]
+      }
+     ],
+     "driver_id": "DRV-SYN-19"
+    }
+   }
+  ],
+  "suite": "M2"
+ },
+ {
+  "id": "A7-tag-mismatch",
+  "slice": "9 M2 anchors & bundles",
+  "tool": "check_install",
+  "args": {
+   "image": "anchors/A7_I2_tag_SP0001.jpg"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {
+   "GATE_TAG": "FAIL"
+  },
+  "expect_line_states": {},
+  "why": "SP-0001 was bound to CH-04 but the plate is CH-03 -> TAG_NAMEPLATE_MISMATCH",
+  "setup": [
+   {
+    "tool": "check_delivery",
+    "args": {
+     "evidence": [
+      {
+       "type": "slip",
+       "images": [
+        "G1_slip.jpg"
+       ]
+      },
+      {
+       "type": "cargo_wide",
+       "images": [
+        "anchors/A5_G1_cargo_tag_SP0001.jpg"
+       ]
+      }
+     ],
+     "driver_id": "DRV-SYN-19"
+    }
+   }
+  ],
+  "suite": "M2"
+ },
+ {
+  "id": "A8-tag-unbound",
+  "slice": "9 M2 anchors & bundles",
+  "tool": "check_install",
+  "args": {
+   "image": "anchors/A7_I2_tag_SP0001.jpg"
+  },
+  "expect_verdict": "NEEDS_HUMAN_REVIEW",
+  "expect_checks": {
+   "GATE_TAG": "UNKNOWN"
+  },
+  "expect_line_states": {},
+  "why": "same photo on a fresh ledger: SP-0001 never bound -> UNBOUND_TAG",
+  "suite": "M2"
  }
 ]

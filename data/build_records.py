@@ -28,7 +28,7 @@ project = {
 # ---------------------------------------------------------------- zones
 zones = [
     {"zone_id": "GATE-1", "name": "Main gate receiving", "floor": "G", "kind": "gate", "covered": False, "crane_reach": False,
-     "aliases": ["gate one", "main gate"]},
+     "aliases": ["gate one", "main gate", "GATE-NORTH"]},   # GATE-NORTH = zone code printed on the physical-kit placard (scripts/generate_physical_kit.py)
     {"zone_id": "YARD-B2", "name": "Laydown yard B, bay 2 (covered, in crane reach)", "floor": "G", "kind": "laydown",
      "covered": True, "crane_reach": True, "aliases": ["yard b two", "yard b2", "laydown b2"]},
     {"zone_id": "YARD-C1", "name": "Laydown yard C, bay 1 (open, in crane reach)", "floor": "G", "kind": "laydown",

@@ -13,7 +13,7 @@ except ImportError:                     # SDK 1.x
     from mcp.server.fastmcp import FastMCP as _Server
 
 from .engine import Engine
-from .schemas import DeliveryResult, HandoffItem, HandoffList, ImportReport, InstallResult, NoteResult, QueryResult
+from .schemas import DeliveryResult, EvidenceItem, HandoffItem, HandoffList, ImportReport, InstallResult, NoteResult, QueryResult
 
 INSTRUCTIONS = """SiteProof gives Amber eyes and ears on the job site. It reads photos/paperwork/voice notes, then DETERMINISTICALLY
 reconciles them with the project records. Verdicts: PROCEED | PROCEED_WITH_NOTES | HOLD | NEEDS_HUMAN_REVIEW.
@@ -73,18 +73,26 @@ def build(eng: Engine | None = None) -> _Server:
 
     @mcp.tool(description="PRE-INSTALL CHECK. Given a phone photo of an equipment nameplate (ideally with the room placard in frame), decide whether this exact unit is the right "
                           "asset, matches the approved submittal, is FAT-released, is in its approved zone and has its prerequisites done. Returns a three-valued check sheet with citations, "
-                          "calibrated confidence, the last responsible moment, and the single next-best observation when evidence is missing.")
-    def check_install(image: str, zone_id: str | None = None, device_id: str | None = None, lift_weight_kg: float | None = None) -> InstallResult:
-        """image: file path or base64/data-URI. zone_id: optional zone reported by the device. device_id: synthetic ID like DEV-SYN-04. lift_weight_kg: optional load-cell/weighbridge reading used as an independent check."""
-        return engine().check_install(image, zone_id, device_id, lift_weight_kg)
+                          "calibrated confidence, the last responsible moment, and the single next-best observation when evidence is missing. Pass either `image` or a typed "
+                          "`evidence` bundle (nameplate_closeup / zone_placard / cargo_wide, each one photo or a burst). Zone QR/AprilTag anchors and gate-tag stickers are "
+                          "decoded locally; every image is privacy-guarded first. Unreadable input returns a machine-readable `guided_retake`.")
+    def check_install(image: str | None = None, zone_id: str | None = None, device_id: str | None = None, lift_weight_kg: float | None = None,
+                      evidence: list[EvidenceItem] | None = None) -> InstallResult:
+        """image: file path or base64/data-URI (single photo, backward compatible). evidence: typed bundle, e.g.
+        [{"type": "nameplate_closeup", "images": ["a.jpg", "b.jpg"]}, {"type": "zone_placard", "images": ["p.jpg"]}].
+        zone_id: optional zone reported by the device. device_id: synthetic ID like DEV-SYN-04. lift_weight_kg: optional load-cell/weighbridge reading used as an independent check."""
+        return engine().check_install(image, zone_id, device_id, lift_weight_kg, evidence)
 
     @mcp.tool(description="GATE DELIVERY CHECK. Photo of the delivery note + photos of crate labels -> per-line reconciliation against the cumulative PO ledger (phased deliveries are not "
                           "false shortages), serial/FAT status, laydown zone, shortage forecast ranges, and a 'signature with footnotes'. Nothing is written to the PO ledger unless commit=true "
-                          "AND the verdict allows it.")
-    def check_delivery(slip_image: str, cargo_images: list[str] | None = None, gate_id: str | None = None, driver_id: str | None = None, po_hint: str | None = None,
-                       manual_counts: dict[str, int] | None = None, damage_notes: str | None = None, commit: bool = False) -> DeliveryResult:
-        """manual_counts: {slip_line_number: counted quantity} entered by the receiving clerk. driver_id must be synthetic (DRV-SYN-xx). damage_notes: clerk-reported text (damage is not auto-detected)."""
-        return engine().check_delivery(slip_image, cargo_images, gate_id, driver_id, po_hint, manual_counts, damage_notes, commit)
+                          "AND the verdict allows it. Gate-tag stickers (TAG:SP-xxxx) seen on cargo are bound to the PO line/asset in the hash-chained ledger; a tag already "
+                          "bound elsewhere is a HOLD. Pass either slip_image/cargo_images or a typed `evidence` bundle (slip / cargo_wide / nameplate_closeup).")
+    def check_delivery(slip_image: str | None = None, cargo_images: list[str] | None = None, gate_id: str | None = None, driver_id: str | None = None, po_hint: str | None = None,
+                       manual_counts: dict[str, int] | None = None, damage_notes: str | None = None, commit: bool = False,
+                       evidence: list[EvidenceItem] | None = None) -> DeliveryResult:
+        """manual_counts: {slip_line_number: counted quantity} entered by the receiving clerk. driver_id must be synthetic (DRV-SYN-xx). damage_notes: clerk-reported text (damage is not auto-detected).
+        evidence: typed bundle, e.g. [{"type": "slip", "images": ["s1.jpg", "s2.jpg"]}, {"type": "cargo_wide", "images": ["c.jpg"]}] (several images in one item = burst)."""
+        return engine().check_delivery(slip_image, cargo_images, gate_id, driver_id, po_hint, manual_counts, damage_notes, commit, evidence)
 
     @mcp.tool(description="SITE-WALK NOTE. Synthetic-voice WAV (or transcript text) -> typed events (relocation, hold, delay, damage) with audio timestamps, linked to POs/tags/tasks and "
                           "checked against the records. Decisions that contradict the records return HOLD; sentences with no resolvable referent are flagged, not guessed.")

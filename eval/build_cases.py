@@ -4,8 +4,13 @@ import json, pathlib
 
 H, S, N, P = "HOLD", "PROCEED_WITH_NOTES", "NEEDS_HUMAN_REVIEW", "PROCEED"
 cases = []
-def add(id, slice_, tool, args, verdict, checks=None, why="", states=None):
-    cases.append(dict(id=id, slice=slice_, tool=tool, args=args, expect_verdict=verdict, expect_checks=checks or {}, expect_line_states=states or {}, why=why))
+def add(id, slice_, tool, args, verdict, checks=None, why="", states=None, setup=None, suite=None):
+    c = dict(id=id, slice=slice_, tool=tool, args=args, expect_verdict=verdict, expect_checks=checks or {}, expect_line_states=states or {}, why=why)
+    if setup:
+        c["setup"] = setup      # earlier tool calls on the SAME fresh ledger (e.g. the gate delivery that bound a tag)
+    if suite:
+        c["suite"] = suite
+    cases.append(c)
 
 # ---- 1. clean matches (install)
 add("I2", "1 clean matches", "check_install", {"image": "I2.jpg"}, P, why="CH-03 right unit, right room, FAT released, prerequisites fresh")
@@ -53,5 +58,17 @@ add("Q-CH03", "8 queries", "query_asset", {"query": "CH-03"}, N, why="last sight
 add("Q-SWG2B", "8 queries", "query_asset", {"query": "SWG-2B"}, H, why="not yet received")
 add("Q-PO0830", "8 queries", "query_asset", {"query": "PO-2026-0830"}, S, why="ledger 2 of 6")
 add("Q-unknown", "8 queries", "query_asset", {"query": "ZZ-99"}, N, why="not on record")
+# ---- 9. Milestone 2: zone anchors, gate tags, bursts (images: scripts/make_anchor_scenarios.py -> media/anchors/).
+# Labels = what was PLANTED in each render (see media/anchors/manifest.json), not what the system returned.
+M2 = "M2"
+G1_TAG = {"evidence": [{"type": "slip", "images": ["G1_slip.jpg"]}, {"type": "cargo_wide", "images": ["anchors/A5_G1_cargo_tag_SP0001.jpg"]}], "driver_id": "DRV-SYN-19"}
+add("A1-zone-anchor", "9 M2 anchors & bundles", "check_install", {"image": "anchors/A1_I2_zone_anchor.jpg"}, P, {"LOCATION": "PASS"}, why="CH-03 in L3-PR-01; placard QR/AprilTag ZONE:L3-PR-01 agrees with its print", suite=M2)
+add("A2-bundle-placard", "9 M2 anchors & bundles", "check_install", {"evidence": [{"type": "nameplate_closeup", "images": ["I5.jpg"]}, {"type": "zone_placard", "images": ["anchors/A2_placard_L3.jpg"]}]}, P, {"LOCATION": "PASS"}, why="plate-only close-up + separate zone placard shot (ZONE:L3-PR-01)", suite=M2)
+add("A3-zone-conflict", "9 M2 anchors & bundles", "check_install", {"image": "anchors/A3_zone_conflict.jpg"}, N, {"LOCATION": "UNKNOWN"}, why="placard prints L3-PR-01 but its code says L4-PR-02: conflict, never a pass", suite=M2)
+add("A4-burst", "9 M2 anchors & bundles", "check_install", {"evidence": [{"type": "nameplate_closeup", "images": ["anchors/A4_I2_burst_blur.jpg", "I2.jpg"]}]}, P, why="burst [defocused decoy, I2]: the sharp frame (I2 content) must be used", suite=M2)
+add("A5-gate-tag-bind", "9 M2 anchors & bundles", "check_delivery", G1_TAG, S, {"GATE_TAG": "PASS"}, states={"2": "QUARANTINE_FAT", "3": "NOT_OBSERVED"}, why="CH-04 crate + gate tag SP-0001: bind to PO-2026-0814 line 2; vib kits not photographed", suite=M2)
+add("A6-tag-match", "9 M2 anchors & bundles", "check_install", {"image": "anchors/A6_I13_tag_SP0001.jpg"}, H, {"GATE_TAG": "PASS", "FAT_RELEASE": "FAIL", "LOCATION": "PASS"}, setup=[{"tool": "check_delivery", "args": G1_TAG}], why="tag bound to CH-04 at the gate, plate is CH-04 (consistent); FAT hold still -> HOLD", suite=M2)
+add("A7-tag-mismatch", "9 M2 anchors & bundles", "check_install", {"image": "anchors/A7_I2_tag_SP0001.jpg"}, H, {"GATE_TAG": "FAIL"}, setup=[{"tool": "check_delivery", "args": G1_TAG}], why="SP-0001 was bound to CH-04 but the plate is CH-03 -> TAG_NAMEPLATE_MISMATCH", suite=M2)
+add("A8-tag-unbound", "9 M2 anchors & bundles", "check_install", {"image": "anchors/A7_I2_tag_SP0001.jpg"}, N, {"GATE_TAG": "UNKNOWN"}, why="same photo on a fresh ledger: SP-0001 never bound -> UNBOUND_TAG", suite=M2)
 pathlib.Path(__file__).with_name("cases.json").write_text(json.dumps(cases, indent=1), encoding="utf-8")
 print(len(cases), "cases")

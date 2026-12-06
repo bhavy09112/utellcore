@@ -251,11 +251,13 @@ def _merge(hits: list[dict]) -> list[Anchor]:
     return anchors
 
 
-def decode_anchors(image_bgr: np.ndarray | None, *, thorough: bool = False) -> AnchorResult:
+def decode_anchors(image_bgr: np.ndarray | None, *, thorough: bool = False, quick: bool = False) -> AnchorResult:
     """Decode every QR / AprilTag in a BGR (or gray) frame. Never raises; undecodable input -> empty result.
 
     The first two passes (native, 2x) always run; later passes (0.5x, 1.5x+CLAHE, 3x+unsharp, native+unsharp) run only
     while nothing has been decoded, or always when ``thorough=True``.
+    ``quick=True`` (engine intake, latency budget): only the native pass, plus the 2x pass when a QR-like pattern was
+    located but not decoded. Frames without any code then cost ~0.1 s instead of ~1 s.
     """
     res = AnchorResult()
     if image_bgr is None or not isinstance(image_bgr, np.ndarray) or image_bgr.size == 0 or image_bgr.ndim not in (2, 3):
@@ -273,6 +275,8 @@ def decode_anchors(image_bgr: np.ndarray | None, *, thorough: bool = False) -> A
         undecoded = 0
         for k, (scale, how) in enumerate(_plans(work_max)):
             if k >= 2 and not thorough and any(h for h in hits):
+                break
+            if quick and (k >= 2 or (k == 1 and (hits or not undecoded))):
                 break
             g = gray if scale == 1.0 else cv2.resize(
                 gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC if scale > 1 else cv2.INTER_AREA)

@@ -31,6 +31,8 @@ CREATE TABLE IF NOT EXISTS handoffs(
   handoff_id TEXT PRIMARY KEY, created TEXT, tool TEXT, request_id TEXT, severity TEXT, reason TEXT, owner_role TEXT,
   subject TEXT, status TEXT, payload TEXT, resolution TEXT);
 CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS tag_bindings(
+  tag_id TEXT PRIMARY KEY, project_id TEXT, po_id TEXT, po_line INTEGER, asset_tag TEXT, serial TEXT, event_seq INTEGER, ts TEXT);
 """
 
 
@@ -87,6 +89,34 @@ class Ledger:
 
     def count(self) -> int:
         return self.db.execute("SELECT COUNT(*) c FROM events").fetchone()["c"]
+
+    def event(self, seq: int) -> dict | None:
+        r = self.db.execute("SELECT * FROM events WHERE seq=?", (int(seq),)).fetchone()
+        return dict(r, payload=json.loads(r["payload"])) if r else None
+
+    # ------------------------------------------------------------------ physical gate tags (TAG:SP-xxxx stickers)
+    def tag_binding(self, tag_id: str) -> dict | None:
+        """Current binding of a gate tag in THIS project's ledger (None = never bound). The TAG_BOUND event in the
+        hash chain is the source of truth; the table is its index (rebuilt from events if it is ever missing a row)."""
+        r = self.db.execute("SELECT * FROM tag_bindings WHERE tag_id=?", (tag_id,)).fetchone()
+        if r:
+            return dict(r)
+        for e in self.db.execute("SELECT * FROM events WHERE kind='TAG_BOUND' AND subject=? ORDER BY seq DESC LIMIT 1", (f"TAG:{tag_id}",)):
+            p = json.loads(e["payload"])
+            return {"tag_id": tag_id, "project_id": p.get("project_id"), "po_id": p.get("po_id"), "po_line": p.get("po_line"),
+                    "asset_tag": p.get("asset_tag"), "serial": p.get("serial"), "event_seq": e["seq"], "ts": e["ts"]}
+        return None
+
+    def bind_tag(self, tag_id: str, po_id: str, po_line: int, asset_tag: str | None, serial: str | None, source: dict, actor: str | None = None) -> int:
+        """Append a hash-chained TAG_BOUND event and index it. Caller must have checked for conflicts first."""
+        with self._lock:
+            pid = self.store.project.get("project_id")
+            seq = self.append("TAG_BOUND", f"TAG:{tag_id}", {"tag_id": tag_id, "project_id": pid, "po_id": po_id, "po_line": po_line,
+                                                             "asset_tag": asset_tag, "serial": serial, **source}, actor=actor)
+            self.db.execute("INSERT OR REPLACE INTO tag_bindings VALUES(?,?,?,?,?,?,?,?)",
+                            (tag_id, pid, po_id, po_line, asset_tag, serial, seq, self.event(seq)["ts"]))
+            self.db.commit()
+            return seq
 
     # ------------------------------------------------------------------ cumulative receiving ledger (3-way-match side)
     def received_qty(self, po_id: str, line: int) -> int:

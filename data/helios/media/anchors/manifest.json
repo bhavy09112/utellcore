@@ -1,0 +1,146 @@
+[
+  {
+    "file": "anchors/A1_I2_zone_anchor.jpg",
+    "kind": "scene",
+    "scenario_id": "A1_I2_zone_anchor",
+    "seed": 447843318,
+    "truth": {
+      "plate": "CH-03 4471K3307 L3-CH03",
+      "placard_text": "L3-PR-01",
+      "zone_code": "ZONE:L3-PR-01",
+      "gate_tag": null
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:-0.4",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.9",
+      "jpeg_q:78"
+    ],
+    "note": "right unit, right room; zone code agrees with the printed placard -> PROCEED, LOCATION by anchor"
+  },
+  {
+    "file": "anchors/A2_placard_L3.jpg",
+    "kind": "placard",
+    "scenario_id": "A2_placard_L3",
+    "seed": 1028831278,
+    "truth": {
+      "placard_text": "L3-PR-01",
+      "zone_code": "ZONE:L3-PR-01"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:1.2",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:2.7",
+      "jpeg_q:80"
+    ],
+    "note": "zone placard shot for bundle with I5.jpg (CH-03 close-up)"
+  },
+  {
+    "file": "anchors/A3_zone_conflict.jpg",
+    "kind": "scene",
+    "scenario_id": "A3_zone_conflict",
+    "seed": 1574595167,
+    "truth": {
+      "plate": "CH-03 4471K3307 L3-CH03",
+      "placard_text": "L3-PR-01",
+      "zone_code": "ZONE:L4-PR-02",
+      "gate_tag": null
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:0.3",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.1",
+      "jpeg_q:83"
+    ],
+    "note": "zone code contradicts the printed placard -> LOCATION UNKNOWN -> NEEDS_HUMAN_REVIEW (never a pass)"
+  },
+  {
+    "file": "anchors/A4_I2_burst_blur.jpg",
+    "kind": "scene",
+    "scenario_id": "A4_I2_burst_blur",
+    "seed": 958259076,
+    "truth": {
+      "same_shot_as": "I2.jpg"
+    },
+    "degradation": [
+      "defocus_sigma:3.5",
+      "jpeg_q:80"
+    ],
+    "note": "blurred decoy frame of I2 for the burst case"
+  },
+  {
+    "file": "anchors/A5_G1_cargo_tag_SP0001.jpg",
+    "kind": "cargo",
+    "scenario_id": "A5_G1_cargo_tag_SP0001",
+    "seed": 60655071,
+    "truth": {
+      "labels": [
+        {
+          "po": "PO-2026-0814",
+          "po_line": "2",
+          "sku": "HT-AC300-415V50",
+          "serial": "4482Q9012",
+          "crate": "1/1"
+        }
+      ],
+      "gate_tag": "SP-0001"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:0.9",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.1",
+      "jpeg_q:77"
+    ],
+    "note": "with G1_slip.jpg: line 2 CH-04 (FAT hold -> quarantine), line 3 not photographed; tag SP-0001 binds to PO-2026-0814 line 2 / CH-04"
+  },
+  {
+    "file": "anchors/A6_I13_tag_SP0001.jpg",
+    "kind": "scene",
+    "scenario_id": "A6_I13_tag_SP0001",
+    "seed": 1281517211,
+    "truth": {
+      "plate": "CH-04 4482Q9012 L4-CH04",
+      "placard_text": "L4-PR-02",
+      "zone_code": "ZONE:L4-PR-02",
+      "gate_tag": "SP-0001"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:1.2",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.8",
+      "jpeg_q:86"
+    ],
+    "note": "after A5 binding: tag consistent with the plate (GATE_TAG PASS); CH-04 FAT hold still -> HOLD"
+  },
+  {
+    "file": "anchors/A7_I2_tag_SP0001.jpg",
+    "kind": "scene",
+    "scenario_id": "A7_I2_tag_SP0001",
+    "seed": 691043329,
+    "truth": {
+      "plate": "CH-03 4471K3307 L3-CH03",
+      "placard_text": "L3-PR-01",
+      "zone_code": null,
+      "gate_tag": "SP-0001"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:-0.6",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:2.9",
+      "jpeg_q:75"
+    ],
+    "note": "after A5: SP-0001 is bound to CH-04 but the plate is CH-03 -> HOLD TAG_NAMEPLATE_MISMATCH; on a fresh ledger: UNBOUND_TAG -> NEEDS_HUMAN_REVIEW"
+  }
+]

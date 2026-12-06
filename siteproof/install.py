@@ -12,6 +12,7 @@ from typing import Any
 from .engine import (T_HOLD, T_PROCEED, Engine, composite, parse_when, quality_factor)
 from .reads import engine_values, level, to_int, trust, usable
 from .schemas import (Action, CheckResult, Citation, ConfidenceBreakdown, InstallResult, NextObservation, Resolution, Reversibility)
+from .retake import attach as attach_retakes, make as make_retake, quality_reason
 from .util import alnum_key, confusable_distance, confusable_key, validate_synthetic_id
 
 REQUIRED = ("IDENTITY", "SPEC", "SUBMITTAL_STATUS", "FAT_RELEASE", "LOCATION", "PREREQUISITES")
@@ -153,13 +154,89 @@ def reversibility(store, tag: str | None) -> Reversibility | None:
 
 
 # ============================================================ main
-def run(eng: Engine, image: str, zone_id: str | None, device_id: str | None, lift_weight_kg: float | None) -> InstallResult:
+def _zone_of(store, read) -> str | None:
+    if read is None or not read.value or not usable(read):
+        return None
+    k = alnum_key(read.value)
+    return store.zone_alias.get(k) or next((z for kk, z in store.zone_alias.items() if confusable_key(kk) == confusable_key(k)), None)
+
+
+def _printed_zones(store, obs) -> set[str]:
+    """Every record zone whose id appears as a standalone printed line anywhere in the frame (any OCR engine).
+    Used only to cross-check a zone anchor: a sign whose code and print disagree is a conflict, not a pass."""
+    from .perception.parse_plate import ZONE_RE
+    out = set()
+    for ln in getattr(obs, "lines", None) or []:
+        compact = re.sub(r"[^A-Z0-9-]", "", (ln.text or "").upper())
+        if ZONE_RE.match(compact) and alnum_key(compact) in store.zone_alias:
+            out.add(store.zone_alias[alnum_key(compact)])
+    return out
+
+
+def _anchor_of(shot, prefix: str):
+    """Highest-confidence recognized anchor with this payload prefix ('ZONE:SITE' or 'TAG:...')."""
+    if shot is None or shot.anchors is None:
+        return None
+    c = [a for a in shot.anchors.anchors if a.recognized and a.payload and a.payload.startswith(prefix)]
+    return max(c, key=lambda a: a.confidence) if c else None
+
+
+def _intake(eng: Engine, image, evidence, ctx):
+    """-> (plate_shot, placard_shots, cargo_shots, notes). Legacy `image` is the plate shot (often a wide scene)."""
+    from .intake import normalize_evidence
+    items = normalize_evidence(evidence)
+    if not image and not items:
+        raise ValueError("check_install needs `image` (file path or base64) or an `evidence` bundle")
+    notes: list[str] = []
+    plates = [refs for typ, refs in items if typ == "nameplate_closeup"]
+    if image:
+        plates.insert(0, [image])
+    placards = [refs for typ, refs in items if typ == "zone_placard"]
+    cargo = [refs for typ, refs in items if typ == "cargo_wide"]
+    if any(typ == "slip" for typ, _ in items):
+        notes.append("slip evidence is not used by check_install (use check_delivery)")
+    plate_role = "nameplate_closeup"
+    if not plates:
+        if not placards:
+            raise ValueError("check_install needs a nameplate photo: `image` or an evidence item of type nameplate_closeup")
+        plates, placards, plate_role = [placards[0]], placards[1:], "zone_placard"   # a wide placard shot with the plate in frame
+        notes.append("no nameplate_closeup given: the nameplate was read from the zone_placard shot")
+    plate_shot = eng.take_shot(plates[0], plate_role, ctx, anchors=True)
+    if len(plates) > 1:
+        notes.append(f"{len(plates) - 1} extra nameplate shot(s) ignored: one unit per check")
+    placard_shots = [eng.take_shot(r, "zone_placard", ctx, anchors=True) for r in placards]
+    cargo_shots = [eng.take_shot(r, "cargo_wide", ctx, anchors=True) for r in cargo]
+    return plate_shot, placard_shots, cargo_shots, notes
+
+
+def run(eng: Engine, image: str | None, zone_id: str | None, device_id: str | None, lift_weight_kg: float | None, evidence=None) -> InstallResult:
     t0 = time.perf_counter()
     store, stages, ctx = eng.store, {}, {}
     device = validate_synthetic_id(device_id, "device")
-    data, img_id = eng.load_image(image, ctx)
+    plate_shot, placard_shots, cargo_shots, intake_notes = _intake(eng, image, evidence, ctx)
+    shots = [plate_shot, *placard_shots, *cargo_shots]
+    for k in ("privacy_ms", "quality_ms", "anchors_ms"):
+        stages[k] = sum(s.timing_ms.get(k, 0.0) for s in shots)
+    if plate_shot.rejected:
+        return eng.rejected_result(InstallResult, "check_install", shots, ctx, t0, device)
+    img_id = plate_shot.image_id
     t = time.perf_counter()
-    obs = eng.perceive("plate")(data)
+    obs = eng.perceive("plate")(plate_shot.prepared)
+    plate_shot.evidence.ocr_run = True
+    plate_shot.evidence.used_for.append("IDENTITY")
+    placard_obs = []          # (shot, PlateObs) placard OCR: fallback for the zone, and cross-check of every zone anchor
+    for s in placard_shots:
+        if not s.rejected:
+            placard_obs.append((s, eng.perceive("plate")(s.prepared)))
+            s.evidence.ocr_run = True
+    cargo_obs = []
+    for s in cargo_shots:
+        if not s.rejected:
+            co = eng.perceive("cargo")(s.prepared)
+            co.image_id = s.image_id
+            cargo_obs.append((s, co))
+            s.evidence.ocr_run = True
+    plate_shot.evidence.notes.extend(intake_notes)
     stages["perception"] = (time.perf_counter() - t) * 1000
     f = obs.fields
     q = obs.quality
@@ -170,6 +247,8 @@ def run(eng: Engine, image: str, zone_id: str | None, device_id: str | None, lif
     asset = store.assets.get(res.asset_tag) if res.asset_tag else None
     checks: list[CheckResult] = []
     unknown_obs: list[NextObservation] = []
+    retakes: list = []
+    zone_problem = None
     pre = lambda *k: [c for c in (_photo(img_id, kk, f.get(kk)) for kk in k) if c]  # noqa: E731
 
     # ---- IDENTITY
@@ -311,23 +390,82 @@ def run(eng: Engine, image: str, zone_id: str | None, device_id: str | None, lif
                                       citations=[fcite] if fcite else []))
 
         # ---- LOCATION
+        # sources, strongest first: zone anchor (QR/AprilTag, exact payload) > printed placard (OCR) > device-reported zone_id.
+        # An anchor is used only when it is unambiguous AND names a zone in the loaded records; any disagreement between
+        # sources makes LOCATION UNKNOWN (ask for another photo), never a pass.
         zr = f.get("zone_marker")
-        placard = None
-        if zr is not None and zr.value and usable(zr):
-            k = alnum_key(zr.value)
-            placard = store.zone_alias.get(k) or next((z for kk, z in store.zone_alias.items() if confusable_key(kk) == confusable_key(k)), None)
+        placard = _zone_of(store, zr)
+        placard_img = img_id
+        zcite = lambda: [c for c in [_photo(placard_img, "zone_marker", zr)] if c]  # noqa: E731
+        for s, po_ in placard_obs:                     # placard shots: OCR fallback / cross-check
+            z2 = _zone_of(store, po_.fields.get("zone_marker"))
+            if z2 and placard and z2 != placard:
+                zone_problem = zone_problem or ("ZONE_ANCHOR_CONFLICT", f"two printed placards read {placard} and {z2}", s)
+            if z2 and not placard:
+                placard, zr, placard_img = z2, po_.fields.get("zone_marker"), s.image_id
+        anchor_zone, anchor_hit = None, None
+        for s in shots:
+            a = s.anchors
+            if a is None or s.rejected:
+                continue
+            if a.conflict and any(d.startswith("CONFLICTING_ZONES") for d in a.conflict_detail):
+                zone_problem = ("ZONE_ANCHOR_CONFLICT", "two different zone codes decoded in one photo: " + ", ".join(a.zone_candidates), s)
+                continue
+            if a.observed_zone:
+                rz = store.zone_alias.get(alnum_key(a.observed_zone))
+                if rz is None:
+                    zone_problem = zone_problem or ("ZONE_ANCHOR_UNKNOWN", f"zone code {a.observed_zone} is not a zone in the project records", s)
+                elif anchor_zone and rz != anchor_zone:
+                    zone_problem = ("ZONE_ANCHOR_CONFLICT", f"zone codes in different photos disagree: {anchor_zone} vs {rz}", s)
+                elif not anchor_zone:
+                    anchor_zone, anchor_hit = rz, (s, _anchor_of(s, "ZONE:"))
+        if anchor_zone and placard and placard != anchor_zone:
+            zone_problem = ("ZONE_ANCHOR_CONFLICT", f"the zone code says {anchor_zone} but the printed placard reads {placard}", anchor_hit[0])
+        elif anchor_zone and not zone_problem:
+            printed = _printed_zones(store, obs) | {z for _, po_ in placard_obs for z in _printed_zones(store, po_)}
+            if printed - {anchor_zone}:
+                zone_problem = ("ZONE_ANCHOR_CONFLICT", f"the zone code says {anchor_zone} but the photo also shows the printed zone "
+                                + ", ".join(sorted(printed - {anchor_zone})), anchor_hit[0])
         param = None
         if zone_id:
             param = store.zone_alias.get(alnum_key(zone_id))
         lc: list[Citation] = []
-        if placard and param and placard != param:
+        if zone_problem:
+            code, why, s = zone_problem
+            checks.append(CheckResult(check_id="CHK-LOCATION", category="LOCATION", status="UNKNOWN", expected=asset["zone_id"],
+                                      observed=why, explanation=f"{code}: {why}. Location cannot be established from contradictory or unknown zone evidence.",
+                                      evidence_grade="U", citations=[*zcite(), *([eng.cite_anchor(s.image_id, _anchor_of(s, "ZONE:"))] if code != "ZONE_ANCHOR_UNKNOWN" and s is not None and _anchor_of(s, "ZONE:") else [])]))
+            unknown_obs.append(NextObservation(request="Retake a wide photo that shows the room placard (QR sign) and the unit together.", resolves=["CHK-LOCATION"],
+                                               why="Zone evidence disagrees or is not in the records."))
+            retakes.append(make_retake("zone_placard", code, image_id=s.image_id if s else None,
+                                       target_bbox=(_anchor_of(s, "ZONE:").bbox if s is not None and _anchor_of(s, "ZONE:") else None), resolves=["CHK-LOCATION"]))
+        elif anchor_zone:
+            s, an = anchor_hit
+            if param and param != anchor_zone:
+                checks.append(CheckResult(check_id="CHK-LOCATION", category="LOCATION", status="UNKNOWN", expected=asset["zone_id"], observed=f"zone anchor {anchor_zone} vs reported {param}",
+                                          explanation="Reported zone and the zone code in the photo disagree; location cannot be established.", evidence_grade="U",
+                                          citations=[eng.cite_anchor(s.image_id, an)] if an else []))
+                unknown_obs.append(NextObservation(request="Retake a wide photo that shows the room placard and the unit together.", resolves=["CHK-LOCATION"], why="Two location sources disagree."))
+            else:
+                ok = anchor_zone == asset["zone_id"]
+                agree = " and the printed placard agrees" if placard == anchor_zone else ""
+                basis = f"zone anchor {an.payload} ({an.kind}, decoded locally){agree}" if an else "zone anchor"
+                lc = [store.cite_zone(anchor_zone), *([eng.cite_anchor(s.image_id, an)] if an else []), *(zcite() if placard == anchor_zone else [])]
+                dc = store.cite_drawing(asset["tag"])
+                checks.append(CheckResult(
+                    check_id="CHK-LOCATION", category="LOCATION", status="PASS" if ok else "FAIL", expected=f"{asset['zone_id']} (grid {asset['grid']})", observed=anchor_zone,
+                    explanation=(f"Observed in {anchor_zone} via {basis}; approved zone is {asset['zone_id']}." if not ok else f"Observed in {anchor_zone} via {basis}, matching the approved zone."),
+                    evidence_grade="A", confidence=round(an.confidence if an else 0.9, 3), citations=[c for c in [dc, store.cite_schedule(asset["tag"]), *lc] if c]))
+                info["observed_zone"], info["zone_grade"] = anchor_zone, "A"
+                s.evidence.used_for.append("LOCATION:anchor")
+        elif placard and param and placard != param:
             checks.append(CheckResult(check_id="CHK-LOCATION", category="LOCATION", status="UNKNOWN", expected=asset["zone_id"], observed=f"placard {placard} vs reported {param}",
-                                      explanation="Reported zone and the placard in the photo disagree; location cannot be established.", evidence_grade="U", citations=pre("zone_marker")))
+                                      explanation="Reported zone and the placard in the photo disagree; location cannot be established.", evidence_grade="U", citations=zcite()))
             unknown_obs.append(NextObservation(request="Retake a wide photo that shows the room placard and the unit together.", resolves=["CHK-LOCATION"], why="Two location sources disagree."))
         elif placard or param:
             obs_zone = placard or param
             basis = "room placard in the photo" if placard else "zone reported by the field device (not visually confirmed)"
-            lc = [store.cite_zone(obs_zone), *pre("zone_marker")]
+            lc = [store.cite_zone(obs_zone), *zcite()]
             dc = store.cite_drawing(asset["tag"])
             ok = obs_zone == asset["zone_id"]
             checks.append(CheckResult(
@@ -336,12 +474,17 @@ def run(eng: Engine, image: str, zone_id: str | None, device_id: str | None, lif
                 evidence_grade=("A" if level(zr) == "EXACT2" else "B") if placard else "D", confidence=trust(zr) if placard else 0.7,
                 citations=[c for c in [dc, store.cite_schedule(asset["tag"]), *lc] if c]))
             info["observed_zone"] = obs_zone
+            if placard:
+                (next((x for x in shots if x.image_id == placard_img), plate_shot)).evidence.used_for.append("LOCATION:placard_ocr")
         else:
             checks.append(CheckResult(check_id="CHK-LOCATION", category="LOCATION", status="UNKNOWN", expected=f"{asset['zone_id']} (grid {asset['grid']})",
                                       explanation="LOCATION_CHECK: INSUFFICIENT_EVIDENCE. The nameplate proves what the unit is, not where it stands, and no placard or zone was supplied.",
                                       evidence_grade="U", citations=[c for c in [store.cite_drawing(asset["tag"])] if c]))
             unknown_obs.append(NextObservation(request="Take one wide photo that includes the room placard (or pass zone_id) with the unit in frame.", resolves=["CHK-LOCATION"],
                                                why="Placement can only be judged against the room the unit is physically in."))
+            undec = next((x for x in shots if x.anchors is not None and x.anchors.undecoded_qr), None)
+            retakes.append(make_retake("zone_placard", "QR_UNDECODED" if undec else "ZONE_ANCHOR_MISSING", image_id=undec.image_id if undec else None,
+                                       resolves=["CHK-LOCATION"]))
 
         # ---- PREREQUISITES
         task = store.tasks.get(asset["install_task_id"])
@@ -368,6 +511,62 @@ def run(eng: Engine, image: str, zone_id: str | None, device_id: str | None, lif
                                       confidence=0.8, citations=[store.cite_submittal(asset["submittal_id"], cur["rev"], item["page"])]))
     else:
         checks.append(CheckResult(check_id="CHK-LOCATION", category="LOCATION", status="UNKNOWN", explanation="Location cannot be judged for an unidentified unit.", evidence_grade="U"))
+
+    # ---- GATE TAG (optional corroboration): a TAG:SP-xxxx sticker in frame must agree with its ledger binding.
+    # No tag visible is NOT a failure. A tag that was never bound, or that points at another unit, is never a pass.
+    gate_tag = None
+    tag_hits = [(s_, _anchor_of(s_, "TAG:")) for s_ in shots if not s_.rejected and s_.anchors is not None and (s_.anchors.physical_tag_id or
+                any(d.startswith("CONFLICTING_TAGS") for d in s_.anchors.conflict_detail))]
+    if tag_hits:
+        ids = sorted({x for s_, _ in tag_hits for x in (s_.anchors.tag_candidates or [])})
+        s_, an = tag_hits[0]
+        tcite = [eng.cite_anchor(s_.image_id, an)] if an else []
+        if len(ids) > 1:
+            checks.append(CheckResult(check_id="CHK-GATE_TAG", category="GATE_TAG", status="UNKNOWN", expected="one gate tag on this unit", observed=", ".join(ids),
+                                      explanation="More than one gate tag is visible; it cannot be told which one is on this unit.", evidence_grade="U", citations=tcite))
+            gate_tag = {"tag_ids": ids, "status": "MULTIPLE_TAGS"}
+        else:
+            tid = ids[0]
+            b = eng.ledger.tag_binding(tid)
+            s_.evidence.used_for.append("GATE_TAG")
+            if b is None:
+                checks.append(CheckResult(check_id="CHK-GATE_TAG", category="GATE_TAG", status="UNKNOWN", expected="a gate tag bound at delivery", observed=f"TAG:{tid}",
+                                          explanation=f"UNBOUND_TAG: gate tag {tid} was never bound to a delivery in this project's ledger; it proves nothing about this unit.",
+                                          evidence_grade="U", citations=tcite))
+                gate_tag = {"tag_id": tid, "status": "UNBOUND_TAG"}
+            else:
+                bcite = Citation(source_type="TAG_BINDING", id=tid, ref=f"ledger seq {b['event_seq']}: {b['po_id']} line {b['po_line']}"
+                                 + (f", asset {b['asset_tag']}" if b.get("asset_tag") else "") + (f", S/N {b['serial']}" if b.get("serial") else ""))
+                gate_tag = {"tag_id": tid, "binding": {k: b.get(k) for k in ("po_id", "po_line", "asset_tag", "serial", "event_seq")}}
+                if not asset:
+                    checks.append(CheckResult(check_id="CHK-GATE_TAG", category="GATE_TAG", status="UNKNOWN", expected=f"{b.get('asset_tag') or b['po_id']} (bound)",
+                                              observed="unit not identified from the nameplate", explanation=f"Gate tag {tid} is bound to {b.get('asset_tag') or (b['po_id'] + ' line ' + str(b['po_line']))}, "
+                                              "but the nameplate did not identify a unit to compare it with (the tag alone is not used to name the unit).",
+                                              evidence_grade="U", citations=[bcite, *tcite]))
+                    gate_tag["status"] = "NOT_COMPARED"
+                else:
+                    plate_serial = f["serial"].value if f.get("serial") is not None and level(f.get("serial")) in ("EXACT2", "PASS2", "CONF2") else None
+                    why = []
+                    if b.get("asset_tag") and b["asset_tag"] != asset["tag"]:
+                        why.append(f"tag bound to {b['asset_tag']} but the nameplate identifies {asset['tag']}")
+                    if b.get("serial") and plate_serial and confusable_key(b["serial"]) != confusable_key(plate_serial):
+                        why.append(f"tag bound to S/N {b['serial']} but the plate reads S/N {plate_serial}")
+                    if not b.get("asset_tag") and (b["po_id"], int(b["po_line"])) != (asset["po_id"], int(asset["po_line"])):
+                        why.append(f"tag bound to {b['po_id']} line {b['po_line']} but {asset['tag']} belongs to {asset['po_id']} line {asset['po_line']}")
+                    pc = pre("serial", "tag", "model")
+                    if why:
+                        checks.append(CheckResult(check_id="CHK-GATE_TAG", category="GATE_TAG", status="FAIL", expected=f"{b.get('asset_tag') or b['po_id']} (bound at the gate)",
+                                                  observed=f"nameplate: {asset['tag']}" + (f" S/N {plate_serial}" if plate_serial else ""),
+                                                  explanation="TAG_NAMEPLATE_MISMATCH: " + "; ".join(why) + ". The crate/unit and its gate tag have been separated or swapped.",
+                                                  evidence_grade="A", confidence=0.9, citations=[bcite, *tcite, *pc, store.cite_schedule(asset["tag"])]))
+                        gate_tag["status"] = "TAG_NAMEPLATE_MISMATCH"
+                    else:
+                        checks.append(CheckResult(check_id="CHK-GATE_TAG", category="GATE_TAG", status="PASS", expected=f"{b.get('asset_tag') or b['po_id']} (bound at the gate)",
+                                                  observed=f"nameplate: {asset['tag']}", explanation=f"Gate tag {tid} decoded in the photo is bound to this unit's delivery (independent corroboration).",
+                                                  evidence_grade="A", confidence=0.9, citations=[bcite, *tcite, *pc]))
+                        gate_tag["status"] = "CONSISTENT"
+                        corr_agree += 1
+                        corr_total += 1
     stages["reconcile"] = (time.perf_counter() - t) * 1000
 
     # ---- confidence (transparent, not LLM-invented)
@@ -395,8 +594,34 @@ def run(eng: Engine, image: str, zone_id: str | None, device_id: str | None, lif
         verdict = "PROCEED"
     else:
         verdict, reason = "NEEDS_HUMAN_REVIEW", "CONFIDENCE_BELOW_PROCEED_THRESHOLD"
-    if verdict == "PROCEED" and any(c.category not in REQUIRED + ("PHYSICAL_ALIBI",) for c in checks):
-        pass
+    if reason and "GATE_TAG" in reason:
+        gt = next(c for c in checks if c.category == "GATE_TAG")
+        reason = reason.replace("GATE_TAG", "TAG_NAMEPLATE_MISMATCH" if gt.status == "FAIL" else (gate_tag or {}).get("status", "GATE_TAG"))
+        if reason == "INSUFFICIENT_EVIDENCE:UNBOUND_TAG":
+            reason = "UNBOUND_TAG"
+    rejected = [s_ for s_ in shots if s_.rejected]
+    if rejected and verdict == "PROCEED":
+        verdict, reason = "NEEDS_HUMAN_REVIEW", "PRIVACY_REJECTED"
+
+    # ---- guided retake (machine-readable): privacy first, then the serial, then the zone evidence
+    if verdict == "NEEDS_HUMAN_REVIEW" or rejected:
+        pre_rt = [make_retake(s_.role, "PRIVACY_REJECTED", image_id=s_.image_id) for s_ in rejected]
+        sr = f.get("serial")
+        if (res.status in ("AMBIGUOUS", "UNREADABLE") or (asset and not serial_confirmed)) and level(sr) not in ("EXACT2", "PASS2", "CONF2"):
+            q = plate_shot.quality
+            glare_hit = any(n.startswith("glare_overlap") for n in (getattr(sr, "notes", None) or [])) or (q is not None and q.glare_bbox is not None)
+            sb = list(sr.bbox) if sr is not None and sr.bbox else None
+            if glare_hit:
+                tb = list(q.glare_bbox) if q is not None and q.glare_bbox else sb
+                if tb and sb:       # the area to re-capture: the serial line and the glare blob that hides it
+                    tb = [min(tb[0], sb[0]), min(tb[1], sb[1]), max(tb[2], sb[2]), max(tb[3], sb[3])]
+                pre_rt.append(make_retake("nameplate_closeup", "GLARE_ON_SERIAL", image_id=img_id, target_bbox=tb, resolves=["CHK-IDENTITY", "CHK-FAT_RELEASE"]))
+            else:
+                pre_rt.append(make_retake("nameplate_closeup", quality_reason(q) or "SERIAL_UNREADABLE", image_id=img_id, target_bbox=sb,
+                                          resolves=["CHK-IDENTITY", "CHK-FAT_RELEASE"]))
+        retakes[:0] = pre_rt
+    else:
+        retakes = []
 
     # ---- narrative + actions
     tag = asset["tag"] if asset else None
@@ -451,7 +676,12 @@ def run(eng: Engine, image: str, zone_id: str | None, device_id: str | None, lif
         checks=checks, actions=actions, next_best_observations=nobs, reversibility=rev if verdict != "PROCEED" else None,
         privacy=eng.privacy_from([obs], device), resolution=res, asset=({k: asset[k] for k in ("tag", "model", "serial", "po_id", "po_line", "zone_id", "grid", "submittal_id", "install_task_id")} if asset else None),
         observed={k: {"value": r.value, "engines": r.engines, "conf": round(r.conf, 3), "level": level(r), "bbox": r.bbox} for k, r in f.items() if r.value},
+        gate_tag=gate_tag,
     )
+    for s_, co in cargo_obs:     # crate labels in a cargo_wide shot are reported (observables), not used to decide
+        s_.evidence.notes.append("crate labels read: " + (", ".join(f"{lb.sku.value or '?'} S/N {lb.serial.value or '-'}" for lb in co.labels) or "none"))
+    eng.attach_intake(out, shots)
+    attach_retakes(out, retakes)
     engines = list(getattr(obs, "engines_used", []) or []) or sorted({e for r in f.values() for e in (r.engines or {})})
     out = eng.finish(out, ctx, t0, [f"ocr:{e}" for e in engines] or ["ocr"], stages)
 
@@ -462,7 +692,7 @@ def run(eng: Engine, image: str, zone_id: str | None, device_id: str | None, lif
     sev = "IMMEDIATE" if verdict == "HOLD" and rev and rev.hours_remaining is not None and rev.hours_remaining <= 72 else ("HIGH" if verdict == "HOLD" else "NORMAL")
     eng.maybe_handoff(out, tag, owner, sev, {"verdict": verdict, "checks": {c.check_id: c.status for c in checks}})
     if asset and info.get("observed_zone") and out.resolution and out.resolution.status == "RESOLVED":
-        out.ledger_seq = eng.ledger.append("ASSET_OBSERVED", asset["tag"], {"zone_id": info["observed_zone"], "image_id": img_id, "serial_confirmed": serial_confirmed, "grade": "A" if level(f.get("zone_marker")) == "EXACT2" else "B",
+        out.ledger_seq = eng.ledger.append("ASSET_OBSERVED", asset["tag"], {"zone_id": info["observed_zone"], "image_id": img_id, "serial_confirmed": serial_confirmed, "grade": "A" if info.get("zone_grade") == "A" or level(zr) == "EXACT2" else "B",
                                                                            "observed_at": eng.ledger.now(), "verdict": verdict, "source": f"check_install {out.request_id}"}, actor=device)
     else:
         out.ledger_seq = eng.ledger.append("INSTALL_CHECK", tag or "UNRESOLVED", {"verdict": verdict, "reason": reason, "image_id": img_id}, actor=device)

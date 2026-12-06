@@ -11,7 +11,7 @@ Grade = Literal["A", "B", "C", "D", "U"]   # A two independent sources / B one d
 
 
 class Citation(BaseModel):
-    source_type: str = Field(description="PURCHASE_ORDER | SUBMITTAL | FAT_REPORT | DRAWING | EQUIPMENT_SCHEDULE | SCHEDULE_TASK | FIELD_REPORT | ZONE | SITE_PHOTO | PACKING_SLIP | AUDIO | LEDGER | SUPPLIER_HISTORY")
+    source_type: str = Field(description="PURCHASE_ORDER | SUBMITTAL | FAT_REPORT | DRAWING | EQUIPMENT_SCHEDULE | SCHEDULE_TASK | FIELD_REPORT | ZONE | SITE_PHOTO | PACKING_SLIP | AUDIO | LEDGER | SUPPLIER_HISTORY | ANCHOR (decoded QR/AprilTag: id=image, ref=payload + bbox) | TAG_BINDING (id=gate tag, ref=ledger seq)")
     id: str
     ref: str = Field(description="line / page+row / grid / bbox / time span inside the source")
     quote: str | None = None
@@ -76,6 +76,99 @@ class Privacy(BaseModel):
     note: str = "No person fields exist in this schema; frames are redacted before any model/log sees them."
 
 
+# ---------------------------------------------------------------- evidence bundle (inputs) + per-image intake report (outputs)
+EvidenceType = Literal["slip", "nameplate_closeup", "zone_placard", "cargo_wide"]
+RetakeReason = Literal["GLARE_ON_SERIAL", "BLUR", "LOW_RES", "DARK", "OVEREXPOSED", "GLARE", "SERIAL_UNREADABLE", "SLIP_UNREADABLE",
+                       "ZONE_ANCHOR_MISSING", "ZONE_ANCHOR_CONFLICT", "ZONE_ANCHOR_UNKNOWN", "QR_UNDECODED", "TAG_UNREADABLE",
+                       "TAG_BINDING_AMBIGUOUS", "PRIVACY_REJECTED"]
+
+
+class EvidenceItem(BaseModel):
+    """One typed capture. `images` holds one photo, or a burst of several frames of the same shot (the sharpest,
+    lowest-glare frame is picked automatically and the choice is reported in `evidence_summary`)."""
+    type: EvidenceType = Field(description="slip = delivery note | nameplate_closeup = equipment nameplate | zone_placard = room/zone placard "
+                                           "(QR/AprilTag anchor or printed zone id) | cargo_wide = crate labels / gate tag sticker")
+    images: list[str] = Field(min_length=1, max_length=12, description="file paths or base64/data-URI images; >1 = burst of the same shot")
+
+
+class PrivacyGuard(BaseModel):
+    """Result of the privacy guard that runs FIRST on every image (before quality, anchors or OCR)."""
+    status: Literal["CLEAN", "REDACTED", "REJECTED"] = "CLEAN"
+    persons_detected: int = 0
+    redaction_applied: bool = False
+    exif_stripped: bool = True
+    regions: int = Field(default=0, description="number of redacted regions (coordinates are not returned)")
+    detector: str = Field(default="", description="what actually ran; CLEAN means nothing was detected, not proof that nobody is in frame")
+    reject_reason: str | None = None
+    unredacted_persisted: bool = Field(default=False, description="always False: only the redacted working copy is used, nothing is written to disk")
+
+
+class ImageQuality(BaseModel):
+    width: int = 0
+    height: int = 0
+    blur_score: float = 0.0
+    glare_ratio: float = 0.0
+    glare_bbox: list[int] | None = None
+    saturated_ratio: float = 0.0
+    brightness: float = 0.0
+    reason_codes: list[str] = Field(default=[], description="subset of BLUR GLARE LOW_RES DARK OVEREXPOSED")
+    ok: bool = False
+
+
+class AnchorRead(BaseModel):
+    kind: str
+    payload: str | None = None
+    recognized: bool = True
+    confidence: float = 0.0
+    bbox: list[int] = []
+    reason: str | None = None
+
+
+class AnchorSummary(BaseModel):
+    observed_zone: str | None = Field(default=None, description="ZONE payload decoded from a QR/AprilTag (None on conflict)")
+    zone_in_records: str | None = Field(default=None, description="record zone id the anchor resolves to (None if unknown to the records)")
+    physical_tag_id: str | None = None
+    conflict: bool = False
+    conflict_detail: list[str] = []
+    undecoded_qr: int = 0
+    anchors: list[AnchorRead] = []
+
+
+class FrameChoice(BaseModel):
+    frame_index: int
+    image_id: str
+    score: float | None = None
+    why: str = ""
+    reason_codes: list[str] = []
+    privacy_status: str = "CLEAN"
+
+
+class ImageEvidence(BaseModel):
+    """What happened to one captured shot before and around OCR."""
+    role: EvidenceType
+    image_id: str | None = Field(description="selected frame (None if every frame was rejected)")
+    frames_received: int = 1
+    selected_frame: int | None = 0
+    selection_reason: str = ""
+    frames: list[FrameChoice] = []
+    privacy_guard: PrivacyGuard = PrivacyGuard()
+    quality: ImageQuality = ImageQuality()
+    anchors: AnchorSummary | None = None
+    ocr_run: bool = False
+    used_for: list[str] = Field(default=[], description="what this shot contributed, e.g. IDENTITY, LOCATION:anchor, GATE_TAG")
+    notes: list[str] = []
+
+
+class GuidedRetake(BaseModel):
+    """Machine-readable retake request (the human-readable twin is next_best_observations[0])."""
+    needed_shot: EvidenceType
+    reason_code: RetakeReason
+    worker_instruction: str = Field(description="plain, glove-friendly instruction (one or two sentences)")
+    target_bbox: list[int] | None = Field(default=None, description="[x1,y1,x2,y2] in the pixels of `image_id` where the problem is, if known")
+    image_id: str | None = None
+    resolves: list[str] = []
+
+
 class Telemetry(BaseModel):
     models_used: list[str] = []
     latency_ms: float = 0.0
@@ -97,6 +190,10 @@ class ToolResult(BaseModel):
     next_best_observations: list[NextObservation] = []
     reversibility: Reversibility | None = None
     privacy: Privacy = Privacy()
+    privacy_guard: PrivacyGuard | None = Field(default=None, description="worst-case privacy-guard status over every image in the request")
+    evidence_summary: list[ImageEvidence] = Field(default=[], description="per shot: selected frame, privacy guard, quality metrics, decoded anchors")
+    guided_retake: GuidedRetake | None = Field(default=None, description="the single most useful retake when an input was unreadable / occluded / missing an anchor")
+    guided_retakes: list[GuidedRetake] = []
     citation_integrity: Literal["ALL_VERIFIED", "UNVERIFIED_REMOVED"] = "ALL_VERIFIED"
     removed_citations: int = 0
     handoff_id: str | None = None
@@ -119,6 +216,7 @@ class InstallResult(ToolResult):
     observed: dict[str, Any] = {}
     resolution: Resolution | None = None
     asset: dict[str, Any] | None = None
+    gate_tag: dict[str, Any] | None = Field(default=None, description="physical gate tag seen in frame and how it compares with its ledger binding (optional corroboration)")
 
 
 class LineState(BaseModel):
@@ -151,6 +249,7 @@ class DeliveryResult(ToolResult):
     lines: list[LineState] = []
     receipt: dict[str, Any] | None = None
     committed: bool = False
+    tag_bindings: list[dict[str, Any]] = Field(default=[], description="gate tags read on the cargo: BOUND / ALREADY_BOUND / CONFLICT / NOT_BOUND_AMBIGUOUS, with the ledger seq of the binding event")
 
 
 class NoteEvent(BaseModel):

@@ -226,6 +226,24 @@ class Store:
                     x1, y1, x2, y2 = map(int, m.groups())
                     return 0 <= x1 < x2 <= dims[0] and 0 <= y1 < y2 <= dims[1]
                 return True
+            if t == "ANCHOR":   # decoded QR/AprilTag: must be one of the anchors decoded from that very image in this request
+                import re as _re
+                m = _re.match(r"((?:ZONE|TAG):[A-Z0-9][A-Z0-9-]{1,30}) \w+ bbox \[(-?\d+), ?(-?\d+), ?(-?\d+), ?(-?\d+)\]$", c.ref)
+                dims = ctx.get("images", {}).get(c.id)
+                if not m or dims is None:
+                    return False
+                payload, bbox = m.group(1), [int(v) for v in m.groups()[1:]]
+                if not any(p == payload and list(b) == bbox for p, b in ctx.get("anchors", {}).get(c.id, [])):
+                    return False
+                if payload.startswith("ZONE:") and alnum_key(payload[5:]) not in self.zone_alias:
+                    return False
+                x1, y1, x2, y2 = bbox
+                return 0 <= x1 < x2 <= dims[0] and 0 <= y1 < y2 <= dims[1]
+            if t == "TAG_BINDING":   # gate tag binding: must be a TAG_BOUND event in this project's hash-chained ledger
+                led = ctx.get("ledger")
+                seq = int(c.ref.split("seq ")[1].split(":")[0].split()[0])
+                ev = led.event(seq) if led is not None else None
+                return bool(ev) and ev["kind"] == "TAG_BOUND" and ev["payload"].get("tag_id") == c.id
             if t == "AUDIO":
                 return c.id in ctx.get("audio", {})
             if t == "LEDGER":

@@ -16,13 +16,15 @@ from .parse_slip import (cells_for, column_lefts, find_header, header_fields, is
                          table_value)
 from .privacy import guard, load_image
 from .quality import assess, glare_near, quality_factor
-from .types import PLATE_FIELDS, CargoObs, Label, PlateObs, Privacy, Quality, Read, SlipLine, SlipObs
+from .types import PLATE_FIELDS, CargoObs, Label, PlateObs, PreparedImage, Privacy, Quality, Read, SlipLine, SlipObs
 from .vlm import get_vlm
 
 MODES = ("crop", "full")
 
 
 def _image_id(image) -> str:
+    if isinstance(image, PreparedImage):
+        return image.source_id
     if isinstance(image, (bytes, bytearray, memoryview)):
         return "sha1:" + hashlib.sha1(bytes(image)).hexdigest()[:16]
     import pathlib
@@ -44,6 +46,9 @@ def _conf(slots, eng, i) -> float:
 
 def _prep(image):
     t0 = time.perf_counter()
+    if isinstance(image, PreparedImage):      # engine intake already ran the privacy guard on this (redacted) copy
+        work, priv = image.bgr, image.privacy
+        return work, priv, assess(work) if work is not None else Quality(ok=False, flags=["LOW_RES"]), 0.0
     img = load_image(image)
     work, priv = guard(img)
     t_priv = (time.perf_counter() - t0) * 1000

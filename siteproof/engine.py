@@ -101,6 +101,51 @@ class Engine:
             ctx.setdefault("images", {})[img_id] = (10**9, 10**9)
         return data, img_id
 
+    def take_shot(self, refs: list[str], role: str, ctx: dict, anchors: bool = True):
+        """Pre-OCR intake (privacy guard -> quality -> anchors -> burst choice). See siteproof/intake.py."""
+        from .intake import take_shot
+        ctx.setdefault("ledger", self.ledger)
+        return take_shot(self, refs, role, ctx, anchors)
+
+    @staticmethod
+    def cite_anchor(image_id: str, anchor) -> Citation:
+        return Citation(source_type="ANCHOR", id=image_id, ref=f"{anchor.payload} {anchor.kind} bbox {[int(v) for v in anchor.bbox]}",
+                        quote=anchor.payload)
+
+    def attach_intake(self, res: ToolResult, shots: list) -> None:
+        from .intake import worst_privacy
+        res.evidence_summary = [s.evidence for s in shots if s.evidence is not None]
+        res.privacy_guard = worst_privacy(shots)
+        rej = [s for s in shots if s.rejected]
+        if rej:
+            res.privacy.note = "One or more frames were REJECTED by the privacy guard and never reached OCR. " + res.privacy.note
+        if res.privacy_guard and res.privacy_guard.redaction_applied:
+            res.privacy.redaction_applied = True
+            res.privacy.persons_detected = max(res.privacy.persons_detected, res.privacy_guard.persons_detected)
+
+    def rejected_result(self, cls, tool: str, shots: list, ctx: dict, t0: float, device: str, **extra) -> ToolResult:
+        """Every frame of a required shot was rejected by the privacy guard: no OCR, no verdict beyond human review."""
+        from .retake import attach, make
+        bad = next(s for s in shots if s.rejected)
+        res = cls(request_id=self.request_id(tool), tool=tool, verdict="NEEDS_HUMAN_REVIEW",
+                  summary=f"NEEDS_HUMAN_REVIEW (PRIVACY_REJECTED): the {bad.role} photo was rejected by the privacy guard ({bad.reject_reason}); "
+                          "no OCR was run on it and nothing was decided from it.",
+                  confidence=ConfidenceBreakdown(overall=0.0, observation=0.0, linking=0.0, corroboration=0.0, human_handoff_required=True,
+                                                 handoff_reason="PRIVACY_REJECTED"),
+                  checks=[CheckResult(check_id="CHK-PRIVACY", category="PRIVACY", status="UNKNOWN", expected="a photo of the equipment/paperwork",
+                                      observed=f"privacy guard {bad.reject_reason}", explanation="The photo shows a person more than the item; it was not processed.",
+                                      evidence_grade="U")],
+                  actions=[Action(action_code="REQUEST_RECAPTURE_OR_REVIEW", owner_role="SITE_RECEIVING_CLERK" if tool == "check_delivery" else "MEP_SUPERINTENDENT",
+                                  priority="NORMAL", requires_human_approval=False, instruction="Retake the photo without people in frame.")],
+                  privacy=Privacy(device_id=device), **extra)
+        self.attach_intake(res, shots)
+        attach(res, [make(bad.role, "PRIVACY_REJECTED", image_id=bad.image_id)])
+        res = self.finish(res, ctx, t0, ["privacy-guard"], {k: v for s in shots for k, v in s.timing_ms.items()})
+        self.maybe_handoff(res, None, "SITE_RECEIVING_CLERK" if tool == "check_delivery" else "MEP_SUPERINTENDENT", "NORMAL", {"reason": "PRIVACY_REJECTED"})
+        res.ledger_seq = self.ledger.append("INSTALL_CHECK" if tool == "check_install" else "DELIVERY_CHECK", "UNRESOLVED",
+                                            {"verdict": res.verdict, "reason": "PRIVACY_REJECTED", "image_id": bad.image_id}, actor=device)
+        return res
+
     # ------------------------------------------------------------------ results
     @staticmethod
     def privacy_from(obs_list, device_id: str) -> Privacy:
@@ -146,15 +191,16 @@ class Engine:
                 res.confidence.handoff_reason = reason
 
     # ------------------------------------------------------------------ tool entry points
-    def check_install(self, image: str, zone_id: str | None = None, device_id: str | None = None, lift_weight_kg: float | None = None):
+    def check_install(self, image: str | None = None, zone_id: str | None = None, device_id: str | None = None, lift_weight_kg: float | None = None,
+                      evidence: list | None = None):
         from .install import run
-        return run(self, image, zone_id, device_id, lift_weight_kg)
+        return run(self, image, zone_id, device_id, lift_weight_kg, evidence)
 
-    def check_delivery(self, slip_image: str, cargo_images: list[str] | None = None, gate_id: str | None = None,
+    def check_delivery(self, slip_image: str | None = None, cargo_images: list[str] | None = None, gate_id: str | None = None,
                        driver_id: str | None = None, po_hint: str | None = None, manual_counts: dict[str, int] | None = None,
-                       damage_notes: str | None = None, commit: bool = False):
+                       damage_notes: str | None = None, commit: bool = False, evidence: list | None = None):
         from .delivery import run
-        return run(self, slip_image, cargo_images or [], gate_id, driver_id, po_hint, manual_counts or {}, damage_notes, commit)
+        return run(self, slip_image, cargo_images or [], gate_id, driver_id, po_hint, manual_counts or {}, damage_notes, commit, evidence)
 
     def log_site_note(self, audio: str | None = None, transcript: str | None = None, device_id: str | None = None,
                       zone_id: str | None = None):

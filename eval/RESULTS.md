@@ -1,4 +1,4 @@
-# SiteProof benchmark (38 labelled cases)
+# SiteProof benchmark: original 38 labelled cases
 
 | metric | value |
 |---|---|
@@ -13,7 +13,43 @@
 | citation integrity (all citations re-verified) | 100.0% |
 | hallucinated entity IDs in output | 0 |
 | errors/crashes | 0 |
-| latency mean / p95 (ms, CPU, incl. OCR/ASR) | 1877 / 4909 |
+| latency mean / p95 (ms, CPU, incl. OCR/ASR) | 3103 / 7977 |
+| marginal model cost per run | $0.00 (all default models local) |
+
+## Milestone 2 cases (8: zone anchors, gate tags, bursts) - reported separately
+
+| metric | value |
+|---|---|
+| verdict accuracy (exact) | 100.0% (8/8) |
+| verdict + expected checks/line-states all correct | 100.0% (8/8) |
+| **unsafe-proceed rate** (expected HOLD/abstain, got PROCEED*) | 0.0% (0) |
+| critical-mismatch recall, strict (HOLD) | 100.0% (2/2) |
+| critical-mismatch recall, safe (HOLD or human review) | 100.0% (2/2) |
+| abstention recall (unmatchable -> NEEDS_HUMAN_REVIEW) | 100.0% (2/2) |
+| abstention precision | 100.0% |
+| false stop-work alarms on clean/phased cases | 0.0% (0/3) |
+| citation integrity (all citations re-verified) | 100.0% |
+| hallucinated entity IDs in output | 0 |
+| errors/crashes | 0 |
+| latency mean / p95 (ms, CPU, incl. OCR/ASR) | 3206 / 3387 |
+| marginal model cost per run | $0.00 (all default models local) |
+
+## All 46 cases
+
+| metric | value |
+|---|---|
+| verdict accuracy (exact) | 100.0% (46/46) |
+| verdict + expected checks/line-states all correct | 100.0% (46/46) |
+| **unsafe-proceed rate** (expected HOLD/abstain, got PROCEED*) | 0.0% (0) |
+| critical-mismatch recall, strict (HOLD) | 100.0% (15/15) |
+| critical-mismatch recall, safe (HOLD or human review) | 100.0% (15/15) |
+| abstention recall (unmatchable -> NEEDS_HUMAN_REVIEW) | 100.0% (13/13) |
+| abstention precision | 100.0% |
+| false stop-work alarms on clean/phased cases | 0.0% (0/14) |
+| citation integrity (all citations re-verified) | 100.0% |
+| hallucinated entity IDs in output | 0 |
+| errors/crashes | 0 |
+| latency mean / p95 (ms, CPU, incl. OCR/ASR) | 3121 / 6552 |
 | marginal model cost per run | $0.00 (all default models local) |
 
 | slice | cases | exact verdict | notes |
@@ -26,3 +62,4 @@
 | 6 abstention | 7 | 7/7 |  |
 | 7 site-walk notes | 5 | 5/5 |  |
 | 8 queries | 5 | 5/5 |  |
+| 9 M2 anchors & bundles | 8 | 8/8 |  |

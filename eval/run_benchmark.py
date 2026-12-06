@@ -16,6 +16,8 @@ UNSAFE = {"PROCEED", "PROCEED_WITH_NOTES"}
 
 def run_case(store, c, tmp):
     eng = Engine(store=store, db_path=str(Path(tmp) / f"{c['id']}.db"))
+    for s in c.get("setup", []):      # prior calls on the same fresh ledger (not timed, not scored)
+        getattr(eng, s["tool"])(**s["args"])
     t = time.perf_counter()
     try:
         r = getattr(eng, c["tool"])(**c["args"])
@@ -27,6 +29,46 @@ def run_case(store, c, tmp):
 
 def known_ids(store):
     return set(store.assets) | set(store.pos) | set(store.by_serial) | set(store.tasks) | set(store.zones)
+
+
+def metrics(rows, title):
+    lat = [r['ms'] for r in rows if r.get('got')]
+    n = len(rows)
+    ok = [r for r in rows if r.get("got") == r["expect"]]
+    done = [r for r in rows if r.get("got")]
+    full_ok = [r for r in done if r["got"] == r["expect"] and r["check_ok"] and r["state_ok"]]
+    unsafe = [r for r in done if r["expect"] not in UNSAFE and r["got"] in UNSAFE]
+    holds = [r for r in rows if r["expect"] == "HOLD"]
+    hold_strict = [r for r in holds if r.get("got") == "HOLD"]
+    hold_safe = [r for r in holds if r.get("got") in ("HOLD", "NEEDS_HUMAN_REVIEW")]
+    abst = [r for r in rows if r["expect"] == "NEEDS_HUMAN_REVIEW"]
+    abst_hit = [r for r in abst if r.get("got") == "NEEDS_HUMAN_REVIEW"]
+    abst_pred = [r for r in done if r["got"] == "NEEDS_HUMAN_REVIEW"]
+    false_abst = [r for r in abst_pred if r["expect"] != "NEEDS_HUMAN_REVIEW"]
+    proceed = [r for r in rows if r["expect"] in ("PROCEED",)]
+    false_alarm = [r for r in proceed if r.get("got") in ("HOLD",)]
+    cit_bad = [r for r in done if r["integrity"] != "ALL_VERIFIED" or r["removed"]]
+    halluc = [r for r in done if r["hallucinated_ids"]]
+    pct = lambda x, y: f"{100 * len(x) / max(1, len(y)):.1f}%"  # noqa: E731
+    lat_sorted = sorted(lat)
+    p95 = lat_sorted[int(0.95 * (len(lat_sorted) - 1))] if lat_sorted else 0
+    lines = [title, "",
+             "| metric | value |", "|---|---|",
+             f"| verdict accuracy (exact) | {pct(ok, rows)} ({len(ok)}/{n}) |",
+             f"| verdict + expected checks/line-states all correct | {pct(full_ok, rows)} ({len(full_ok)}/{n}) |",
+             f"| **unsafe-proceed rate** (expected HOLD/abstain, got PROCEED*) | {pct(unsafe, done)} ({len(unsafe)}) |",
+             f"| critical-mismatch recall, strict (HOLD) | {pct(hold_strict, holds)} ({len(hold_strict)}/{len(holds)}) |",
+             f"| critical-mismatch recall, safe (HOLD or human review) | {pct(hold_safe, holds)} ({len(hold_safe)}/{len(holds)}) |",
+             f"| abstention recall (unmatchable -> NEEDS_HUMAN_REVIEW) | {pct(abst_hit, abst)} ({len(abst_hit)}/{len(abst)}) |",
+             f"| abstention precision | {pct([r for r in abst_pred if r['expect'] == 'NEEDS_HUMAN_REVIEW'], abst_pred)} |",
+             f"| false stop-work alarms on clean/phased cases | {pct(false_alarm, proceed)} ({len(false_alarm)}/{len(proceed)}) |",
+             f"| citation integrity (all citations re-verified) | {100 - 100 * len(cit_bad) / max(1, len(done)):.1f}% |",
+             f"| hallucinated entity IDs in output | {len(halluc)} |",
+             f"| errors/crashes | {len([r for r in rows if r['error']])} |",
+             f"| latency mean / p95 (ms, CPU, incl. OCR/ASR) | {statistics.mean(lat) if lat else 0:.0f} / {p95:.0f} |",
+             f"| marginal model cost per run | $0.00 (all default models local) |", ""]
+
+    return lines
 
 
 def main():
@@ -42,7 +84,7 @@ def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         for c in cases:
             r, err, ms, eng = run_case(store, c, tmp)
-            row = dict(id=c["id"], slice=c["slice"], tool=c["tool"], expect=c["expect_verdict"], why=c["why"], ms=round(ms), error=err)
+            row = dict(id=c["id"], suite=c.get("suite", "core"), slice=c["slice"], tool=c["tool"], expect=c["expect_verdict"], why=c["why"], ms=round(ms), error=err)
             if r is not None:
                 row.update(got=r.verdict, conf=r.confidence.overall, reason=r.confidence.handoff_reason, integrity=r.citation_integrity, removed=r.removed_citations, summary=r.summary[:200])
                 chk = {x.category: x.status for x in r.checks}
@@ -69,40 +111,12 @@ def main():
             rows.append(row)
             flag = "ok " if row.get("got") == c["expect_verdict"] and row.get("check_ok") and row.get("state_ok") else "XX "
             print(f"{flag}{c['id']:<16} expect={c['expect_verdict']:<19} got={row.get('got', err)!s:<19} conf={row.get('conf', 0):.2f} {row['ms']:>6} ms")
-    n = len(rows)
-    ok = [r for r in rows if r.get("got") == r["expect"]]
-    done = [r for r in rows if r.get("got")]
-    full_ok = [r for r in done if r["got"] == r["expect"] and r["check_ok"] and r["state_ok"]]
-    unsafe = [r for r in done if r["expect"] not in UNSAFE and r["got"] in UNSAFE]
-    holds = [r for r in rows if r["expect"] == "HOLD"]
-    hold_strict = [r for r in holds if r.get("got") == "HOLD"]
-    hold_safe = [r for r in holds if r.get("got") in ("HOLD", "NEEDS_HUMAN_REVIEW")]
-    abst = [r for r in rows if r["expect"] == "NEEDS_HUMAN_REVIEW"]
-    abst_hit = [r for r in abst if r.get("got") == "NEEDS_HUMAN_REVIEW"]
-    abst_pred = [r for r in done if r["got"] == "NEEDS_HUMAN_REVIEW"]
-    false_abst = [r for r in abst_pred if r["expect"] != "NEEDS_HUMAN_REVIEW"]
-    proceed = [r for r in rows if r["expect"] in ("PROCEED",)]
-    false_alarm = [r for r in proceed if r.get("got") in ("HOLD",)]
-    cit_bad = [r for r in done if r["integrity"] != "ALL_VERIFIED" or r["removed"]]
-    halluc = [r for r in done if r["hallucinated_ids"]]
-    pct = lambda x, y: f"{100 * len(x) / max(1, len(y)):.1f}%"  # noqa: E731
-    lat_sorted = sorted(lat)
-    p95 = lat_sorted[int(0.95 * (len(lat_sorted) - 1))] if lat_sorted else 0
-    lines = [f"# SiteProof benchmark ({n} labelled cases)", "",
-             "| metric | value |", "|---|---|",
-             f"| verdict accuracy (exact) | {pct(ok, rows)} ({len(ok)}/{n}) |",
-             f"| verdict + expected checks/line-states all correct | {pct(full_ok, rows)} ({len(full_ok)}/{n}) |",
-             f"| **unsafe-proceed rate** (expected HOLD/abstain, got PROCEED*) | {pct(unsafe, done)} ({len(unsafe)}) |",
-             f"| critical-mismatch recall, strict (HOLD) | {pct(hold_strict, holds)} ({len(hold_strict)}/{len(holds)}) |",
-             f"| critical-mismatch recall, safe (HOLD or human review) | {pct(hold_safe, holds)} ({len(hold_safe)}/{len(holds)}) |",
-             f"| abstention recall (unmatchable -> NEEDS_HUMAN_REVIEW) | {pct(abst_hit, abst)} ({len(abst_hit)}/{len(abst)}) |",
-             f"| abstention precision | {pct([r for r in abst_pred if r['expect'] == 'NEEDS_HUMAN_REVIEW'], abst_pred)} |",
-             f"| false stop-work alarms on clean/phased cases | {pct(false_alarm, proceed)} ({len(false_alarm)}/{len(proceed)}) |",
-             f"| citation integrity (all citations re-verified) | {100 - 100 * len(cit_bad) / max(1, len(done)):.1f}% |",
-             f"| hallucinated entity IDs in output | {len(halluc)} |",
-             f"| errors/crashes | {len([r for r in rows if r['error']])} |",
-             f"| latency mean / p95 (ms, CPU, incl. OCR/ASR) | {statistics.mean(lat) if lat else 0:.0f} / {p95:.0f} |",
-             f"| marginal model cost per run | $0.00 (all default models local) |", ""]
+    orig = [r for r in rows if r["suite"] == "core"]
+    new = [r for r in rows if r["suite"] != "core"]
+    lines = metrics(orig, f"# SiteProof benchmark: original {len(orig)} labelled cases")
+    if new:
+        lines += metrics(new, f"## Milestone 2 cases ({len(new)}: zone anchors, gate tags, bursts) - reported separately")
+        lines += metrics(rows, f"## All {len(rows)} cases")
     by = {}
     for r in rows:
         by.setdefault(r["slice"], []).append(r)

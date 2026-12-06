@@ -26,8 +26,9 @@ modules; no new dependency). Also writes `data/physical_kit/png/` (28 PNGs: each
 | 9 | Helix Thermal delivery note `HT-DN-88231`, PO-2026-0814 (scenario G1) |
 | 10 | crate labels: CH-04 crate (CRATE 1 OF 1, approval tag R2) and `HT-VIB-KIT-02` (CRATE 1 OF 2; its twin deliberately absent) |
 
-Every page carries "SYNTHETIC SAMPLE". Note: `GATE-NORTH` is not in `data/helios/zones.json` (the record zone is
-`GATE-1`); an anchor for an unknown zone must be treated as UNKNOWN by the engine, not mapped.
+Every page carries "SYNTHETIC SAMPLE". `GATE-NORTH` is listed as a placard alias of record zone `GATE-1`
+(data/build_records.py -> zones.json); any other zone code that is not in the loaded records is treated as UNKNOWN
+(`ZONE_ANCHOR_UNKNOWN`), never mapped.
 
 ### Two-minute phone test
 
@@ -88,7 +89,7 @@ heuristic (0.90 QR / 0.85 AprilTag base, x0.85 below 80 px, x0.70 below 40 px, +
 calibrated probability. pyzbar was not added (needs the zbar DLL on Windows; OpenCV was sufficient). Timing on the dev box: about
 0.3-0.5 s for a frame with anchors, about 1.2 s for a frame with none (all passes run).
 
-Wiring notes for the engine (not done here): feed `observed_zone` (only when `conflict` is False and the zone exists in
+Wiring (done in Milestone 2, see section 8): feed `observed_zone` (only when `conflict` is False and the zone exists in
 the records) as the placard evidence that `zone_marker` OCR gives today, with `zone_support` and `confidence` as the
 confidence inputs; treat `conflict`, `unrecognized` and `undecoded_qr` as reasons to ask for another photo, never as
 a verdict; use `physical_tag_id` as an identity cue that still has to be linked to an asset by the records.
@@ -187,3 +188,22 @@ in the dataset). `CLEAN` means nothing was detected, not that nobody is in frame
 None added. `reportlab` (already in the `docs` extra) is needed only to generate the kit; PyMuPDF (already a dependency)
 renders it in the tests. The tests skip the kit tests if reportlab is missing. New data files: the two Haar XML files in
 `siteproof/perception/models/`.
+
+## 8. Engine integration (Milestone 2)
+
+`siteproof/intake.py` runs on EVERY image before OCR: `sanitize_image` (frontal Haar, `SITEPROOF_PRIVACY_PROFILE=1`
+adds the profile cascades, about +0.4 s) -> `assess_quality` -> `decode_anchors(quick=True)` (native pass, plus 2x only
+if a QR was located but not decoded; skipped for slips) -> burst choice (`pick_best_frame`) -> a redacted
+`PreparedImage` handed to `perceive_*` (which then skip their own guard). REJECTED frames never reach OCR. Results carry
+`privacy_guard`, `evidence_summary` (per shot: selected frame and why, quality, anchors, used_for), `guided_retake(s)`.
+
+* Zone: anchor (in records, no conflict) > printed placard OCR > device `zone_id`. Any disagreement, including a printed
+  zone id elsewhere in the frame, makes LOCATION UNKNOWN with `ZONE_ANCHOR_CONFLICT`. Anchor citations use source type
+  `ANCHOR` (image id + payload + bbox) and are re-verified against the anchors decoded in the same request.
+* Gate tags: `check_delivery` binds `TAG:SP-xxxx` -> PO line / asset / serial (hash-chained `TAG_BOUND` event + `tag_bindings`
+  index, per-project ledger) only when exactly one accepted line is in the photo and the verdict is PROCEED*; a tag bound
+  elsewhere -> HOLD `DUPLICATE_TAG_BINDING`. `check_install` cross-checks a visible tag: mismatch -> HOLD
+  `TAG_NAMEPLATE_MISMATCH` (cites `TAG_BINDING` + plate bbox), never bound -> NEEDS_HUMAN_REVIEW `UNBOUND_TAG`, no tag -> no check.
+* Deskew is not applied to OCR input (citations must stay in original pixels; OCR rectifies each text slot already).
+* Scenario renders: `scripts/make_anchor_scenarios.py` -> `data/helios/media/anchors/` (own manifest, so the clean-media
+  sweeps in the older tests are unaffected). Benchmark cases A1-A8 in `eval/build_cases.py`.
