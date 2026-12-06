@@ -1,0 +1,5 @@
+Area Code,Area Name,Area Type,Weather Protected,Crane Access,Max Occupancy,Placard Text
+GATE-1,Main gate receiving (fictional),gate,Yes,Yes,20,gate 1
+OOD-Z1,Plant room 1 (fictional),room,Yes,Yes,20,ood z1
+OOD-Z2,Plant room 2 (fictional),room,Yes,Yes,20,ood z2
+OOD-Z3,Laydown shed (fictional),laydown,Yes,Yes,20,ood z3

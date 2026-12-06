@@ -1,0 +1,15 @@
+PO Number,Supplier,Ln,Vendor Part No,Item Description,Qty Ord,UOM,Promise Date,Tol %,Qty Rec'd To Date,Rec'd Serials,Rec'd Date,CO Rev,CO Effective,Buyer Notes
+PO-OOD-101,MGE UPS Systems,1,PM126-42-075,UPS power management module,1,EA,2026-12-12,0,0,,,0,,SYNTHETIC RECORD
+PO-OOD-102,MALMBERGS,1,MS 711-2,Three-phase induction motor 0.37 kW,1,EA,2026-12-12,0,0,,,0,,SYNTHETIC RECORD
+PO-OOD-103,Loher,1,A 160 LA-V6/4,Pole-changing induction motor,1,EA,2026-12-12,0,0,,,0,,SYNTHETIC RECORD
+PO-OOD-104,SIME,1,TSA,Distribution transformer 25 kVA,1,EA,2026-12-12,0,0,,,0,,SYNTHETIC RECORD
+PO-OOD-105,Zhejiang Sanai Transformer,1,LZZBJ-11,Current transformer 15/5 A,1,EA,2026-12-12,0,0,,,0,,SYNTHETIC RECORD
+PO-OOD-106,VEB Starkstrom-Anlagenbau Rostock,1,C4,Control cabinet,1,EA,2026-12-12,0,0,,,0,,SYNTHETIC RECORD
+PO-OOD-107,Unnamed maker,1,DG 182/8,Generator 1000 kVA,1,EA,2026-12-12,0,0,,,0,,SYNTHETIC RECORD
+PO-OOD-108,YORK (Johnson Controls),1,YFS205S-125W-46/50C,Screw refrigeration compressor,1,EA,2026-12-12,0,0,,,0,,SYNTHETIC RECORD
+PO-OOD-109,AEG,1,VDNW 22/6,Induction motor 1.1 kW,1,EA,2026-12-12,0,0,,,0,,SYNTHETIC RECORD
+PO-OOD-110,Anton Piller,1,NKT 115-6,Three-phase generator 115 kW,1,EA,2026-12-12,0,0,,,0,,SYNTHETIC RECORD
+PO-OOD-111,ABB (ASEA Brown Boveri),1,QWGy 800 xa 4,Asynchronous machine 5000 kW,1,EA,2026-12-12,0,0,,,0,,SYNTHETIC RECORD
+PO-OOD-112,Maffei-Schwartzkopff,1,DGV 1200/250,Generator 1200 kVA,1,EA,2026-12-12,0,0,,,0,,SYNTHETIC RECORD
+WHE-8381-C,"Dairymen's League Co-operative Association, Inc., 120 West 42nd Street, New York, N.Y.",1,ICE,Ice (from slip SL02 transcription),300,TON,2026-12-10,0,0,,,0,,record deliberately orders 300 tons; slip transcription shows 311
+PO-OOD-0201,"VEB (B) Ziegelkombinat Erfurt, Samuel-Beck-Weg 4, Erfurt",1,HZ 150,HZ 150 (from slip SL04 transcription),250,,2026-12-10,0,0,,,0,,record deliberately orders 250; slip transcription shows 300

@@ -1,0 +1,25 @@
+Activity ID,Activity Name,Area,Status,Planned Start,Predecessors,Evidence Ref,Evidence Date,Evidence Grade,Crane Booking,Crane Start,Point of No Return
+P-OOD-01,Plinth and services signed off,OOD-Z2,Complete,,,FR-OOD-01,2026-12-06,B,,,
+A-OOD-01,Set EQ-01,OOD-Z2,Not Started,2026-12-09T07:00:00+05:30,P-OOD-01,,,,,,anchoring
+P-OOD-02,Plinth and services signed off,OOD-Z3,Complete,,,FR-OOD-02,2026-12-06,B,,,
+A-OOD-02,Set EQ-02,OOD-Z3,Not Started,2026-12-09T07:00:00+05:30,P-OOD-02,,,,,,anchoring
+P-OOD-03,Plinth and services signed off,OOD-Z1,Complete,,,FR-OOD-03,2026-12-06,B,,,
+A-OOD-03,Set EQ-03,OOD-Z1,Not Started,2026-12-09T07:00:00+05:30,P-OOD-03,,,,,,anchoring
+P-OOD-04,Plinth and services signed off,OOD-Z2,Complete,,,FR-OOD-04,2026-12-06,B,,,
+A-OOD-04,Set EQ-04,OOD-Z2,Not Started,2026-12-09T07:00:00+05:30,P-OOD-04,,,,,,anchoring
+P-OOD-05,Plinth and services signed off,OOD-Z3,Complete,,,FR-OOD-05,2026-12-06,B,,,
+A-OOD-05,Set EQ-05,OOD-Z3,Not Started,2026-12-09T07:00:00+05:30,P-OOD-05,,,,,,anchoring
+P-OOD-06,Plinth and services signed off,OOD-Z1,Complete,,,FR-OOD-06,2026-12-06,B,,,
+A-OOD-06,Set EQ-06,OOD-Z1,Not Started,2026-12-09T07:00:00+05:30,P-OOD-06,,,,,,anchoring
+P-OOD-07,Plinth and services signed off,OOD-Z2,Complete,,,FR-OOD-07,2026-12-06,B,,,
+A-OOD-07,Set EQ-07,OOD-Z2,Not Started,2026-12-09T07:00:00+05:30,P-OOD-07,,,,,,anchoring
+P-OOD-08,Plinth and services signed off,OOD-Z3,Complete,,,FR-OOD-08,2026-12-06,B,,,
+A-OOD-08,Set EQ-08,OOD-Z3,Not Started,2026-12-09T07:00:00+05:30,P-OOD-08,,,,,,anchoring
+P-OOD-09,Plinth and services signed off,OOD-Z1,Complete,,,FR-OOD-09,2026-12-06,B,,,
+A-OOD-09,Set EQ-09,OOD-Z1,Not Started,2026-12-09T07:00:00+05:30,P-OOD-09,,,,,,anchoring
+P-OOD-10,Plinth and services signed off,OOD-Z2,Complete,,,FR-OOD-10,2026-12-06,B,,,
+A-OOD-10,Set EQ-10,OOD-Z2,Not Started,2026-12-09T07:00:00+05:30,P-OOD-10,,,,,,anchoring
+P-OOD-11,Plinth and services signed off,OOD-Z3,Complete,,,FR-OOD-11,2026-12-06,B,,,
+A-OOD-11,Set EQ-11,OOD-Z3,Not Started,2026-12-09T07:00:00+05:30,P-OOD-11,,,,,,anchoring
+P-OOD-12,Plinth and services signed off,OOD-Z1,Complete,,,FR-OOD-12,2026-12-06,B,,,
+A-OOD-12,Set EQ-12,OOD-Z1,Not Started,2026-12-09T07:00:00+05:30,P-OOD-12,,,,,,anchoring

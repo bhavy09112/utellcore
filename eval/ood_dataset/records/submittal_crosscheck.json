@@ -1,0 +1,14 @@
+{
+ "pdfs_present": [
+  "SUB01.pdf",
+  "SUB02.pdf",
+  "SUB03.pdf",
+  "SUB04.pdf"
+ ],
+ "hits": [],
+ "skipped_too_short": [
+  "NP13",
+  "NP16"
+ ],
+ "note": "no transcribed plate model appears in the S&C PDFs, so no plate-vs-submittal cases were generated"
+}
