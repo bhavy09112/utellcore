@@ -1,6 +1,6 @@
-# SiteProof - build contract (internal, shared by all workers)
+# utellcore - build contract (internal, shared by all workers)
 
-Product: an MCP server ("SiteProof") that Amber (Kaya AI procurement agent) calls to turn *what the site shows*
+Product: an MCP server ("utellcore") that Amber (Kaya AI procurement agent) calls to turn *what the site shows*
 (phone photos, delivery paperwork, voice notes) into *proof-carrying verdicts* checked against *what the systems know*
 (POs, submittals, drawings, FAT register, schedule). Track 02, Kaya AI Grand Challenge. Deadline 2026-12-06 23:45 IST.
 

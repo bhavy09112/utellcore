@@ -1,4 +1,4 @@
-# SiteProof Field PWA
+# utellcore Field PWA
 
 A phone-first web app for the people on the gate and on the floor: two photo checks and a voice note, with a traffic-light
 answer. It is a thin client. It decides nothing about compliance: every verdict, reason, citation, retake instruction and
@@ -111,7 +111,7 @@ Built only from what the record store and ledger hold: identity, PO line with cu
 location history with grades, the `query_asset` readiness checks with citations, handoffs and resolutions (matched by
 subject == asset tag), gate-tag bindings, every ledger event for the asset with its `seq`, `hash`, `prev_hash` and a LEDGER
 citation, and hash-chain verification. Anything absent is listed under `unknowns` ("no ASSET_RECEIVED event", "no gate tag
-bound", ...) and `not_held` (photographs, signatures and L2 SAT test results are not stored by SiteProof). Nothing is filled in.
+bound", ...) and `not_held` (photographs, signatures and L2 SAT test results are not stored by utellcore). Nothing is filled in.
 
 ## Honest limits
 

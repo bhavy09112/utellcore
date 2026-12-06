@@ -35,7 +35,7 @@ def main() -> None:
         for ln in lines:
             page.insert_text((60, y), ln, fontsize=11, fontname="helv")
             y += 18
-    doc.set_metadata({"title": "Orion Ridge submittals (synthetic)", "author": "SiteProof synthetic data generator", "creationDate": "D:20261201000000", "modDate": "D:20261201000000"})
+    doc.set_metadata({"title": "Orion Ridge submittals (synthetic)", "author": "utellcore synthetic data generator", "creationDate": "D:20261201000000", "modDate": "D:20261201000000"})
     OUT.parent.mkdir(parents=True, exist_ok=True)
     doc.save(OUT, garbage=4, deflate=True, no_new_id=True)
     print("wrote", OUT)

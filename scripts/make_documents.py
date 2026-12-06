@@ -1,6 +1,6 @@
 """Generate the SYNTHETIC paperwork for Project Helios: submittal PDFs, FAT report PDFs, drawing sheets, laydown site plan.
 
-Everything is invented by the SiteProof team (fictional vendors/models/serials). Every page carries a diagonal
+Everything is invented by the utellcore team (fictional vendors/models/serials). Every page carries a diagonal
 "SYNTHETIC - FICTIONAL VENDOR" watermark and a footer. Text is real, selectable text (reportlab) so PyMuPDF can read it.
 Inputs (read-only): data/helios/*.json, equipment_schedule.csv.   Output: data/helios/documents/
 Deterministic: reportlab invariant mode + seeded RNG.
@@ -41,7 +41,7 @@ REV_DATE = {("SUB-23-6400", "R1"): "2026-08-12", ("SUB-23-6400", "R2"): "2026-10
 # ------------------------------------------------------------------ shared drawing helpers
 def new_canvas(path: pathlib.Path, size, title: str) -> rl_canvas.Canvas:
     c = rl_canvas.Canvas(str(path), pagesize=size, invariant=1, pageCompression=1)
-    c.setTitle(title); c.setAuthor("SiteProof synthetic dataset"); c.setSubject("SYNTHETIC - fictional vendor - Project Helios")
+    c.setTitle(title); c.setAuthor("utellcore synthetic dataset"); c.setSubject("SYNTHETIC - fictional vendor - Project Helios")
     return c
 
 

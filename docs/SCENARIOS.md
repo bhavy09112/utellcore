@@ -18,7 +18,7 @@ from the planted content, never from system output. Results: `eval/RESULTS.md`.
 | `UNLISTED_ENTITY` | a clearly readable identifier that is not in the loaded records |
 
 `handoff_reason` strings did not change. `human_checklist` lists what a person has to confirm (damage, carton count,
-location after a voice note). SiteProof has no damage classifier and does no CV carton counting.
+location after a voice note). utellcore has no damage classifier and does no CV carton counting.
 
 ```json
 {"check_id": "CHK-SPEC", "status": "FAIL", "reason_code": "SUPERSEDED_SUBMITTAL_REVISION", "evidence_state": "FAIL",

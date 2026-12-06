@@ -1,4 +1,4 @@
-# SiteProof physical kit and perception add-ons
+# utellcore physical kit and perception add-ons
 
 Everything here is SYNTHETIC (fictional vendors, models, serials, zones; no real people). Perception stays READ-ONLY:
 these modules report observables with a confidence and never decide compliance. A failed decode is an explicit
@@ -10,7 +10,7 @@ these modules report observables with a confidence and never decide compliance. 
 * `scripts/generate_physical_kit.py`: print-ready kit. Tests: `tests/test_anchors.py`, `tests/test_quality_privacy.py`,
   `tests/test_physical_kit.py`.
 
-## 1. The kit (`data/physical_kit/SiteProof_physical_kit.pdf`, A4, 10 pages)
+## 1. The kit (`data/physical_kit/utellcore_physical_kit.pdf`, A4, 10 pages)
 
 Regenerate: `uv run --extra docs python scripts/generate_physical_kit.py [--out DIR]` (reportlab is in the `docs`
 extra; QR codes come from `cv2.QRCodeEncoder`, AprilTags from `cv2.aruco.generateImageMarker`, both drawn as vector
@@ -35,7 +35,7 @@ Every page carries "SYNTHETIC SAMPLE". `GATE-NORTH` is listed as a placard alias
 1. Print at 100% / "Actual size" on A4 (the ruler on page 1 must measure 100 mm). Matt paper is better than glossy.
 2. Tape a placard flat on a wall at chest height. Put a nameplate page next to it or hold it in frame.
 3. Phone 40-80 cm away, roughly square-on (10-25 degrees off-axis decodes), QR and AprilTag fully inside the frame,
-   no light reflecting off the paper. Take 2-3 frames (burst), SiteProof picks the sharpest.
+   no light reflecting off the paper. Take 2-3 frames (burst), utellcore picks the sharpest.
 4. Try: L3-PR-01 placard + CH-03 plate (right room), + CH-04 plate (wrong room / FAT hold), the UPS twins one after the other,
    the packing slip, the crate labels. Cover the QR with a thumb: the AprilTag alone still gives the zone.
 

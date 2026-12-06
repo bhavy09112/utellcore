@@ -1,4 +1,4 @@
-"""Stand-in for Amber: connects to the SiteProof MCP server over stdio (real MCP transport), discovers tools with tools/list,
+"""Stand-in for Amber: connects to the utellcore MCP server over stdio (real MCP transport), discovers tools with tools/list,
 calls them on the 'Chiller CH-04 thread', validates that structured JSON came back, and prints cost/latency.
 Run:  uv run python demo_amber_client.py [--raw]"""
 from __future__ import annotations

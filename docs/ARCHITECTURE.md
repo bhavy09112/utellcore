@@ -1,4 +1,4 @@
-# SiteProof architecture
+# utellcore architecture
 
 This page explains how a photo, a delivery note or a voice note becomes a verdict. Every threshold and constant below was read
 from the code (file and name given) on 2026-12-06. Where an older doc disagrees with the code, the code is described and the

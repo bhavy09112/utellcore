@@ -1,4 +1,4 @@
-"""Render the SYNTHETIC SiteProof media set (SPEC.md "Media dataset") into data/helios/media/.
+"""Render the SYNTHETIC utellcore media set (SPEC.md "Media dataset") into data/helios/media/.
 
 Everything drawn here is invented: fictional vendors, models, serials, POs. No people, no faces, no real brands.
 Each image is rendered with PIL, then passed through a seeded phone-camera simulation (perspective warp, rotation,
@@ -666,7 +666,7 @@ def write_readme(manifest):
                    (f", stencil APPROVAL TAG {t['approval_tag']}" if t["approval_tag"] else "")
         key = [d for d in m["degradation"] if d.startswith(("specular", "low_light", "defocus", "motion"))]
         rows.append(f"| `{m['file']}` | {m['kind']} | {what} | {', '.join(key) or 'standard phone sim'} | {m.get('note', '')} |")
-    text = f"""# SiteProof media samples (SYNTHETIC)
+    text = f"""# utellcore media samples (SYNTHETIC)
 
 All images in this folder are **synthetic renders** produced by `scripts/make_images.py` (PIL + a seeded phone-camera
 simulation). Vendors (Helix Thermal, Voltara Power, Nordair Systems, Linkwell Electrical, Zenoxa Trading, Branvik Pumps),

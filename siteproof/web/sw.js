@@ -1,4 +1,4 @@
-/* SiteProof Field PWA service worker: caches the app shell so the app loads offline.
+/* utellcore Field PWA service worker: caches the app shell so the app loads offline.
    It never caches /api/* (verdicts must always come live from the server; offline captures wait in the IndexedDB queue). */
 const CACHE = "siteproof-field-v1";
 const SHELL = ["/", "/app.js", "/styles.css", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];

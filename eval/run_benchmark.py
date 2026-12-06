@@ -150,7 +150,7 @@ def main():
             flag = "ok " if row.get("got") == c["expect_verdict"] and row.get("check_ok") and row.get("state_ok") else "XX "
             print(f"{flag}{c['id']:<16} expect={c['expect_verdict']:<19} got={row.get('got', err)!s:<19} conf={row.get('conf', 0):.2f} {row['ms']:>6} ms")
     orig = [r for r in rows if r["suite"] == "core"]
-    lines = metrics(orig, f"# SiteProof benchmark: original {len(orig)} labelled cases")
+    lines = metrics(orig, f"# utellcore benchmark: original {len(orig)} labelled cases")
     titles = {"M2": "zone anchors, gate tags, bursts", "M3": "construction failure modes: revision drift, cumulative PO, alias bridge, or-equal, laydown, tags, privacy"}
     for suite in sorted({r["suite"] for r in rows} - {"core"}):
         g = [r for r in rows if r["suite"] == suite]

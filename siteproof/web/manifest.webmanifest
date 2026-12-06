@@ -1,6 +1,6 @@
 {
-  "name": "SiteProof Field Companion",
-  "short_name": "SiteProof",
+  "name": "utellcore Field Companion",
+  "short_name": "utellcore",
   "description": "Gate and install checks with photos and voice notes. Synthetic demo data only.",
   "id": "/",
   "start_url": "/",

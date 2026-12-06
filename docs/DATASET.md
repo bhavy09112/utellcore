@@ -1,4 +1,4 @@
-# SiteProof sample dataset (Project Helios) - short guide
+# utellcore sample dataset (Project Helios) - short guide
 
 All synthetic, all fictional (see `data/helios/PROVENANCE.md`). Three layers that must agree:
 

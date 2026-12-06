@@ -837,7 +837,7 @@ def run(eng: Engine, image: str | None, zone_id: str | None, device_id: str | No
         s_.evidence.notes.append("crate labels read: " + (", ".join(f"{lb.sku.value or '?'} S/N {lb.serial.value or '-'}" for lb in co.labels) or "none"))
     if verdict != "PROCEED":
         cl = [ChecklistItem(item_id="CL-DAMAGE", text=f"Confirm no visible damage to {tag or 'the unit'} and its crate before any rigging.", applies_to=tag,
-                            basis="Physical damage is never detected automatically by SiteProof; only a person can confirm it.")]
+                            basis="Physical damage is never detected automatically by utellcore; only a person can confirm it.")]
         if subst:
             cl.append(ChecklistItem(item_id="CL-SUBSTITUTION", text="Confirm with the engineer of record whether an RFI / substitution approval exists outside the loaded records.",
                                     applies_to=subst["slot"], basis="An off-system approval would not be visible to the engine."))
@@ -846,7 +846,7 @@ def run(eng: Engine, image: str | None, zone_id: str | None, device_id: str | No
         out.human_checklist = [*out.human_checklist, ChecklistItem(
             item_id="CL-DUAL-VOLTAGE", applies_to=tag,
             text=f"Dual-rated plate ({dual_rated[0]} V): confirm on site that {tag or 'the unit'} is connected for the approved {dual_rated[1]} V.",
-            basis="The plate lists several voltages; which one the unit is wired for is a physical connection SiteProof cannot see.")]
+            basis="The plate lists several voltages; which one the unit is wired for is a physical connection utellcore cannot see.")]
     eng.attach_intake(out, shots)
     attach_retakes(out, retakes)
     engines = list(getattr(obs, "engines_used", []) or []) or sorted({e for r in f.values() for e in (r.engines or {})})

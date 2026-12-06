@@ -44,7 +44,7 @@ def validate_synthetic_id(value: str | None, kind: str) -> str:
     if not SYN_ID.match(value):
         raise ValueError(
             f"{kind}_id must be a synthetic ID like 'DEV-SYN-04' / 'DRV-SYN-19'. "
-            "SiteProof refuses names, phone numbers, plates or any identifier that could point at a real person.")
+            "utellcore refuses names, phone numbers, plates or any identifier that could point at a real person.")
     return value
 
 

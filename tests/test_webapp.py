@@ -304,7 +304,7 @@ def test_evidence_pack_markdown(client, fresh):
     md = r.text
     assert md.startswith("# Goods Receipt / L2 SAT Evidence Pack: CH-04") and "SYNTHETIC" in md
     for h in ("## 1. Identity", "## 2. Purchase order line", "## 3. FAT status", "## 4. Location history", "## 6. Human handoffs", "## 7. Gate tag bindings",
-              "## 8. Ledger events", "## 9. Chain verification", "## 10. Unknowns (explicit)", "## 11. Not held by SiteProof"):
+              "## 8. Ledger events", "## 9. Chain verification", "## 10. Unknowns (explicit)", "## 11. Not held by utellcore"):
         assert h in md, h
     assert "Hash chain verified: **True**" in md and "- goods receipt: no ASSET_RECEIVED event" in md and "_none on record_" in md
     ok = client.get("/api/asset/CH-03/evidence-pack", params={"format": "md"}).text

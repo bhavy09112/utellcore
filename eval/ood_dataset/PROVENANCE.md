@@ -1,4 +1,4 @@
-# SiteProof real-world OOD set: provenance
+# utellcore real-world OOD set: provenance
 
 Retrieval date for every item: 2026-12-06. Stored images are JPEG re-encodes (quality 90), downscaled to at most 2400 px wide where the download was wider; the first hash is of the stored file, the second of the raw bytes fetched (for items fetched as a Wikimedia thumbnail the raw bytes are the thumbnail, not the original). All fetches used curl with a generic user agent; for Wikimedia the original-file endpoint rate-limited us (HTTP 429), so about half of the files were fetched as standard-size Wikimedia thumbnails (3840, 1920 or 1280 px) as the 429 message recommends. Where the thumbnail is the full-size original size (no scaling) this is not noted.
 

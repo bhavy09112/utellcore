@@ -2,7 +2,7 @@
 
     uv run --extra docs python eval/run_ood_benchmark.py [--json out.json] [--md out.md] [--only OOD-NP01,OOD-SL02] [--types MATCH,HARD]
 
-Zero-shot: SiteProof runs unchanged on the real images. Ground truth = eval/ood_dataset/transcriptions.json (hand made) plus the
+Zero-shot: utellcore runs unchanged on the real images. Ground truth = eval/ood_dataset/transcriptions.json (hand made) plus the
 case type chosen in eval/ood_dataset/make_records.py (written to eval/ood_dataset/records/cases.json). Nothing here reads the
 agent's own output to decide what the answer should have been.
 
@@ -205,7 +205,7 @@ def _f(v, suffix="%") -> str:
     return "n/a" if v is None else f"{v}{suffix}"
 
 
-def render_md(result: dict, title: str = "# SiteProof real-world OOD benchmark") -> list[str]:
+def render_md(result: dict, title: str = "# utellcore real-world OOD benchmark") -> list[str]:
     s, rows = result["summary"], result["rows"]
     c = s["counts"]
     L = [title, "",

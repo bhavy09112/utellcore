@@ -1,4 +1,4 @@
-# SiteProof benchmark (38 labelled cases)
+# utellcore benchmark (38 labelled cases)
 
 | metric | value |
 |---|---|

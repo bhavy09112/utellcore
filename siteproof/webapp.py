@@ -127,7 +127,7 @@ def create_app(engine: Engine | None = None, media_dir: Path | None = None) -> F
     eng = engine
     trace = Trace()
     lock = threading.Lock()          # the OCR / ASR singletons are not thread-safe: one tool call at a time
-    app = FastAPI(title="SiteProof Field Companion", docs_url=None, redoc_url=None)
+    app = FastAPI(title="utellcore Field Companion", docs_url=None, redoc_url=None)
 
     # ------------------------------------------------------------------ helpers
     def call(tool: str, args: dict, fn) -> JSONResponse:
@@ -529,7 +529,7 @@ _app: FastAPI | None = None
 
 def main() -> None:
     import uvicorn
-    ap = argparse.ArgumentParser(description="SiteProof Field PWA + reviewer console")
+    ap = argparse.ArgumentParser(description="utellcore Field PWA + reviewer console")
     ap.add_argument("--host", default=os.environ.get("HOST", "127.0.0.1"), help="0.0.0.0 to reach it from a phone on the same Wi-Fi (no authentication: synthetic data only)")
     ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8080")))
     ap.add_argument("--ssl-certfile", help="PEM certificate (camera needs HTTPS off localhost)")

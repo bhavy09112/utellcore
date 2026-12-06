@@ -1,4 +1,4 @@
-"""Generate the project records + ground-truth case table for the SiteProof real-world OOD benchmark.
+"""Generate the project records + ground-truth case table for the utellcore real-world OOD benchmark.
 
     uv run --extra docs python eval/ood_dataset/make_records.py [--out eval/ood_dataset/records]
 
@@ -14,7 +14,7 @@ Rules (see docs/OOD_BENCHMARK.md):
   fictional project fact a photo cannot show (PO number, zone, FAT row, task). A transcription value that is null is
   NEVER filled in: the record leaves it blank.
 * The records are SYNTHETIC test records built around real public photos. No placard is invented in any photo.
-* Nothing here looks at SiteProof output. Ground truth is the transcription plus the case type chosen below.
+* Nothing here looks at utellcore output. Ground truth is the transcription plus the case type chosen below.
 """
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-/* SiteProof Field Companion: thin client. It decides nothing about compliance:
+/* utellcore Field Companion: thin client. It decides nothing about compliance:
    every verdict, reason, citation, retake instruction and action shown here comes from the tool result JSON.
    Plain JS, no dependencies, works offline once loaded (service worker + IndexedDB queue). */
 "use strict";
@@ -148,7 +148,7 @@ function startLock() {
       const raw = codes.length ? codes[0].rawValue : null;
       const m = raw && raw.match(/^(ZONE|TAG):([A-Z0-9][A-Z0-9-]{1,30})$/);
       if (m) { el.textContent = (m[1] === "ZONE" ? "zone lock: " : "tag lock: ") + m[2] + " (preview only, server decides)"; el.classList.remove("none"); }
-      else { el.textContent = raw ? "QR seen, not a SiteProof code" : "zone lock: searching for QR"; el.classList.add("none"); }
+      else { el.textContent = raw ? "QR seen, not a utellcore code" : "zone lock: searching for QR"; el.classList.add("none"); }
     } catch (e) { /* detector hiccup: keep polling */ }
     busyDet = false;
   }, 450);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SiteProof Field Companion (reviewer console)</title>
+<title>utellcore Field Companion (reviewer console)</title>
 <style>
 :root{--bg:#f4f2ec;--card:#fff;--ink:#14181f;--mut:#566070;--line:#d9d5c9;--yel:#ffc400;
 --ok:#17803a;--okbg:#e3f4e8;--warn:#a85d00;--warnbg:#fff1cc;--bad:#c4241f;--badbg:#fde6e4;--rev:#5a3fd0;--revbg:#ebe6fc;--unk:#6b7280;--unkbg:#eceef1;
@@ -125,7 +125,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;p
 </head>
 <body>
 <header><div class="hwrap">
-  <h1><span class="logo">SITEPROOF</span> Field Companion <small>Project Helios · SYNTHETIC DATA · fictional vendors · client of the SiteProof MCP engine</small></h1>
+  <h1><span class="logo">UTELLCORE</span> Field Companion <small>Project Helios · SYNTHETIC DATA · fictional vendors · client of the utellcore MCP engine</small></h1>
   <p class="priv"><b>Privacy rule:</b> this app never asks for or shows a person's name. Only synthetic device/driver IDs (DEV-SYN-xx, DRV-SYN-xx) and job roles are used; faces are blurred before analysis.</p>
 </div></header>
 <nav><div class="in" role="tablist" id="tabs"></div></nav>
@@ -160,7 +160,7 @@ async function api(path,opt){
 }
 async function run(btn,box,fn){
   btn.disabled=true; const t0=performance.now();
-  box.innerHTML='<div class="card"><span class="spin"></span>Running through the SiteProof engine… <span class="hint" style="display:inline" id="tm"></span><div class="hint">The first call loads the OCR/ASR models (a few seconds).</div></div>';
+  box.innerHTML='<div class="card"><span class="spin"></span>Running through the utellcore engine… <span class="hint" style="display:inline" id="tm"></span><div class="hint">The first call loads the OCR/ASR models (a few seconds).</div></div>';
   const iv=setInterval(()=>{const e=$('#tm',box); if(e) e.textContent=((performance.now()-t0)/1000).toFixed(1)+' s'},200);
   try{ await fn(); }catch(e){ box.innerHTML='<div class="err">'+esc(e.message)+'</div>'; }
   finally{ clearInterval(iv); btn.disabled=false; loadTrace(); }
@@ -477,7 +477,7 @@ function show(id){
   $('#tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}">${l}</button>`).join('');
   $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
   try{ [SAMPLES,META]=await Promise.all([api('/api/samples'),api('/api/meta')]); }
-  catch(e){ document.querySelector('main').innerHTML='<div class="err">Could not reach the SiteProof engine: '+esc(e.message)+'</div>'; return; }
+  catch(e){ document.querySelector('main').innerHTML='<div class="err">Could not reach the utellcore engine: '+esc(e.message)+'</div>'; return; }
   initInstall(); initDelivery(); initNote(); initAsk(); initHandoffs(); loadTrace();
   const h=location.hash.slice(1); show(TABS.some(t=>t[0]===h)?h:'install');
   loadHandoffs();

@@ -1,6 +1,6 @@
 # Real-world OOD benchmark
 
-SiteProof's main benchmark (`eval/run_benchmark.py`) runs on our own rendered images, and the parsers were tuned on those renders. This second suite runs the **unchanged** product, **zero-shot**, on **real public photos** it has never seen: 20 nameplates and 14 delivery slips/receipts/labels. It is a stress test of the safe direction (does SiteProof defer or refuse instead of approving?), not a claim of reading accuracy on real site photos.
+utellcore's main benchmark (`eval/run_benchmark.py`) runs on our own rendered images, and the parsers were tuned on those renders. This second suite runs the **unchanged** product, **zero-shot**, on **real public photos** it has never seen: 20 nameplates and 14 delivery slips/receipts/labels. It is a stress test of the safe direction (does utellcore defer or refuse instead of approving?), not a claim of reading accuracy on real site photos.
 
 Latest numbers: `eval/benchmark_report.md` (regenerate it with the commands below). Misses are listed there individually.
 

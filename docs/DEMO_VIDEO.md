@@ -1,7 +1,7 @@
 # Demo video plan (limit: 5 minutes, target 4:30)
 
 Record the screen with voice-over. Everything shown is synthetic ("Project Helios", fictional vendors) and says so on screen.
-Pitch deck: `docs/SiteProof_pitch.pptx` (10 slides; speaker notes carry the narration).
+Pitch deck: `docs/utellcore_pitch.pptx` (10 slides; speaker notes carry the narration).
 
 ## Prep (5 minutes before recording)
 
@@ -14,7 +14,7 @@ Pitch deck: `docs/SiteProof_pitch.pptx` (10 slides; speaker notes carry the narr
 
 | Time | On screen | Say (about) |
 |---|---|---|
-| 0:00 to 0:20 | Slide 1, then slide 2 | "On a site, the records say where equipment should be and the site shows where it is. Nobody reconciles them before the crane lifts. SiteProof is an MCP server Amber calls to do that, and to say clearly when it should not proceed." |
+| 0:00 to 0:20 | Slide 1, then slide 2 | "On a site, the records say where equipment should be and the site shows where it is. Nobody reconciles them before the crane lifts. utellcore is an MCP server Amber calls to do that, and to say clearly when it should not proceed." |
 | 0:20 to 0:45 | Slide 3 | "Six tools: gate delivery check, pre-install check, voice site notes, an ignorance-aware query, and a human handoff queue. Four verdicts. Every check is pass, fail or unknown, and unknown never passes." |
 | 0:45 to 1:05 | Slide 4 | "Models only read. RapidOCR, Tesseract and faster-whisper, all local. A deterministic engine makes every judgement, and a citation gate re-checks every source. Cost per run is zero." |
 | 1:05 to 3:30 | Terminal: `uv run python scripts/demo_amber_mcp.py` (pause on each block, about 25 s each) | See below |
@@ -25,7 +25,7 @@ Pitch deck: `docs/SiteProof_pitch.pptx` (10 slides; speaker notes carry the narr
 ### Terminal narration (the demo client prints six numbered blocks)
 
 1. **Gate** ("signature with footnotes"): "Amber discovers eight tools over real MCP. At the gate, the slip says two vibration kits and one is physically present, so the clerk can sign with footnotes. The chiller is received but quarantined because its FAT is on hold. A shortage claim is drafted for a human to approve, with an honest replacement-time range."
-2. **Voice note**: "A site walk voice note says CH-04 was moved to the Level 3 plant room. SiteProof transcribes it, links CH-04, and flags HOLD because the approved room is L4-PR-02. The spoken report is stored as reported, not observed."
+2. **Voice note**: "A site walk voice note says CH-04 was moved to the Level 3 plant room. utellcore transcribes it, links CH-04, and flags HOLD because the approved room is L4-PR-02. The spoken report is stored as reported, not observed."
 3. **Pre-install photo**: "The crew photographs the nameplate. Identity, spec and submittal pass. FAT release, location and a stale prerequisite fail. HOLD, with the last responsible moment before the crane booking." Point at the citations: PDF page, drawing, photo box.
 4. **Abstention**: "Glare covers the serial. It does not guess. It marks spec and FAT unknown and asks for one macro photo of the serial."
 5. **Query**: "Asked where CH-04 is, it shows every fact with its age and grade, and lists what it does not know."

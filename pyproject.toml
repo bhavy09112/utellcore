@@ -1,7 +1,7 @@
 [project]
 name = "siteproof"
 version = "0.1.0"
-description = "SiteProof: proof-carrying site checks for Amber (Kaya AI Grand Challenge, Track 02)"
+description = "utellcore: proof-carrying site checks for Amber (Kaya AI Grand Challenge, Track 02)"
 requires-python = ">=3.11"
 dependencies = [
   "mcp>=1.2,<3",

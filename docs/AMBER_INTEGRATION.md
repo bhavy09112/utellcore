@@ -1,6 +1,6 @@
-# Connecting Amber (or any MCP client) to SiteProof
+# Connecting Amber (or any MCP client) to utellcore
 
-SiteProof is a standard MCP server (`siteproof.server`). Amber, Claude Desktop, Cursor or any other MCP client connects over stdio
+utellcore is a standard MCP server (`siteproof.server`). Amber, Claude Desktop, Cursor or any other MCP client connects over stdio
 (default) or streamable HTTP, runs `tools/list`, and calls typed tools. Every tool advertises a JSON `outputSchema` and returns
 `structuredContent` that validates against it. All data is synthetic (device IDs `DEV-SYN-xx`, driver IDs `DRV-SYN-xx`).
 

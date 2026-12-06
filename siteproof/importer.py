@@ -3,7 +3,7 @@
     uv run python -m siteproof.importer <paths...> --out <project_dir> [--project-id X] [--as-of ISO] [--report report.json]
     siteproof import <paths...> --out <project_dir> ...          (console script)
 
-Design rules (same as the rest of SiteProof):
+Design rules (same as the rest of utellcore):
 * The importer only PARSES and NORMALISES. It never decides compliance (no verdicts, no "released", no "approved" by default).
 * Column headers are matched through explicit synonym tables, case / space / underscore / punctuation insensitive.
   Every mapping is recorded; unmapped columns are reported; missing or ambiguous REQUIRED columns are errors.
@@ -39,7 +39,7 @@ OUTPUT_FILES = ("project.json", "zones.json", "purchase_orders.json", "prior_rec
 ASSET_COLUMNS = ["tag", "description", "manufacturer", "model", "serial", "po_id", "po_line", "submittal_id", "submittal_page", "voltage_v",
                  "freq_hz", "phases", "capacity", "weight_kg", "zone_id", "grid", "drawing_id", "drawing_sheet", "drawing_rev",
                  "install_task_id", "fat_report_id", "aliases", "sku", "functional_tag", "source_file", "source_row"]
-DEFAULT_HALF_LIFE = {"laydown_location": 24, "installed_location": 2160, "field_report": 72}   # SiteProof evidence policy, not project data
+DEFAULT_HALF_LIFE = {"laydown_location": 24, "installed_location": 2160, "field_report": 72}   # utellcore evidence policy, not project data
 
 
 def norm_header(h: Any) -> str:
@@ -936,7 +936,7 @@ class Importer:
                             it[k_] = pv
                             it["value_sources"][k_] = f"pdf page {pg}"
                         elif norm_header(str(it[k_])) != norm_header(str(pv)):
-                            self.warn("SPEC_CONFLICT_RECORD_VS_PDF", f"{sid} {rv} {it['model']} {k_}: record {it[k_]!r} vs PDF page {pg} {pv!r}. The document value is what SiteProof cites.",
+                            self.warn("SPEC_CONFLICT_RECORD_VS_PDF", f"{sid} {rv} {it['model']} {k_}: record {it[k_]!r} vs PDF page {pg} {pv!r}. The document value is what utellcore cites.",
                                       lab, row, k_, it[k_])
                 elif claimed is not None and idx.find_text(pdf, claimed, it["model"]):
                     it["page"] = claimed
@@ -1297,7 +1297,7 @@ class Importer:
                 raise ValueError(f"{out} exists and is not a directory")
             own = (out / "import_report.json").exists()
             if any(out.iterdir()) and not own:
-                raise ValueError(f"{out} is not empty and is not a previous SiteProof import directory; refusing to overwrite it")
+                raise ValueError(f"{out} is not empty and is not a previous utellcore import directory; refusing to overwrite it")
             for name in OUTPUT_FILES:
                 (out / name).unlink(missing_ok=True)
             if (out / "documents").exists():
@@ -1360,7 +1360,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if argv and argv[0] == "import":
         argv = argv[1:]
-    ap = argparse.ArgumentParser(prog="siteproof import", description="Import external project records (CSV/JSON/PDF) into a SiteProof project directory.")
+    ap = argparse.ArgumentParser(prog="siteproof import", description="Import external project records (CSV/JSON/PDF) into a utellcore project directory.")
     ap.add_argument("paths", nargs="+", help="files or directories to import")
     ap.add_argument("--out", required=True, help="output project directory (Store-loadable)")
     ap.add_argument("--project-id", default=None)

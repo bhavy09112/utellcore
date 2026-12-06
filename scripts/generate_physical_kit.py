@@ -1,9 +1,9 @@
-"""Generate the SiteProof physical kit: print-ready A4 PDF + PNG copies of every anchor + a layout manifest.
+"""Generate the utellcore physical kit: print-ready A4 PDF + PNG copies of every anchor + a layout manifest.
 
     uv run --extra docs python scripts/generate_physical_kit.py [--out data/physical_kit]
 
 Output (default data/physical_kit/):
-    SiteProof_physical_kit.pdf   page 1 instructions, 4 zone placards (A4 landscape), gate-tag sticker sheet (10 tags),
+    utellcore_physical_kit.pdf   page 1 instructions, 4 zone placards (A4 landscape), gate-tag sticker sheet (10 tags),
                                  test nameplates, packing slip, crate labels
     png/                         every QR and AprilTag as a PNG
     kit_manifest.json            page index + rectangle (PDF points, origin top-left) of each anchor-bearing item
@@ -131,7 +131,7 @@ def wrap(c, text, x, y_top, width, page_h, font="Helvetica", size=10, lead=None,
 # --------------------------------------------------------------------------------------------------------- sections
 def page_instructions(c, manifest) -> None:
     W, H = PAGE_P
-    ltext(c, "SiteProof physical test kit", 18 * mm, 24 * mm, H, "Helvetica-Bold", 24)
+    ltext(c, "utellcore physical test kit", 18 * mm, 24 * mm, H, "Helvetica-Bold", 24)
     ltext(c, "SYNTHETIC SAMPLES ONLY - Project Helios demo (fictional vendors, models, serials, zones)", 18 * mm,
           31 * mm, H, "Helvetica-Bold", 9.5, (0.7, 0.1, 0.1))
     y = 42 * mm
@@ -145,7 +145,7 @@ def page_instructions(c, manifest) -> None:
                          "can be taped next to a placard, or held in the frame."),
         ("3. Shoot", "Hold the phone about 40-80 cm from the item, roughly square-on (up to 25 degrees off-axis still decodes). "
                      "Keep the QR code and the AprilTag fully inside the frame, tap to focus, and avoid a bright light "
-                     "reflecting off the paper. Take 2-3 frames; a burst is fine, SiteProof picks the sharpest."),
+                     "reflecting off the paper. Take 2-3 frames; a burst is fine, utellcore picks the sharpest."),
         ("4. Two-minute test", "(a) Photograph the L3-PR-01 placard together with the CH-03 nameplate: the zone and the serial "
                                "are read, expected PROCEED path. (b) Same placard with the CH-04 nameplate: wrong room / FAT "
                                "hold, expected HOLD. (c) Photograph the UPS nameplates VU12-B8812 and VU12-88812 one after "
@@ -223,7 +223,7 @@ def page_placard(c, page_idx: int, payload: str, title: str, manifest: list) -> 
 
 def page_stickers(c, page_idx: int, manifest: list) -> None:
     W, H = PAGE_P
-    ctext(c, "SiteProof Gate Tags SP-0001 .. SP-0010 (peel-and-stick) - SYNTHETIC SAMPLE", W / 2, 14 * mm, H,
+    ctext(c, "utellcore Gate Tags SP-0001 .. SP-0010 (peel-and-stick) - SYNTHETIC SAMPLE", W / 2, 14 * mm, H,
           "Helvetica-Bold", 10)
     sw, sh, gx, gy = 92 * mm, 48 * mm, 4 * mm, 4 * mm
     left = (W - (2 * sw + gx)) / 2
@@ -406,10 +406,10 @@ def build_kit(out_dir: str | pathlib.Path | None = None) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     A = load_assets()
     items: list[dict] = []
-    pdf_path = out / "SiteProof_physical_kit.pdf"
+    pdf_path = out / "utellcore_physical_kit.pdf"
     c = rl_canvas.Canvas(str(pdf_path), pagesize=PAGE_P, pageCompression=1)
-    c.setTitle("SiteProof physical kit (SYNTHETIC)")
-    c.setAuthor("SiteProof")
+    c.setTitle("utellcore physical kit (SYNTHETIC)")
+    c.setAuthor("utellcore")
     page = 0
     page_instructions(c, items)
     c.showPage()

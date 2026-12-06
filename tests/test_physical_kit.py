@@ -138,7 +138,7 @@ def run_shots(doc, manifest, shots=SHOTS_PER_ITEM, seed=1234):
 def test_kit_builds_and_manifest(built):
     out, manifest, doc = built
     assert len(doc) == manifest["pages"] == 10
-    assert (out / "SiteProof_physical_kit.pdf").stat().st_size > 10_000
+    assert (out / "utellcore_physical_kit.pdf").stat().st_size > 10_000
     kinds = [i["kind"] for i in manifest["items"]]
     assert kinds.count("PLACARD") == 4 and kinds.count("GATE_TAG") == 10
     payloads = {i["payload"] for i in manifest["items"]}

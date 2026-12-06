@@ -1,8 +1,12 @@
-# SiteProof: proof-carrying site checks for Amber
+# utellcore: proof-carrying site checks for Amber
+
+*When the site can't prove it, utellcore says so.*
+
+> Naming note: the product is called utellcore. The Python package and CLI keep the internal name `siteproof` (`python -m siteproof.server`, `siteproof import`), so imports and tests are unchanged.
 
 **Kaya AI Grand Challenge, Edition 2, Track 02: Contextual Intelligence**
 
-Amber knows every purchase order, submittal and schedule. It cannot see the job site. SiteProof is an MCP server that Amber (or
+Amber knows every purchase order, submittal and schedule. It cannot see the job site. utellcore is an MCP server that Amber (or
 Claude Desktop, Cursor, any MCP client) can call. It turns what the site shows (a phone photo of a nameplate, a delivery note, a
 voice note from a walk) into a verdict a site engineer, receiving clerk or commissioning lead can act on, checked against the
 project's own records. Every claim cites its source: PO line, submittal page, FAT-report row, drawing grid, photo bounding box
@@ -37,7 +41,7 @@ Not run on macOS or Linux by us.
   note. RapidOCR ships its ONNX models inside the Python package. The first photo call is slower (about 7 s here) because OCR
   models load lazily; later calls take about 2 to 4 s. After the first run, set `HF_HUB_OFFLINE=1` if the machine is offline
   (the Whisper loader checks the hub otherwise).
-* **Tesseract is optional.** With it, SiteProof runs two independent OCR engines. Without it, two passes of RapidOCR run and every
+* **Tesseract is optional.** With it, utellcore runs two independent OCR engines. Without it, two passes of RapidOCR run and every
   output says so, with lower trust. Install: `winget install UB-Mannheim.TesseractOCR` (Windows), `sudo apt install tesseract-ocr`
   (Debian/Ubuntu), `brew install tesseract` (macOS). Set `SITEPROOF_NO_TESSERACT=1` to force single-engine mode.
 * The demo creates its own synthetic photos and a spoken note. Speech uses the offline Windows SAPI voice via `pyttsx3`; where
@@ -217,7 +221,7 @@ Our own renders (Project Helios records), ground truth = what was planted in eac
 
 ### 6.2 Real-world OOD suite (34 real public photos, zero-shot)
 
-Real public photos (Wikimedia Commons, CORD-v2), hand-transcribed ground truth, synthetic project records built around them, SiteProof unchanged, fresh ledger per case.
+Real public photos (Wikimedia Commons, CORD-v2), hand-transcribed ground truth, synthetic project records built around them, utellcore unchanged, fresh ledger per case.
 
 | Metric | Real-world OOD suite | Basis |
 |---|---|---|
@@ -230,7 +234,7 @@ Real public photos (Wikimedia Commons, CORD-v2), hand-transcribed ground truth, 
 | Mean Cost per Run (USD) | 0.00 | from each result's telemetry; local models cost 0 |
 
 **How to read this honestly.** All 34 real images returned `NEEDS_HUMAN_REVIEW`. That is the safe direction: no unsafe `PROCEED`,
-no false identity link, no hallucinated ID. It also means SiteProof detected nothing on this set. Identity was correct on 2 of 7
+no false identity link, no hallucinated ID. It also means utellcore detected nothing on this set. Identity was correct on 2 of 7
 matching plates (28.6%), no planted mismatch was detected as `HOLD` (0 of 5), and the ideal-outcome rate is 64.7%. The 100%
 overall accuracy is lenient by construction. Of 14 slips, 10 are historic handwritten or typed forms (1925 to 1969) and 4 are
 modern but are not delivery notes, so the slips mostly test deferral, not reading. The plates are mostly old motors and
@@ -256,7 +260,7 @@ on): **HOLD cases turned into `PROCEED`: 0**; clean cases that became a false `H
 
 ## 7. Physical test kit and field app
 
-Print `data/physical_kit/SiteProof_physical_kit.pdf` (A4, 10 pages) at **100% / Actual size**; the 100 mm ruler on page 1 must
+Print `data/physical_kit/utellcore_physical_kit.pdf` (A4, 10 pages) at **100% / Actual size**; the 100 mm ruler on page 1 must
 measure 100 mm. Matt paper works better than glossy. Pages: zone placards (QR + AprilTag), a sticker sheet of gate tags,
 four test nameplates (CH-04, CH-03, and the confusable UPS-05 / UPS-06 twins), a delivery note, crate labels. Everything is
 marked "SYNTHETIC SAMPLE".
@@ -266,7 +270,7 @@ Two-minute phone test, with the [field app](docs/FIELD_APP.md) (`uv run python -
 
 1. Tape the `L3-PR-01` placard flat on a wall at chest height. Put a nameplate page beside it, or hold it in frame.
 2. Hold the phone 40 to 80 cm away, roughly square-on, with the QR and AprilTag fully in frame and no reflection on the paper.
-   Take 2 or 3 frames; SiteProof picks the sharpest.
+   Take 2 or 3 frames; utellcore picks the sharpest.
 3. `L3-PR-01` + CH-03 plate: right room. `L3-PR-01` + CH-04 plate: wrong room and a FAT hold, expect `HOLD`. The two UPS twins
    one after the other: expect `NEEDS_HUMAN_REVIEW`, never a guess. Cover the QR with a thumb: the AprilTag alone still gives the zone.
 
@@ -318,7 +322,7 @@ at most break a tie. Details: `docs/VISION_READER.md`.
   people in the dataset).
 * **Not automated.** Damage detection and carton counting are not done by computer vision. Damage is a clerk-entered note recorded
   verbatim and quantities of non-serialized goods come from the clerk's count; both appear in `human_checklist` for a person to confirm.
-* **Non-goals.** SiteProof does not decide compliance from a model, does not approve anything on missing evidence, does not
+* **Non-goals.** utellcore does not decide compliance from a model, does not approve anything on missing evidence, does not
   identify people or voices, does not write to Amber's systems of record, and is not a replacement for FAT, QA or safety sign-off.
 
 ## 10. Roadmap
@@ -327,7 +331,7 @@ Live Amber adapter (write receipts and evidence packs back), smart-glasses keyfr
 
 ## 11. Honest limits and known gaps
 
-* **Real-photo reading is poor.** On 34 real public photos SiteProof deferred every case: identity correct on 2 of 7 matching
+* **Real-photo reading is poor.** On 34 real public photos utellcore deferred every case: identity correct on 2 of 7 matching
   plates, none of 5 planted mismatches detected as `HOLD`. The synthetic 100% is an upper bound.
 * **Parsers were built on, and tuned against, our own synthetic renders** (`KEY: VALUE` plate layout). The later generalization
   work gained identity on DEV and nothing on held-out TEST.
@@ -363,7 +367,7 @@ Live Amber adapter (write receipts and evidence packs back), smart-glasses keyfr
 | `data/helios/` | Synthetic project "Helios" (records, PDFs, photos, audio) and `PROVENANCE.md` |
 | `data/external_sample/`, `data/physical_kit/` | Unseen-project import sample; printable test kit |
 | `eval/` | Benchmarks, reports, OOD dataset (`eval/ood_dataset/`) |
-| `docs/` | `ARCHITECTURE.md`, `AMBER_INTEGRATION.md`, `PERCEPTION.md`, `PHYSICAL_KIT.md`, `FIELD_APP.md`, `VISION_READER.md`, `OOD_BENCHMARK.md`, `READER_GENERALIZATION.md`, `SCENARIOS.md`, `DATASET.md`, `DEMO_VIDEO.md`, pitch deck `SiteProof_pitch.pptx` |
+| `docs/` | `ARCHITECTURE.md`, `AMBER_INTEGRATION.md`, `PERCEPTION.md`, `PHYSICAL_KIT.md`, `FIELD_APP.md`, `VISION_READER.md`, `OOD_BENCHMARK.md`, `READER_GENERALIZATION.md`, `SCENARIOS.md`, `DATASET.md`, `DEMO_VIDEO.md`, pitch deck `utellcore_pitch.pptx` |
 | `scripts/`, `tests/`, `SPEC.md` | Generators and demos; 18 test files; build contract |
 
 **Data provenance and licensing.**
@@ -389,13 +393,11 @@ The 413 count was confirmed with `--collect-only`; the full run was not repeated
 
 ## 13. Team and submission
 
-Fill these before submitting; nothing here is invented.
-
 | Field | Value |
 |---|---|
-| Team name | `TODO_USER_FILL` |
-| Members and affiliations | `TODO_USER_FILL` |
-| Division | `TODO_USER_FILL` |
+| Project | utellcore |
+| Members | Bhavy Soni, Shrot Vijayvergiya (affiliations: `TODO_USER_FILL`) |
+| Division | Both researched the idea together. Shrot Vijayvergiya built version 1. Bhavy Soni built the rest (importer, privacy and quality guard, anchors and physical kit, failure scenarios, real-photo benchmark, gated vision reader, field PWA, Amber MCP demo, README and deck). |
 | Repository URL | `TODO_USER_FILL` |
 | Demo video URL | `TODO_USER_FILL` |
-| Pitch deck path (`docs/SiteProof_pitch.pptx`) | `TODO_USER_FILL` |
+| Pitch deck | `docs/utellcore_pitch.pptx` |

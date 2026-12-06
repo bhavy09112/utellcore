@@ -1,4 +1,4 @@
-# SiteProof perception
+# utellcore perception
 
 Package: `siteproof/perception/`. Public API (SPEC.md "Perception contract", unchanged):
 `perceive_plate(image)`, `perceive_slip(image)`, `perceive_cargo(image)`, `confusable_key(s)`, `ocr_engines_available()`.

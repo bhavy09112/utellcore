@@ -1,4 +1,4 @@
-"""SiteProof MCP server: the agent Amber calls. `uv run python -m siteproof.server` (stdio) or `--http` (streamable HTTP).
+"""utellcore MCP server: the agent Amber calls. `uv run python -m siteproof.server` (stdio) or `--http` (streamable HTTP).
 
 Every tool returns a typed pydantic model, so MCP clients receive a JSON outputSchema + structuredContent.
 """
@@ -19,7 +19,7 @@ from .engine import Engine
 from .schemas import (DeliveryResult, EvidenceItem, EvidencePackResult, HandoffItem, HandoffList, ImportReport, InstallResult, NoteResult,
                       QueryResult)
 
-INSTRUCTIONS = """SiteProof gives Amber eyes and ears on the job site. It reads photos/paperwork/voice notes, then DETERMINISTICALLY
+INSTRUCTIONS = """utellcore gives Amber eyes and ears on the job site. It reads photos/paperwork/voice notes, then DETERMINISTICALLY
 reconciles them with the project records. Verdicts: PROCEED | PROCEED_WITH_NOTES | HOLD | NEEDS_HUMAN_REVIEW.
 Missing evidence is never approval. Every check cites its source (PO line, submittal page, FAT row, drawing grid, photo bbox, audio seconds).
 Only synthetic device/driver IDs are accepted; no person is identified, tracked or stored."""
@@ -154,7 +154,7 @@ def build(eng: Engine | None = None) -> _Server:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="SiteProof MCP server")
+    ap = argparse.ArgumentParser(description="utellcore MCP server")
     ap.add_argument("--http", action="store_true", help="serve streamable HTTP on --port instead of stdio")
     ap.add_argument("--port", type=int, default=8765)
     a = ap.parse_args()

@@ -1,4 +1,4 @@
-"""SiteProof perception: privacy guard -> quality gate -> dual-engine OCR -> KEY: VALUE parsing.
+"""utellcore perception: privacy guard -> quality gate -> dual-engine OCR -> KEY: VALUE parsing.
 
 Public API (SPEC.md "Perception contract"):
     perceive_plate(image) -> PlateObs

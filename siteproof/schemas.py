@@ -35,7 +35,7 @@ class CheckResult(BaseModel):
 
 
 class ChecklistItem(BaseModel):
-    """A confirmation only a person on site can give. SiteProof does NOT detect damage or count cartons automatically."""
+    """A confirmation only a person on site can give. utellcore does NOT detect damage or count cartons automatically."""
     item_id: str
     text: str
     applies_to: str | None = None
@@ -467,7 +467,7 @@ class EvidencePack(BaseModel):
     events: list[PackEvent] = []
     chain: PackChain
     unknowns: list[str] = Field(description="explicit list of facts the ledger/records do not hold for this asset; never filled in")
-    not_held: list[str] = Field(description="things SiteProof never holds (photos, signatures, L2 SAT test results)")
+    not_held: list[str] = Field(description="things utellcore never holds (photos, signatures, L2 SAT test results)")
 
 
 class EvidencePackResult(BaseModel):

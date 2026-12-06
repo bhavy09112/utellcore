@@ -1,4 +1,4 @@
-"""Stand-in for Amber: ONE unbroken SiteProof lifecycle over the standard MCP stdio transport, on an UNSEEN project.
+"""Stand-in for Amber: ONE unbroken utellcore lifecycle over the standard MCP stdio transport, on an UNSEEN project.
 
     uv run python scripts/demo_amber_mcp.py [--keep-state] [--json out.json]
 

@@ -589,7 +589,7 @@ def _laydown_check(eng, po_id, lines, shots, checks, actions) -> list[dict]:
 
 
 def _checklist(lines, counts, damage_notes):
-    """Human confirmations, explicit and machine-readable. No CV counting or damage classifier exists in SiteProof."""
+    """Human confirmations, explicit and machine-readable. No CV counting or damage classifier exists in utellcore."""
     from .schemas import ChecklistItem
     items = [ChecklistItem(item_id="CL-DAMAGE", text="Confirm no visible damage to crates / units before signing (photograph any damage).",
                            basis="Damage is never detected automatically; only the clerk can confirm it." + (" Clerk note recorded: damage reported." if damage_notes else ""))]

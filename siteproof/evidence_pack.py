@@ -82,9 +82,9 @@ def build_pack(store, ledger, q: dict) -> dict:
         "handoffs": handoffs, "tag_bindings": binds, "events": events_out,
         "chain": {"verified": ledger.verify_chain(), "events_total": ledger.count(), "asset_events": len(events), "head_hash": ledger.head_hash()},
         "unknowns": unknowns,
-        "not_held": ["Photographs: only redacted in-memory working copies exist during a check; no image is stored by SiteProof.",
+        "not_held": ["Photographs: only redacted in-memory working copies exist during a check; no image is stored by utellcore.",
                      "Signatures or sign-offs: the receipt is a DRAFT pending clerk approval; no signature is held.",
-                     "L2 SAT test results (readings, witness sign-off): SiteProof holds receipt, location and install-readiness evidence only."]}
+                     "L2 SAT test results (readings, witness sign-off): utellcore holds receipt, location and install-readiness evidence only."]}
 
 
 # ---------------------------------------------------------------------------------------------- markdown rendering
@@ -108,7 +108,7 @@ def pack_markdown(p: dict) -> str:
     i, po, fat, loc, ch = p["identity"], p["purchase_order"], p["fat"], p["location"], p["chain"]
     L: list[str] = [f"# {p['title']}: {i['tag']}", "",
                     f"SYNTHETIC DATA. Project {_cell(p['project'].get('project_id'))} ({_cell(p['project'].get('name'))}), record as of {_cell(p['record_as_of'])}.",
-                    "Only what the SiteProof ledger and record store hold is listed. Anything else is shown as `unknown`.", "",
+                    "Only what the utellcore ledger and record store hold is listed. Anything else is shown as `unknown`.", "",
                     "## 1. Identity", ""]
     L += _table(["field", "value"], [[k, i.get(k)] for k in ("tag", "model", "serial", "vendor", "approved_zone", "grid", "submittal", "install_task", "po")])
     L += ["## 2. Purchase order line and cumulative receipts", ""]
@@ -129,7 +129,7 @@ def pack_markdown(p: dict) -> str:
     L += ["## 8. Ledger events for this asset", ""]
     L += _table(["seq", "ts", "kind", "subject", "actor", "hash", "citation", "payload"], [[e["seq"], e["ts"], e["kind"], e.get("subject"), e["actor"], e["hash"], f"{e['citation']['source_type']} {e['citation']['ref']}", e["payload"]] for e in p["events"]])
     L += ["## 9. Chain verification", "", f"Hash chain verified: **{ch['verified']}** ({ch['events_total']} events in the ledger, {ch['asset_events']} for this asset). Head hash: `{_cell(ch['head_hash'])}`.", "",
-          "## 10. Unknowns (explicit)", ""] + [f"- {u}" for u in p["unknowns"]] + ["", "## 11. Not held by SiteProof", ""] + [f"- {u}" for u in p["not_held"]] + [""]
+          "## 10. Unknowns (explicit)", ""] + [f"- {u}" for u in p["unknowns"]] + ["", "## 11. Not held by utellcore", ""] + [f"- {u}" for u in p["not_held"]] + [""]
     return "\n".join(L)
 
 
