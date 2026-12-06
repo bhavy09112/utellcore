@@ -212,14 +212,19 @@ def run(eng: Engine, image: str, zone_id: str | None, device_id: str | None, lif
         if not item:
             checks.append(CheckResult(check_id="CHK-SPEC", category="SPEC", status="UNKNOWN", explanation="No approved submittal item on record for this model.", evidence_grade="U"))
         else:
+            _n = lambda k: int(float(item[k])) if item.get(k) not in (None, "") else None  # noqa: E731 - imported records may lack a value
             comp = [("model", alnum_key(asset["model"]), alnum_key(f["model"].value) if f.get("model") and f["model"].value else None, f.get("model")),
-                    ("voltage_v", int(item["voltage_v"]), to_int(f.get("voltage_v")), f.get("voltage_v")),
-                    ("freq_hz", int(item["freq_hz"]), to_int(f.get("freq_hz")), f.get("freq_hz"))]
-            optional = [("capacity", alnum_key(item["capacity"]), alnum_key(f["capacity"].value) if f.get("capacity") and f["capacity"].value else None, f.get("capacity")),
-                        ("weight_kg", int(item["weight_kg"]), to_int(f.get("weight_kg")), f.get("weight_kg"))]
+                    ("voltage_v", _n("voltage_v"), to_int(f.get("voltage_v")), f.get("voltage_v")),
+                    ("freq_hz", _n("freq_hz"), to_int(f.get("freq_hz")), f.get("freq_hz"))]
+            optional = [("capacity", alnum_key(item["capacity"]) if item.get("capacity") else None, alnum_key(f["capacity"].value) if f.get("capacity") and f["capacity"].value else None, f.get("capacity")),
+                        ("weight_kg", _n("weight_kg"), to_int(f.get("weight_kg")), f.get("weight_kg"))]
             fails, unk, oks = [], [], []
             for name, exp, got, rd in comp + optional:
                 req = (name, exp, got, rd) in comp
+                if exp in (None, ""):          # no approved value on record: a plate read can never match nothing
+                    if req:
+                        unk.append(name)
+                    continue
                 if got is None or not usable(rd):
                     if req:
                         unk.append(name)
@@ -354,7 +359,7 @@ def run(eng: Engine, image: str, zone_id: str | None, device_id: str | None, lif
             checks.append(CheckResult(check_id="CHK-PREREQUISITES", category="PREREQUISITES", status="UNKNOWN", explanation="No install task / prerequisites on record for this asset.", evidence_grade="U"))
 
         # ---- optional WEIGHT side-channel
-        if lift_weight_kg is not None and item:
+        if lift_weight_kg is not None and item and item.get("weight_kg") not in (None, ""):
             w = float(item["weight_kg"])
             ok = 0.95 * w <= lift_weight_kg <= 1.25 * w
             checks.append(CheckResult(check_id="CHK-WEIGHT", category="PHYSICAL_ALIBI", status="PASS" if ok else "FAIL", expected=f"{w:.0f} kg datasheet (+0..25% crating/rigging)",

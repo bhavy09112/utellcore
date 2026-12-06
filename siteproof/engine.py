@@ -134,7 +134,7 @@ class Engine:
                 res.summary = "Citation integrity gate removed unverifiable sources; escalated. " + res.summary
         res.record_as_of = self.store.project["as_of"]
         res.telemetry = Telemetry(models_used=models, latency_ms=round((time.perf_counter() - t0) * 1000, 1),
-                                  stages_ms={k: round(v, 1) for k, v in stages.items()})
+                                  stages_ms={k: round(v, 1) for k, v in stages.items()}, active_project=self.store.project.get("project_id"))
         return res
 
     def maybe_handoff(self, res: ToolResult, subject: str | None, owner_role: str, severity: str, payload: dict) -> None:

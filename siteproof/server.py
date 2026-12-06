@@ -13,7 +13,7 @@ except ImportError:                     # SDK 1.x
     from mcp.server.fastmcp import FastMCP as _Server
 
 from .engine import Engine
-from .schemas import DeliveryResult, HandoffItem, HandoffList, InstallResult, NoteResult, QueryResult
+from .schemas import DeliveryResult, HandoffItem, HandoffList, ImportReport, InstallResult, NoteResult, QueryResult
 
 INSTRUCTIONS = """SiteProof gives Amber eyes and ears on the job site. It reads photos/paperwork/voice notes, then DETERMINISTICALLY
 reconciles them with the project records. Verdicts: PROCEED | PROCEED_WITH_NOTES | HOLD | NEEDS_HUMAN_REVIEW.
@@ -28,6 +28,41 @@ def engine() -> Engine:
     if _engine is None:
         _engine = Engine()
     return _engine
+
+
+def import_and_activate(path: str, project_id: str | None = None, activate: bool = True) -> ImportReport:
+    """Run the importer on a local file/dir; if it did not FAIL and activate=True, switch the engine to the imported store.
+
+    Isolation: the imported project gets its own directory AND its own ledger file (named by project id + input hash),
+    next to the current ledger, so Helios history and imported history never mix. Re-importing identical inputs resumes
+    the same ledger; changed inputs get a fresh one. Helios stays the default when nothing is imported."""
+    from pathlib import Path
+
+    from .importer import _slug, expand_inputs, hash_inputs, import_records, safe_input_path
+    from .ledger import STATE_DIR
+    from .store import Store
+
+    global _engine
+    cur = engine()
+    src = safe_input_path(path)
+    in_mem = cur.ledger.path == ":memory:"
+    base = STATE_DIR if in_mem else Path(cur.ledger.path).resolve().parent
+    digest = hash_inputs(expand_inputs([src]))[:10]
+    out = base / "imports" / f"{_slug(project_id or src.stem)}_{digest}"
+    rep = import_records([src], out, project_id=project_id)
+    rep.active_project = cur.store.project.get("project_id")
+    if activate and rep.status != "FAILED" and rep.out_dir:
+        store = Store(rep.out_dir)
+        db = ":memory:" if in_mem else str(Path(rep.out_dir) / "ledger.db")
+        new = Engine(store=store, db_path=db, perceive=getattr(cur, "_perceive", None))
+        owner = new.ledger.kv_get("project_id")
+        if owner is None:
+            new.ledger.kv_set("project_id", store.project["project_id"])
+        elif owner != store.project["project_id"]:
+            raise ValueError(f"ledger {db} belongs to project {owner}; refusing to mix histories")
+        _engine = new
+        rep.activated, rep.active_project, rep.ledger_path = True, store.project["project_id"], db
+    return rep
 
 
 def build(eng: Engine | None = None) -> _Server:
@@ -68,6 +103,14 @@ def build(eng: Engine | None = None) -> _Server:
     @mcp.tool(description="Close a human handoff (decision: CONFIRM_VERDICT | OVERRIDE | RETAKE_REQUESTED | DISMISS_FALSE_ALARM). Appends to the audit ledger; reviewer_role is a role, never a name.")
     def resolve_handoff(handoff_id: str, reviewer_role: str, decision: str, notes: str = "") -> HandoffItem:
         return engine().resolve_handoff(handoff_id, reviewer_role, decision, notes)
+
+    @mcp.tool(description="IMPORT PROJECT RECORDS. Load an unseen project's records (POs with change orders, approved submittals + PDFs, FAT register, equipment schedule, "
+                          "zones, optional look-ahead tasks) from a local CSV/JSON/PDF file or directory. Headers are mapped through explicit synonyms; the strict ImportReport lists "
+                          "every column mapping, unmapped column, rejected row, duplicate and dangling reference. Nothing is guessed. If activate=true and status != FAILED, the "
+                          "other tools switch to the imported project (with its own isolated ledger).")
+    def import_project_records(path: str, project_id: str | None = None, activate: bool = True) -> ImportReport:
+        """path: existing local file or directory (no URLs, no '..'). project_id: optional override of the id found in the records."""
+        return import_and_activate(path, project_id, activate)
 
     @mcp.resource("siteproof://project/{project_id}/asset/{tag}", mime_type="application/json", description="Canonical asset record + custody chain")
     def asset_resource(project_id: str, tag: str) -> str:

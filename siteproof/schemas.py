@@ -83,6 +83,7 @@ class Telemetry(BaseModel):
     estimated_cost_usd: float = 0.0
     tokens: dict[str, int] | None = None
     cost_note: str = "All default models run locally on CPU: $0 marginal cost."
+    active_project: str | None = Field(default=None, description="project_id of the record store this result was checked against")
 
 
 class ToolResult(BaseModel):
@@ -198,3 +199,78 @@ class HandoffList(BaseModel):
     items: list[HandoffItem]
     open_count: int
     ledger_chain_ok: bool
+
+
+# ---------------------------------------------------------------- record import (siteproof/importer.py)
+class ImportIssue(BaseModel):
+    """One validation finding. `row` is the CSV line number (header = line 1) or a JSON path like `$.submittals[2]`."""
+    severity: Literal["ERROR", "WARNING", "INFO"]
+    code: str
+    message: str
+    file: str | None = None
+    row: str | None = None
+    field: str | None = None
+    value: str | None = None
+
+
+class FileMapping(BaseModel):
+    """How one input file (or one JSON section) was read: which source column became which canonical field."""
+    file: str
+    section: str | None = Field(default=None, description="JSON key the rows came from, if any")
+    record_type: str | None = Field(description="zones | purchase_orders | submittals | fat_register | equipment_schedule | tasks | project | document")
+    detected_by: str
+    field_mappings: dict[str, str] = Field(default={}, description="source column -> canonical field")
+    unmapped_columns: list[str] = Field(default=[], description="source columns kept in the report, not loaded")
+    rows_read: int = 0
+    rows_loaded: int = 0
+    rows_rejected: int = 0
+
+
+class DuplicateId(BaseModel):
+    record_type: str
+    id: str
+    occurrences: list[str] = Field(description="file:row of every occurrence")
+    resolution: str
+
+
+class DanglingReference(BaseModel):
+    record_type: str
+    record_id: str
+    field: str
+    value: str | None
+    target_type: str
+    message: str
+    file: str | None = None
+    row: str | None = None
+
+
+class RejectedRow(BaseModel):
+    file: str
+    row: str | None
+    record_type: str
+    record_id: str | None = None
+    codes: list[str]
+
+
+class ImportReport(BaseModel):
+    """Strict, structured result of importing external project records. The importer only parses and normalises:
+    it makes no compliance decision. Missing values stay null and are flagged; rejected rows are listed, never dropped silently."""
+    status: Literal["OK", "OK_WITH_WARNINGS", "FAILED"]
+    project_id: str | None = None
+    out_dir: str | None = None
+    input_sha256: str | None = None
+    counts: dict[str, int] = {}
+    files: list[FileMapping] = []
+    unmapped_columns: dict[str, list[str]] = Field(default={}, description="file -> source columns that matched no canonical field")
+    validation_errors: list[ImportIssue] = []
+    warnings: list[ImportIssue] = []
+    duplicate_ids: list[DuplicateId] = []
+    dangling_references: list[DanglingReference] = []
+    rejected_rows: list[RejectedRow] = []
+    po_revisions_used: list[dict[str, Any]] = Field(default=[], description="per PO line: revision used and the revisions it superseded / not yet effective")
+    current_submittal_revisions: dict[str, str | None] = Field(default={}, description="submittal_id -> current APPROVED, non-superseded revision (None if there is none)")
+    assets_without_fat_record: list[str] = Field(default=[], description="schedule serials absent from the FAT register (they stay absent: never released by default)")
+    activated: bool = False
+    active_project: str | None = None
+    ledger_path: str | None = None
+    notes: list[str] = []

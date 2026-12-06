@@ -50,14 +50,15 @@ class Store:
 
     # ------------------------------------------------------------------ indexes
     def _index(self) -> None:
-        self.by_serial = {a["serial"]: a for a in self.assets.values()}
+        self.by_serial = {a["serial"]: a for a in self.assets.values() if a.get("serial")}   # imported rows may lack a serial
         self.alias_to_tag: dict[str, str] = {}
         for tag, a in self.assets.items():
-            for al in [tag, *[x for x in a["aliases"].split("|") if x]]:
+            for al in [tag, *[x for x in (a.get("aliases") or "").split("|") if x]]:
                 self.alias_to_tag[alnum_key(al)] = tag
         self.twins: dict[str, list[str]] = {}
         for tag, a in self.assets.items():
-            self.twins.setdefault(confusable_key(a["serial"]), []).append(tag)
+            if a.get("serial"):
+                self.twins.setdefault(confusable_key(a["serial"]), []).append(tag)
         self.zone_alias: dict[str, str] = {}
         for zid, z in self.zones.items():
             for al in [zid, *z.get("aliases", [])]:
@@ -99,7 +100,7 @@ class Store:
         item = next((i for i in r["items"] if i["model"] == model), None)
         if item is None:
             return None, "none"
-        if self.docs is not None:
+        if self.docs is not None and r.get("file"):
             try:
                 parsed = [i for i in self.docs.extract_submittal_items(self.dir / "documents" / r["file"]) if i.get("model") == model]
                 if parsed:
@@ -132,10 +133,20 @@ class Store:
     def cite_submittal(self, sub_id: str, rev: str, page: int, quote: str | None = None) -> Citation:
         return Citation(source_type="SUBMITTAL", id=f"{sub_id} {rev}", ref=f"Page {page}", quote=quote)
 
+    def _fat_register_ref(self, f: dict) -> str | None:
+        """Imported FAT rows with no report PDF in documents/ are cited by their register file + row (never an invented page)."""
+        if not f.get("source_file"):
+            return None
+        pdf_ok = f.get("report_id") and f.get("page") and f.get("row") and (self.dir / "documents" / f"{f['report_id']}.pdf").is_file()
+        return None if pdf_ok else f"Register {f['source_file']} row {f.get('source_row')}"
+
     def cite_fat(self, serial: str) -> Citation | None:
         f = self.fat.get(serial)
         if not f:
             return None
+        reg = self._fat_register_ref(f)
+        if reg:
+            return Citation(source_type="FAT_REPORT", id=f.get("report_id") or f["source_file"], ref=f"{reg} (S/N {serial})")
         return Citation(source_type="FAT_REPORT", id=f["report_id"], ref=f"Page {f['page']}, Row {f['row']} (S/N {serial})")
 
     def cite_drawing(self, tag: str) -> Citation | None:
@@ -174,7 +185,7 @@ class Store:
                 if not r:
                     return False
                 items = [i for i in r["items"] if i["page"] == page]
-                if not items:
+                if not items or not r.get("file"):
                     return False
                 if self.docs is not None:
                     return any(self.docs.find_text(self.dir / "documents" / r["file"], page, i["model"]) for i in items)
@@ -182,7 +193,12 @@ class Store:
             if t == "FAT_REPORT":
                 serial = c.ref.split("S/N ")[1].rstrip(")")
                 f = self.fat.get(serial)
-                if not f or f["report_id"] != c.id:
+                if not f:
+                    return False
+                reg = self._fat_register_ref(f)
+                if reg:   # imported register row: must name exactly that register row
+                    return c.id == (f.get("report_id") or f["source_file"]) and c.ref == f"{reg} (S/N {serial})"
+                if f["report_id"] != c.id:
                     return False
                 if self.docs is not None:
                     row = self.docs.fat_row(self.dir / "documents" / f"{f['report_id']}.pdf", f["page"], f["row"])

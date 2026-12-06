@@ -1,0 +1,4 @@
+Unit S/N,Equip ID,Release Status,FAT Report,Punch No,Punch Description,Punch State,Test Bench
+QX18-20417,CU-01,Signed-Released,FATR-QT-0412,,,,Bench 3
+VTP4-55102,PDU-A,Conditional Hold,FATR-VT-0090,PX-07,Breaker trip unit calibration certificate missing,Open,Bench 1
+VTP4-55103,PDU-B,Signed Released,FATR-VT-0090,PX-04,Door gasket replaced,Closed,Bench 1

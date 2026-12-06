@@ -1,0 +1,14 @@
+{
+  "exported_by": "fictional document control system (synthetic)",
+  "submittal_log": [
+    {"Submittal No": "SUB-15-7200", "Title": "DX cooling units", "Rev": "1", "Review Status": "Approved", "Superseded": "Yes",
+     "Model": "QT-DX180", "Rated Voltage": "380 V", "Phase": "3", "Frequency": "50 Hz", "Capacity": "180 kW", "Operating Weight": "2150 kg",
+     "PDF": null, "Page": 3},
+    {"Submittal No": "SUB-15-7200", "Title": "DX cooling units", "Rev": "2", "Review Status": "Approved as Noted", "Superseded": "No",
+     "Model": "QT-DX180", "Rated Voltage": "400 V", "Phase": "3", "Frequency": "50 Hz", "Capacity": "180 kW", "Operating Weight": "2150 kg",
+     "PDF": "orion_submittals.pdf", "Page": 4},
+    {"Submittal No": "SUB-16-4400", "Title": "Power distribution units", "Rev": "1", "Review Status": "Approved", "Superseded": "No",
+     "Model": "VT-PDU400", "Rated Voltage": "400 V", "Phase": "3", "Frequency": "50 Hz", "Capacity": "400 kVA", "Operating Weight": "1180 kg",
+     "PDF": "orion_submittals.pdf", "Page": 3}
+  ]
+}

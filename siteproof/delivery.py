@@ -52,7 +52,7 @@ def _match_line(store, po_id, sku_read):
         if confusable_key(ln["sku"]) == confusable_key(sku_read.value or ""):
             return ln, "GLYPH", 0.85
     for ln in po["lines"]:      # same product code, different variant suffix (e.g. 415V/50Hz vs 480V/60Hz)
-        if alnum_key(ln["model"]) in key and alnum_key(ln["sku"]) != key:
+        if ln.get("model") and alnum_key(ln["model"]) in key and alnum_key(ln["sku"]) != key:
             return ln, "VARIANT", 0.9
     scored = sorted(((fuzz.ratio(alnum_key(ln["sku"]), key), ln) for ln in po["lines"]), key=lambda x: -x[0])
     score, best = scored[0]
@@ -66,9 +66,9 @@ def _zone(store, line_desc: str, model: str | None, weight_kg: float | None) -> 
     heavy = (weight_kg or 0) > 1000
     elec = any(w in line_desc.lower() for w in ELECTRICAL)
     need = [n for n, c in (("crane reach (unit > 1000 kg)", heavy), ("covered storage (moisture-sensitive electrical)", elec)) if c]
-    for zid in ("YARD-B2", "YARD-C1", "STG-L1-E"):
+    for zid in [z for z, v in store.zones.items() if v.get("kind") in ("laydown", "staging")]:   # record order (Helios: YARD-B2, YARD-C1, STG-L1-E)
         z = store.zones[zid]
-        if (not heavy or z["crane_reach"]) and (not elec or z["covered"]):
+        if (not heavy or z["crane_reach"] is True) and (not elec or z["covered"] is True):   # unknown is never 'yes'
             return zid, "Requires " + (" and ".join(need) if need else "no special handling") + f"; {zid} ({z['name']}) satisfies it. Source: zones.json"
     return None, "No laydown zone satisfies: " + ", ".join(need)
 
@@ -183,7 +183,7 @@ def run(eng: Engine, slip_image, cargo_images, gate_id, driver_id, po_hint, manu
             tol_units = math.floor(pol["qty_ordered"] * pol.get("tolerance_pct", 0) / 100)
             claimed_total = ls.received_before + ls.slip_qty
             for prev in [r for r in store.prior_receipts if r["po_id"] == po_id and r["po_line"] == pol["line_no"]][-2:]:
-                lc.append(Citation(source_type="LEDGER", id=prev["receipt_id"], ref=f"{prev['qty']} received {prev['date']}"))
+                lc.append(Citation(source_type="LEDGER", id=prev["receipt_id"], ref=f"{prev['qty']} received {prev.get('date') or '(date not recorded)'}"))
             # serial sanity
             dup = [s for s in (serial_slip or seen_serials) if s in ledger.received_serials(po_id, pol["line_no"])]
             unknown_serial = [s for s in (serial_slip or seen_serials) if pol["serialized"] and s not in store.by_serial]
@@ -241,16 +241,16 @@ def run(eng: Engine, slip_image, cargo_images, gate_id, driver_id, po_hint, manu
                 if a:
                     cur = store.current_rev(a["submittal_id"])
                     it = store.submittal_item(a["submittal_id"], cur["rev"], a["model"])[0] if cur else None
-                    wt = float(it["weight_kg"]) if it else None
+                    wt = float(it["weight_kg"]) if it and it.get("weight_kg") not in (None, "") else None
                 elif pol.get("submittal_id"):
                     cur = store.current_rev(pol["submittal_id"])
                     it = store.submittal_item(pol["submittal_id"], cur["rev"], pol["model"])[0] if cur else None
-                    wt = float(it["weight_kg"]) if it else None
+                    wt = float(it["weight_kg"]) if it and it.get("weight_kg") not in (None, "") else None
                 ls.assigned_zone, ls.zone_reason = _zone(store, pol["description"], pol["model"], wt)
                 if ls.assigned_zone:
                     lc.append(store.cite_zone(ls.assigned_zone))
             if ls.state == "SHORT_VS_SLIP":
-                needed = min([store.tasks[tk]["start"] for tg in {t for pl in po["lines"] for t in pl["asset_tags"]} for tk in [store.assets[tg]["install_task_id"]] if tk in store.tasks] or [None], default=None)
+                needed = min([store.tasks[tk]["start"] for tg in {t for pl in po["lines"] for t in pl["asset_tags"]} for tk in [store.assets[tg]["install_task_id"]] if tk in store.tasks and store.tasks[tk].get("start")] or [None], default=None)
                 ls.replacement_forecast = replacement_eta(store, po["vendor"], needed)
                 lc.append(Citation(source_type="SUPPLIER_HISTORY", id=po["vendor"], ref=f"accessory series n={ls.replacement_forecast['n_history']}"))
             if ls.physical_qty is not None:

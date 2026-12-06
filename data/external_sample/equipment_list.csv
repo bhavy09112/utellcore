@@ -1,0 +1,6 @@
+Equip ID,Description,Make,Engineering Model,Serial No,Vendor SKU,Functional Tag,PO,PO Line,Submittal,Room,Grid Ref,Drawing,Dwg Rev,Drawing Title,Install Activity,Predecessors,Remarks
+CU-01,180 kW DX cooling unit,Quellaire Thermal,QT-DX180,QX18-20417,QT-DX180-400V50,R2-CU01,PO-OR-1101,1,SUB-15-7200,R2-MECH,C3,M-210,B,Level 2 Mechanical Plan,A-310,A-301,
+CU-02,180 kW DX cooling unit,Quellaire Thermal,QT-DX180,QX18-20418,QT-DX180-400V50,R2-CU02,PO-OR-1101,1,SUB-15-7200,R2-MECH,C5,M-210,B,Level 2 Mechanical Plan,A-320,A-301,FAT witness pending
+PDU-A,400 kVA power distribution unit,Vantrel Power,VT-PDU400,VTP4-55102,VT-PDU400-400V50,R1-PDUA,PO-OR-1102,1,SUB-16-4400,R1-ELEC,A2,E-110,A,Level 1 Electrical Plan,A-410,A-401,
+PDU-B,400 kVA power distribution unit,Vantrel Power,VT-PDU400,VTP4-55103,VT-PDU400-400V50,R1-PDUB,PO-OR-1102,1,SUB-16-4400,R1-ELEC,A4,E-110,A,Level 1 Electrical Plan,A-420,A-401;A-402,
+EF-07,Roof exhaust fan,,,,,,,,,R3-ROOF,F1,,,,,,owner-furnished; no PO yet

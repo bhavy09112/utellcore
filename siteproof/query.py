@@ -38,7 +38,8 @@ def _asset(eng, tag, t0, ctx) -> QueryResult:
     store, ledger = eng.store, eng.ledger
     a = store.assets[tag]
     cur = store.current_rev(a["submittal_id"])
-    po_line = store.po_line[(a["po_id"], int(a["po_line"]))]
+    pl_no = int(a["po_line"]) if str(a.get("po_line") or "").strip().isdigit() else None
+    po_line = store.po_line.get((a["po_id"], pl_no)) or {"promised_date": None, "qty_ordered": None}   # imported asset may lack a PO link
     checks, unknowns, nobs, actions = [], [], [], []
     custody = [{"seq": e["seq"], "ts": e["ts"], "kind": e["kind"], "actor": e["actor"], **{k: v for k, v in e["payload"].items() if k in ("zone_id", "grade", "observed_at", "source", "serial", "verdict", "reported_only")}}
                for e in ledger.events_for(tag, 30)]
@@ -47,15 +48,15 @@ def _asset(eng, tag, t0, ctx) -> QueryResult:
     # --- received? where? how old is the fact?
     if loc is None:
         checks.append(CheckResult(check_id="CHK-ON_SITE", category="ON_SITE", status="FAIL", expected="received on site", observed="no receipt or sighting on record",
-                                  explanation=f"Not yet received: PO {a['po_id']} line {a['po_line']} promised {po_line['promised_date']}; {ledger.received_qty(a['po_id'], int(a['po_line']))} of {po_line['qty_ordered']} received so far.",
-                                  evidence_grade="C", confidence=0.9, citations=[store.cite_po(a["po_id"], int(a["po_line"])), Citation(source_type="LEDGER", id="ledger", ref="no custody events")]))
+                                  explanation=f"Not yet received: PO {a['po_id']} line {a['po_line']} promised {po_line['promised_date']}; {ledger.received_qty(a['po_id'], pl_no) if pl_no else 0} of {po_line['qty_ordered']} received so far.",
+                                  evidence_grade="C", confidence=0.9, citations=[*([store.cite_po(a["po_id"], pl_no)] if a.get("po_id") and pl_no else []), Citation(source_type="LEDGER", id="ledger", ref="no custody events")]))
     else:
         p = loc["payload"]
         z = p.get("zone_id")
         age = _age_h(store, p.get("observed_at") or loc["ts"])
         kind = store.zones.get(z, {}).get("kind", "?")
         half = store.project["evidence_half_life_hours"]["laydown_location" if kind in ("laydown", "staging", "gate") else "installed_location"]
-        stale = age is None or age > half
+        stale = age is None or age > half or z is None      # a receipt with no zone is not a location fact
         reported = bool(p.get("reported_only"))
         wrong = kind == "install" and z != approved
         status = "FAIL" if wrong else ("UNKNOWN" if (stale or reported) else "PASS")
@@ -92,7 +93,7 @@ def _asset(eng, tag, t0, ctx) -> QueryResult:
     unk = [c for c in checks if c.status == "UNKNOWN"]
     readiness = "NOT_READY" if fails else ("UNKNOWN" if unk else "READY")
     verdict = {"NOT_READY": "HOLD", "UNKNOWN": "NEEDS_HUMAN_REVIEW", "READY": "PROCEED"}[readiness]
-    start = task["start"][:16] if task else "n/a"
+    start = (task.get("start") or "unscheduled")[:16] if task else "n/a"
     summary = {"READY": f"{tag} is ready for {task['task_id']} ({start}): every precondition has fresh evidence.",
                "NOT_READY": f"{tag} is NOT ready for {task['task_id'] if task else 'install'} ({start}): " + "; ".join(c.explanation for c in fails)[:340],
                "UNKNOWN": f"{tag} readiness is UNKNOWN: {len(unk)} fact(s) lack fresh evidence ({', '.join(unknowns)[:200]}). I will not call it ready."}[readiness]
@@ -102,7 +103,7 @@ def _asset(eng, tag, t0, ctx) -> QueryResult:
                                                      human_handoff_required=verdict != "PROCEED", handoff_reason=None if verdict == "PROCEED" else readiness),
                       checks=checks, next_best_observations=nobs, actions=actions, privacy=Privacy(),
                       subject={"tag": tag, "model": a["model"], "serial": a["serial"], "approved_zone": approved, "grid": a["grid"], "po": f"{a['po_id']} line {a['po_line']}", "submittal": f"{a['submittal_id']} {cur['rev']}" if cur else a["submittal_id"],
-                               "install_task": task["task_id"] if task else None, "ordered": po_line["qty_ordered"], "received_to_date": ledger.received_qty(a["po_id"], int(a["po_line"]))},
+                               "install_task": task["task_id"] if task else None, "ordered": po_line["qty_ordered"], "received_to_date": ledger.received_qty(a["po_id"], pl_no) if pl_no else None},
                       custody=custody, readiness=readiness, unknowns=unknowns)
     return eng.finish(out, ctx, t0, ["rules:record-store"], {})
 

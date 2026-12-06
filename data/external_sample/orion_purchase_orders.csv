@@ -1,0 +1,8 @@
+PO Number,Supplier,Ln,Vendor Part No,Item Description,Qty Ord,UOM,Promise Date,Tol %,Qty Rec'd To Date,Rec'd Serials,Rec'd Date,CO Rev,CO Effective,Buyer Notes
+PO-OR-1101,Quellaire Thermal,1,QT-DX180-400V50,"180 kW DX cooling unit, 400V/3PH/50Hz",3,EA,2026-12-12,0,1,QX18-20417,2026-12-05,0,,original order
+PO-OR-1101,Quellaire Thermal,1,,,2,,2026-12-10,,,,,CO-1,2026-11-20,scope reduced to 2 units
+PO-OR-1101,Quellaire Thermal,1,,,4,,,,,,,CO-2,2027-01-15,proposed add-back (not yet effective)
+PO-OR-1101,Quellaire Thermal,2,QT-FLEX-KIT-6,Flexible refrigerant connector kit,4,EA,2026-12-10,0,0,,,0,,
+PO-OR-1102,Vantrel Power,1,VT-PDU400-400V50,"400 kVA power distribution unit, 400V/3PH/50Hz",2,EA,2026-12-14,0,0,,,0,,
+PO-OR-1102,Vantrel Power,2,VT-LUG-SET-8,Compression lug set (8 pcs),6,EA,2026-12-14,5,0,,,0,,
+PO-OR-1102,Vantrel Power,3,VT-CAB-TRAY-2M,Cable tray section 2 m,TBD,EA,2026-12-20,0,0,,,0,,quantity pending takeoff

@@ -163,6 +163,6 @@ class Ledger:
                 tag = self.store.serial_to_tag.get(s)
                 if tag:
                     self.append("ASSET_RECEIVED", tag, {"zone_id": r["zone_id"], "receipt_id": r["receipt_id"], "serial": s, "grade": "B",
-                                                       "observed_at": r["date"] + "T09:00:00+05:30",
-                                                       "source": f"signed gate receipt {r['receipt_id']} (slip {r['slip_no']})", "seeded": True}, actor="SEED")
+                                                       "observed_at": (r["date"] + "T09:00:00+05:30") if r.get("date") else None,
+                                                       "source": r.get("source") or f"signed gate receipt {r['receipt_id']} (slip {r['slip_no']})", "seeded": True}, actor="SEED")
             self.append("RECEIPT_SEEDED", r["po_id"], {"receipt_id": r["receipt_id"], "po_line": r["po_line"], "qty": r["qty"]}, actor="SEED")

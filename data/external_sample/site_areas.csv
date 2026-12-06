@@ -1,0 +1,6 @@
+Area Code,Area Name,Area Type,Weather Protected,Crane Access,Max Occupancy,Placard Text
+GATE-N,North gate receiving,gate,No,No,,north gate
+YARD-A,Open laydown yard A (uncovered),yard,No,Yes,40,yard a|laydown a
+SHED-1,Covered laydown shed 1,laydown,Yes,Yes,25,shed one|shed 1
+R1-ELEC,Level 1 electrical room,room,Yes,No,,electrical room one
+R2-MECH,Level 2 mechanical room,room,Yes,No,,mech room two|level two mechanical room

@@ -1,0 +1,8 @@
+Activity ID,Activity Name,Area,Status,Planned Start,Predecessors,Evidence Ref,Evidence Date,Evidence Grade,Crane Booking,Crane Start,Point of No Return
+A-301,Level 2 mech room plinths cast and signed off,R2-MECH,Complete,,,FR-OR-2201,2026-12-06,B,,,
+A-310,Set CU-01 on plinth,R2-MECH,Not Started,2026-12-09T07:00:00+05:30,A-301,,,,CB-31,2026-12-09T07:00:00+05:30,anchoring and refrigerant brazing
+A-320,Set CU-02 on plinth,R2-MECH,Not Started,2026-12-11T07:00:00+05:30,A-301,,,,,,anchoring and refrigerant brazing
+A-401,Level 1 electrical room cable trench inspected,R1-ELEC,Complete,,,FR-OR-2150,2026-11-20,C,,,
+A-402,Level 1 busduct riser installed,R1-ELEC,In Progress,,,FR-OR-2207,2026-12-06,B,,,
+A-410,Set PDU-A,R1-ELEC,Not Started,2026-12-12T07:00:00+05:30,A-401,,,,,,floor anchoring and cable termination
+A-420,Set PDU-B,R1-ELEC,Not Started,2026-12-13T07:00:00+05:30,A-401,,,,,,floor anchoring and cable termination
