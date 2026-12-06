@@ -399,5 +399,5 @@ The 413 count was confirmed with `--collect-only`; the full run was not repeated
 | Members | Bhavy Soni, Shrot Vijayvergiya (both IIT Bombay) |
 | Division | Both researched the idea together. Shrot Vijayvergiya built version 1. Bhavy Soni built the rest (importer, privacy and quality guard, anchors and physical kit, failure scenarios, real-photo benchmark, gated vision reader, field PWA, Amber MCP demo, README and deck). |
 | Repository URL | https://github.com/bhavy09112/utellcore |
-| Demo video URL | `TODO_USER_FILL` |
+| Demo video URL | https://youtu.be/_u9pppDdkvs |
 | Pitch deck | `docs/utellcore_pitch.pptx` |
