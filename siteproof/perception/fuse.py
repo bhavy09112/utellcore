@@ -126,3 +126,157 @@ def fuse(reads: dict[str, dict], ran: list[str], bbox=None, qfactor: float = 1.0
 def empty_read(ran: list[str], note: str | None = None) -> Read:
     return Read(value=None, engines={e: None for e in ran}, agree=False, exact_agree=False, conf=0.0, bbox=None,
                 notes=[note] if note else [])
+
+
+# =====================================================================================================================
+# Vision-reader (VLM) gate and merge. Deterministic. The VLM is a LAST-RESORT tie-breaker, never a first reader.
+# =====================================================================================================================
+from dataclasses import dataclass  # noqa: E402
+from difflib import SequenceMatcher  # noqa: E402
+
+CRITICAL_FIELDS = ("serial", "tag", "model", "po_number", "po", "qty")   # priority order = reason order
+LOCAL_CONF_MIN = 0.80          # below this a critical identifier is "low confidence" (gate rule b2)
+VLM_NOMINAL_CONF = 0.70        # the reader's self-reported confidence is NOT trusted; every VLM read carries this nominal value
+VLM_CORROBORATED_CAP = 0.88    # a VLM can lift a corroborated read by at most +15%, never above this (so never to ~1.0)
+VLM_TIEBREAK_CAP = 0.85
+VLM_PARTIAL_CONF = 0.38        # VLM-only read with partial OCR support (advisory: value stays None)
+VLM_UNCORROBORATED_CONF = 0.20  # VLM-only read with NO OCR support in the region: flagged, trust 0.15
+SUPPORT_RATIO = 0.60           # share of the VLM token's (normalised) characters that OCR text must contain in one run
+SUPPORT_MIN_RUN = 3            # ... and that run must be at least this long (short values need exact token containment)
+
+
+@dataclass
+class GateDecision:
+    escalate: bool
+    reason: str | None = None          # DISAGREE_ON_SERIAL | LOW_CONF_MODEL | ... (first match in priority order)
+    skipped: str | None = None         # why NOT: "quality" when the image failed the blur/resolution check
+
+
+def _ocr_values(rd: Read) -> list[str]:
+    return [v for k, v in (rd.engines or {}).items() if v and not k.startswith("vlm")]
+
+
+def quality_allows_vlm(q) -> bool:
+    """Do not spend a call on an image already known to be unreadable: blur_ok AND resolution_ok (flags from perception.quality)."""
+    flags = set(getattr(q, "flags", []) or [])
+    return "BLURRY" not in flags and "LOW_RES" not in flags
+
+
+def gate_decision(items: list[tuple[str, Read]], quality) -> GateDecision:
+    """THE GATE. Escalate to the vision reader iff
+         (a) quality_allows_vlm(quality)  [no BLURRY, no LOW_RES]            AND
+         (b) for some CRITICAL identifier (serial, tag, model, po_number/po, qty):
+             (b1) two OCR readers produced values that DISAGREE after confusable-glyph collapse (level DISAGREE), OR
+             (b2) a value exists but its local confidence is < 0.80 (or the S/N key was seen but its value unreadable).
+       Clean agreement (EXACT2 / CONF2 with conf >= 0.80) on every critical field never escalates; neither does an absent
+       optional field (no value, no unreadable-key note). `items` = [(field_name, Read), ...]."""
+    crit = [(n, r) for n, r in items if n in CRITICAL_FIELDS and r is not None]
+    if not crit:
+        return GateDecision(False)
+    if not quality_allows_vlm(quality):
+        want = any(_wants(r) for _, r in crit)
+        return GateDecision(False, skipped="quality" if want else None)
+    best: tuple[int, int, str] | None = None
+    for n, r in crit:
+        why = _wants(r)
+        if why:
+            key = (0 if why == "DISAGREE" else 1, CRITICAL_FIELDS.index(n), f"{'DISAGREE_ON' if why == 'DISAGREE' else 'LOW_CONF'}_{n.upper()}")
+            best = key if best is None or key < best else best
+    return GateDecision(True, best[2]) if best else GateDecision(False)
+
+
+def _wants(r: Read) -> str | None:
+    vals = _ocr_values(r)
+    if len({confusable_key(v) for v in vals}) > 1:
+        return "DISAGREE"
+    if r.value is None and not vals:
+        return "LOW" if "key_visible_value_unreadable" in (r.notes or []) else None
+    if r.conf < LOCAL_CONF_MIN:
+        return "LOW"
+    return None
+
+
+def _norm(s: str) -> str:
+    return confusable_key(re.sub(r"[^A-Za-z0-9]", "", s or ""))
+
+
+def support_level(value: str, corpus: list[str]) -> tuple[str, float]:
+    """Hallucination guard. How much of the VLM token, after normalisation (alnum only + confusable-glyph collapse), is
+    present in text the OCR engines actually saw in the region? Returns ("EXACT"|"PARTIAL"|"NONE", ratio).
+    EXACT = the whole token is contained in one OCR string; PARTIAL = a common run covering >= 60% of the token's
+    characters and >= 3 characters (tokens shorter than 3 characters can only be EXACT)."""
+    v = _norm(value)
+    if not v:
+        return "NONE", 0.0
+    best = 0
+    for c in corpus:
+        cn = _norm(c)
+        if not cn:
+            continue
+        if v in cn:
+            return "EXACT", 1.0
+        m = SequenceMatcher(None, v, cn, autojunk=False).find_longest_match(0, len(v), 0, len(cn))
+        best = max(best, m.size)
+    ratio = best / len(v)
+    if len(v) >= SUPPORT_MIN_RUN and best >= SUPPORT_MIN_RUN and ratio >= SUPPORT_RATIO:
+        return "PARTIAL", round(ratio, 2)
+    return "NONE", round(ratio, 2)
+
+
+def merge_vlm(rd: Read, reader: str, raw_value: str | None, corpus: list[str]) -> str:
+    """Add one vision-reader value to a fused Read as engine `vlm:<reader>`. Mutates `rd`; returns a status string.
+      silent          VLM had no (plausible) value -> Read untouched.
+      corroborated    every OCR value confusable-equals the VLM value -> conf lifted by <= +15% (cap 0.88).
+      tiebreak        >=1 OCR engine agrees with the VLM and another dissents -> value = the supported value, conf =
+                      0.75 x the unpenalised local conf (cap 0.85), level CONF2 (reads.level), dissent kept in engines+notes.
+      contradicts     the VLM value matches NO OCR value (OCR had some) -> level DISAGREE, value UNCHANGED (never silently
+                      chosen), conf x0.6; flagged `vlm_uncorroborated` too when OCR text in the region lacks it.
+      vlm_only_*      OCR produced nothing: the VLM value is ADVISORY ONLY (`Read.value` stays None, so level NONE; the
+                      suggestion lives in `engines["vlm:*"]` + note `vlm_suggests:`). conf 0.38 if OCR text in the region
+                      partially supports it, else 0.20 + `vlm_uncorroborated`. It can never drive identity / FAT / spec."""
+    w = _canon(raw_value)
+    if w is None:
+        return "silent"
+    key = f"vlm:{reader}"
+    ocr = {e: v for e, v in (rd.engines or {}).items() if v and not e.startswith("vlm")}
+    rd.engines[key] = w
+    ckw = confusable_key(w)
+    sup = [e for e, v in ocr.items() if confusable_key(v) == ckw]
+    dis = [e for e in ocr if e not in sup]
+    if sup and not dis:
+        rd.notes.append("vlm_corroborates")
+        rd.conf = round(min(VLM_CORROBORATED_CAP, max(rd.conf, rd.conf * 1.15)), 3)
+        return "corroborated"
+    if sup:
+        unpen = rd.conf / 0.3 if "engines_disagree" in rd.notes else rd.conf
+        if any(ocr[e] == w for e in sup):
+            rd.value = w
+        elif not (rd.value and confusable_key(rd.value) == ckw):
+            rd.value = ocr[sup[0]]
+        rd.conf = round(min(VLM_TIEBREAK_CAP, unpen * 0.75), 3)
+        rd.agree = rd.exact_agree = False
+        rd.notes.append("vlm_tiebreak")
+        rd.notes.extend(f"vlm_tiebreak_dissent:{e}={ocr[e]}" for e in dis)
+        return "tiebreak"
+    if ocr:
+        lvl, _ = support_level(w, corpus + list(ocr.values()))
+        rd.notes.append("vlm_contradicts_ocr")
+        if lvl == "NONE":
+            rd.notes.append("vlm_uncorroborated")
+        rd.conf = round(rd.conf * 0.6, 3)
+        rd.agree = rd.exact_agree = False
+        return "contradicts"
+    lvl, ratio = support_level(w, corpus)
+    # OCR read nothing: the VLM value is ADVISORY ONLY. `rd.value` stays None so downstream identity / FAT / spec logic
+    # (which keys off `.value`, and happily confirms a single read that exactly matches a registry entry) can never be
+    # driven by a vision-only read. The suggestion stays visible in `engines["vlm:<reader>"]` and in the notes.
+    rd.agree = rd.exact_agree = False
+    rd.notes.append("vlm_only_read")
+    rd.notes.append(f"vlm_suggests:{w}")
+    if lvl == "NONE":
+        rd.notes.append("vlm_uncorroborated")
+        rd.conf = VLM_UNCORROBORATED_CONF
+        return "vlm_only_uncorroborated"
+    rd.notes.append(f"vlm_partially_corroborated:{ratio:.2f}")
+    rd.conf = VLM_PARTIAL_CONF
+    return "vlm_only_partial"

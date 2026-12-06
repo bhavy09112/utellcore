@@ -28,6 +28,17 @@ def level(read) -> str:
         return "PASS2" if same_model else "EXACT2"
     if len({confusable_key(v) for v in vals}) == 1:
         return "SINGLE" if same_model else "CONF2"
+    # Vision-reader tie-break (perception/fuse.merge_vlm marks it with the note "vlm_tiebreak"): the `vlm:*` value
+    # confusable-equals at least as many OCR engines as dissent. The dissent stays in `engines` (never hidden) and the
+    # grade is capped at CONF2, never EXACT2. Without the explicit note a contradicting VLM is plain DISAGREE.
+    if "vlm_tiebreak" in (getattr(read, "notes", None) or []):
+        eng = read.engines or {}
+        vk = {confusable_key(v) for k, v in eng.items() if k.startswith("vlm:") and v}
+        ocr = [confusable_key(v) for k, v in eng.items() if not k.startswith("vlm:") and v]
+        if len(vk) == 1:
+            sup = sum(1 for o in ocr if o in vk)
+            if sup >= 1 and sup >= len(ocr) - sup:
+                return "CONF2"
     return "DISAGREE"
 
 

@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import re
 
+from . import layout
+from . import lexicon as lex
 from .normalize import clean_text
 
 SEP = r"\s*[:;.,]?\s*"
@@ -75,8 +77,10 @@ def plate_line_fields(u: str) -> dict[str, str]:
     if v:
         out["tag"] = v
     v = value_after(u, fk("MODEL") + r"(?:\s*N[O0]\.?)?")
-    if v:
+    if v and lex.is_model_shape(v):        # 'MODEL NO.' + junk is not a model called 'NO' / 'HI'
         out["model"] = v
+    elif v:
+        out["_model_key"] = "1"           # still a KEY line for the manufacturer heuristic (unchanged block geometry)
     v = value_after(u, SERIAL_KEY, r"([A-Z0-9][A-Z0-9\-]{3,24})")
     if v:
         out["serial"] = v
@@ -102,8 +106,98 @@ def plate_line_fields(u: str) -> dict[str, str]:
     return out
 
 
+def _serial_value_at(u: str, pos: int) -> str | None:
+    """Serial token starting at `pos` (after key + separator). Digit groups that run to the end of the line are kept
+    as printed ('1104 802'); otherwise the first token only. Shape-checked, never repaired."""
+    rest = u[pos:]
+    m = re.match(r"(\d{2,6}(?: \d{2,6}){1,4})\s*$", rest)
+    if m and lex.digits(m.group(1)) >= 5:
+        return m.group(1)
+    m = re.match(r"([A-Z0-9][A-Z0-9\-/.]*)", rest)
+    if not m:
+        return None
+    v = m.group(1).rstrip(".-/")
+    return v if lex.is_serial_shape(v) else None
+
+
+def _value_start(s: str, key_end: int) -> int | None:
+    """Where the value after a key starts. When OCR glued key and value with no space/punctuation ('TYPEDG182/8...'),
+    the value boundary is only trusted on a letter->digit change ('NR254175'); a glued letter run is ambiguous."""
+    m = re.match(r"\s*[:;.,#!]?\s*", s[key_end:])
+    pos = key_end + m.end()
+    if pos >= len(s):
+        return None
+    separated = m.end() > 0 or (key_end > 0 and not s[key_end - 1].isalnum())
+    if not separated and not s[pos].isdigit():
+        return None
+    return pos
+
+
+def generic_line_fields(u: str) -> dict[str, str]:
+    """Multilingual, layout-free fields from ONE text line (used only for fields plate_line_fields did not find).
+    German/French/Spanish keys (Typ, Fabr.-Nr., Nr., Spannung, Tension ...), value-before-unit forms ('600 VOLTS',
+    '0.37 KW') and bare 'NO.'/'NR.' serial keys that nothing qualifies. Every value is shape-checked."""
+    out: dict[str, str] = {}
+    s = lex.strip_foreign(u)
+    s = re.sub(r"^[|!]\s*", "", s)
+    # serial: explicit multilingual key
+    for m in re.finditer(lex.SERIAL_KEYS_ML, s):
+        pos = _value_start(s, m.end())
+        v = _serial_value_at(s, pos) if pos is not None else None
+        if v:
+            out["serial"] = v
+            break
+    if "serial" not in out:
+        # bare 'NO.' / 'NR.' / 'N°' (a stray border glyph glued in front, 'JNR.', is tolerated at line start only)
+        for m in re.finditer(r"(?:(?<![A-Z])|(?<=^[IJL]))(?:N[O0]|NR|N°|Nº|№)\s*[.:#]?\s*(?=\d)", s):
+            if not lex.bare_no_is_serial_key(s, m.start()) and not (m.start() == 1 and s[0] in "IJL"):
+                continue
+            v = _serial_value_at(s, m.end())
+            if v:
+                out["serial"] = v
+                break
+    # model / type
+    for m in re.finditer(lex.MODEL_KEYS_ML, s):
+        pos = _value_start(s, m.end())
+        if pos is None:
+            continue
+        rest = s[pos:]
+        for rx in (r"([A-Z]{1,6} \d[A-Z0-9\-/.]*)", r"([A-Z0-9][A-Z0-9\-/.]*)"):
+            mm = re.match(rx, rest)
+            if mm and lex.is_model_shape(mm.group(1).rstrip(".-/")):
+                out["model"] = mm.group(1).rstrip(".-/")
+                break
+        if "model" in out:
+            break
+    # voltage: key + value, or value + unit
+    m = re.search(lex.VOLT_KEYS_ML + r"\s*[:;.,]?\s*(?:U\s*N?\s*[:=]?\s*)?(\d{2,6}(?:\s?/\s?\d{2,6}){0,2})(?![\d.,])", s)
+    if not m:
+        m = re.search(r"(?<![\d.,/])(\d{2,6}(?:\s?/\s?\d{2,6}){0,2})\s*(?:VOLTS?|VAC|VDC|V)(?![A-Z0-9])", s)
+    if m:
+        v = lex.voltage_value(m.group(1))
+        if v:
+            out["voltage_v"] = v
+    # frequency: multilingual key + value
+    m = re.search(lex.FREQ_KEYS_ML + r"\s*[:;.,]?\s*(\d{2,3})(?![\d.,])", s)
+    if m and lex.freq_value(m.group(1)):
+        out["freq_hz"] = lex.freq_value(m.group(1))
+    # phases: '3 PH', 'PHASE 3', '3-PHASE'
+    m = (re.search(r"(?<![\d.,/])([13])\s*-?\s*(?:PH|PHASES?|PHASEN)(?![A-Z0-9])", s)
+         or re.search(r"(?<![A-Z])(?:PHASES?|PHASEN|FASES?)\s*[:;.,]?\s*([13])(?![\d.,])", s))
+    if m:
+        out["phases"] = m.group(1)
+    # power / capacity: '0.37 KW' or 'KW 0.37' -- skipped when the two orders give different numbers ('KW0.37HP0.5')
+    a = [(n, un) for n, un in re.findall(r"(?<![\d.,A-Z])(\d+(?:[.,]\d+)?)\s*(KW|KVA|HP|MVA)(?![A-Z0-9])", s)]
+    b = [(n, un) for un, n in re.findall(r"(?<![A-Z])(KW|KVA|HP|MVA)\s*[:.]?\s*(\d+(?:[.,]\d+)?)(?![\d.,A-Z])", s)]
+    cands = {(n, un) for n, un in a + b}
+    if len(cands) == 1:
+        n, un = next(iter(cands))
+        out["capacity"] = f"{n} {un}"
+    return out
+
+
 KEY_FIELDS = ("tag", "model", "serial", "voltage_v", "phases", "freq_hz", "capacity", "weight_kg", "_mfd",
-              "_serial_key_only")
+              "_serial_key_only", "_model_key")
 
 
 def parse_plate(view: list[tuple[int, str]], geom: dict[int, dict]) -> dict[str, tuple[str, int]]:
@@ -111,6 +205,7 @@ def parse_plate(view: list[tuple[int, str]], geom: dict[int, dict]) -> dict[str,
     out: dict[str, tuple[str, int]] = {}
     key_slots: list[int] = []
     zone_slots: list[int] = []
+    generic: list[tuple[int, str]] = []
     for i, t in view:
         u = U(t)
         if not u:
@@ -128,6 +223,18 @@ def parse_plate(view: list[tuple[int, str]], geom: dict[int, dict]) -> dict[str,
         for k, v in f.items():
             if (not k.startswith("_") or k == "_serial_key_only") and k not in out:
                 out[k] = (v, i)
+        generic.append((i, u))
+    # Real-world plates: multilingual keys on one line, then geometric label->value pairing (layout.py). These only fill
+    # fields the strict KEY: VALUE parser above did not find, so its behaviour on the project's own labels is unchanged.
+    for i, u in generic:
+        for k, v in generic_line_fields(u).items():
+            if k not in out:
+                out[k] = (v, i)
+    for k, hit in layout.pair_fields(view, geom, upper=U).items():
+        if k not in out:
+            out[k] = hit
+    if "serial" in out:
+        out.pop("_serial_key_only", None)
     # manufacturer: second text line above the first KEY line of the plate block (first is the description)
     if key_slots:
         kb = [geom[i]["bbox"] for i in key_slots]

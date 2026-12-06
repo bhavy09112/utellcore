@@ -232,9 +232,29 @@ class Engine:
                 res.summary = "Citation integrity gate removed unverifiable sources; escalated. " + res.summary
         label_evidence_states(res)
         res.record_as_of = self.store.project["as_of"]
-        res.telemetry = Telemetry(models_used=models, latency_ms=round((time.perf_counter() - t0) * 1000, 1),
-                                  stages_ms={k: round(v, 1) for k, v in stages.items()}, active_project=self.store.project.get("project_id"))
+        res.telemetry = self._telemetry(models, t0, stages)
         return res
+
+    def _telemetry(self, models: list[str], t0: float, stages: dict[str, float]) -> Telemetry:
+        """Telemetry incl. the Milestone-5 reader/escalation/cost fields. The vision reader's per-request accounting
+        (vlm.VlmRun) is consumed here; on the local path every extra field keeps its $0 / no-escalation default."""
+        from .perception import vlm
+        run = vlm.end_run()
+        used = [m.split(":", 1)[1] for m in models if m.startswith("ocr:")]
+        models = list(models)
+        extra: dict[str, Any] = {}
+        if run is not None and (run.calls or run.skipped or run.errors):
+            used += [r for r in run.readers if r not in used]
+            models += [r for r in run.readers if r not in models]
+            extra = dict(escalation_triggered=run.calls > 0, escalation_reason=run.reasons[0] if run.reasons else None,
+                         vlm_calls=run.calls, escalation_skipped=run.skipped, vlm_errors=list(run.errors))
+            if run.calls:
+                extra.update(estimated_cost_usd=round(run.usd, 6), tokens={"vlm_input": run.tokens_in, "vlm_output": run.tokens_out},
+                             cost_note=("Local OCR path costs $0. The optional vision reader " + "/".join(run.readers) + f" made {run.calls} call(s); "
+                                        "cost is an ESTIMATE from a price table and token estimates, not a billed amount. "
+                                        "Vision reader: implemented, untested against a live API."))
+        return Telemetry(models_used=models, readers_used=used, latency_ms=round((time.perf_counter() - t0) * 1000, 1),
+                         stages_ms={k: round(v, 1) for k, v in stages.items()}, active_project=self.store.project.get("project_id"), **extra)
 
     def maybe_handoff(self, res: ToolResult, subject: str | None, owner_role: str, severity: str, payload: dict) -> None:
         if res.verdict in ("HOLD", "NEEDS_HUMAN_REVIEW"):
@@ -248,21 +268,29 @@ class Engine:
     def check_install(self, image: str | None = None, zone_id: str | None = None, device_id: str | None = None, lift_weight_kg: float | None = None,
                       evidence: list | None = None):
         from .install import run
+        from .perception import vlm
+        vlm.begin_run()          # fresh per-request vision-reader budget (consumed by finish())
         return run(self, image, zone_id, device_id, lift_weight_kg, evidence)
 
     def check_delivery(self, slip_image: str | None = None, cargo_images: list[str] | None = None, gate_id: str | None = None,
                        driver_id: str | None = None, po_hint: str | None = None, manual_counts: dict[str, int] | None = None,
                        damage_notes: str | None = None, commit: bool = False, evidence: list | None = None):
         from .delivery import run
+        from .perception import vlm
+        vlm.begin_run()
         return run(self, slip_image, cargo_images or [], gate_id, driver_id, po_hint, manual_counts or {}, damage_notes, commit, evidence)
 
     def log_site_note(self, audio: str | None = None, transcript: str | None = None, device_id: str | None = None,
                       zone_id: str | None = None):
         from .notes import run
+        from .perception import vlm
+        vlm.begin_run()
         return run(self, audio, transcript, device_id, zone_id)
 
     def query_asset(self, query: str):
         from .query import run
+        from .perception import vlm
+        vlm.begin_run()
         return run(self, query)
 
     def list_handoffs(self, status: str | None = None, severity: str | None = None):

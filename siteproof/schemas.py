@@ -192,6 +192,13 @@ class Telemetry(BaseModel):
     tokens: dict[str, int] | None = None
     cost_note: str = "All default models run locally on CPU: $0 marginal cost."
     active_project: str | None = Field(default=None, description="project_id of the record store this result was checked against")
+    # Milestone 5: optional gated vision reader. All defaults describe the $0 local path (no escalation).
+    readers_used: list[str] = Field(default_factory=list, description="perception readers that ran, e.g. ['rapidocr','tesseract'] (+ 'vlm:claude' if the vision reader was called)")
+    escalation_triggered: bool = Field(default=False, description="True iff the gated vision reader was actually called at least once in this request")
+    escalation_reason: str | None = Field(default=None, description="why the gate fired (first call), e.g. DISAGREE_ON_SERIAL, LOW_CONF_MODEL; null on the local path")
+    vlm_calls: int = Field(default=0, description="number of vision-reader calls made in this request (budget-capped)")
+    escalation_skipped: str | None = Field(default=None, description="BUDGET_MAX_CALLS / BUDGET_MAX_USD when the gate fired but the per-run budget refused the call")
+    vlm_errors: list[str] = Field(default_factory=list, description="failure classes of vision calls or config (malformed output, timeout ...); local reads were used instead")
 
 
 class ToolResult(BaseModel):

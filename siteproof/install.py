@@ -342,7 +342,7 @@ def run(eng: Engine, image: str | None, zone_id: str | None, device_id: str | No
     if asset:
         lvs = level(f.get("serial"))
         serial_confirmed = info.get("serial_tag") == asset["tag"] and (
-            lvs in ("EXACT2", "PASS2", "CONF2") or ("tag" in res.bridge_keys and info.get("serial_exact")))
+            lvs in ("EXACT2", "PASS2", "CONF2") or (lvs != "DISAGREE" and "tag" in res.bridge_keys and info.get("serial_exact")))
 
     # ---- SPEC (against the *approved* submittal revision, text taken from the PDF when available)
     corr_agree, corr_total = 0, 0

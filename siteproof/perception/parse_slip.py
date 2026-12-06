@@ -11,8 +11,10 @@ import re
 
 import numpy as np
 
+from . import layout
+from . import lexicon as lex
 from .parse_label import PO_VAL
-from .parse_plate import SEP, U
+from .parse_plate import SEP, U, _value_start
 
 HEADER_WORDS = [("line", r"LINE|LN"), ("sku", r"SKU|ITEM|PART"), ("description", r"DESC\w*"),
                 ("qty", r"QTY|QUANTITY"), ("uom", r"UOM|UNIT"), ("serials", r"SERIAL\w*")]
@@ -71,7 +73,91 @@ def header_fields(view_rows: list[str]) -> dict[str, str]:
         m = re.search(r"(?:CUSTOMER|CUST\.?)\s*P\s*[O0]\s*(?:N[O0]\.?|NUMBER)?" + SEP + PO_VAL.replace("L[I1]NE", "SHIP"), u)
         if m and "po_number" not in out:
             out["po_number"] = m.group(1).strip("-")
+        for k, v in generic_header_fields(u).items():
+            out.setdefault(k, v)
     return out
+
+
+_PHONE = re.compile(r"^\+?\d{1,4}(?:[ \-/]\d{2,5}){2,}$")
+
+
+def po_value(tok: str) -> str | None:
+    """PO / order reference: 4-25 chars, starts alphanumeric, >= 3 digits, not a date, decimal, amount or phone."""
+    t = tok.strip(" .:;,|()[]'\"")
+    if not re.fullmatch(r"[A-Z0-9][A-Z0-9\-/]{3,24}", t) or lex.digits(t) < 3:
+        return None
+    if lex._DATE_LIKE.match(t) or lex._DECIMAL.match(t) or _PHONE.match(t):
+        return None
+    return t
+
+
+def slipno_value(tok: str) -> str | None:
+    """Delivery-note number: mostly digits (>= 4), optional letter prefix / separators, <= 16 chars."""
+    t = tok.strip(" .:;,|()[]'\"")
+    if not re.fullmatch(r"[A-Z]{0,3}-?\d[\d\-/]{3,15}", t) or lex.digits(t) < 4:
+        return None
+    if lex._DATE_LIKE.match(t) or lex._DECIMAL.match(t):
+        return None
+    return t
+
+
+_VEHICLE = {"FAHRZEUG", "KFZ", "LKW", "WAGEN", "VEHICLE", "TRUCK", "TRAILER", "KENNZEICHEN", "LICENSE", "LICENCE",
+            "PLATE", "CAR", "WAGON", "FAHRER", "DRIVER", "SEAL", "CONTAINER", "TOUR", "ROUTE", "KUNDE", "KUNDENNR",
+            "UST", "VAT", "TAX", "STEUER", "IBAN", "BLZ", "KONTO", "BANK", "PLZ", "POSTFACH", "BOX"}
+_DATE_VAL = r"(\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./](?:\d{4}|\d{2})(?!\d))"
+
+
+def generic_header_fields(u: str) -> dict[str, str]:
+    """Multilingual slip header fields from ONE row (only used where the SPEC-format parser found nothing).
+    po_number: PO / P.O. / Purchase Order / Order No. / Bestell-Nr. / Auftrags-Nr. / N° de commande / Pedido ...
+    slip_no:   Delivery note / Lieferschein / Albaran No., or a bare 'No.'/'Nr.'/'N°' that nothing qualifies.
+    date:      Date / Datum / Fecha + a numeric date. Values must be the token right after the key."""
+    out: dict[str, str] = {}
+    s = lex.strip_foreign(u)
+    for m in re.finditer(lex.PO_KEYS_ML, s):
+        pos = _value_start(s, m.end())
+        if pos is None:
+            continue
+        tok = re.match(r"\S+", s[pos:])
+        v = po_value(tok.group(0)) if tok else None
+        if v:
+            out["po_number"] = v
+            break
+    for m in re.finditer(lex.SLIPNO_KEYS_ML, s):
+        pos = _value_start(s, m.end())
+        tok = re.match(r"\S+", s[pos:]) if pos is not None else None
+        v = slipno_value(tok.group(0)) if tok else None
+        if v:
+            out["slip_no"] = v
+            break
+    if "slip_no" not in out:
+        for m in re.finditer(r"(?<![A-Z])(?:N[O0]|NR|N°|Nº|№)(?=\s*[.:#]?\s*\d)", s):
+            w = lex.preceding_word(s, m.start())
+            if not lex.bare_no_is_serial_key(s, m.start()) or w in _VEHICLE or re.search(lex.PO_KEYS_ML + r"\s*$", s[:m.end()]):
+                continue
+            pos = _value_start(s, m.end())
+            tok = re.match(r"\S+", s[pos:]) if pos is not None else None
+            v = slipno_value(tok.group(0)) if tok else None
+            if v and v != out.get("po_number"):
+                out["slip_no"] = v
+                break
+    m = re.search(lex.DATE_KEYS_ML + r"\s*[:;.,]?\s*" + _DATE_VAL, s)
+    if m:
+        out["date"] = m.group(1)
+    return out
+
+
+SLIP_SPECS = (
+    layout.FieldSpec("po_number", lex.PO_KEYS_ML + r"|(?<![A-Z])P\s*\.?\s*[O0]\s*\.?", None, po_value),
+    layout.FieldSpec("slip_no", lex.SLIPNO_KEYS_ML, None, slipno_value),
+)
+
+
+def header_pairs(view: list[tuple[int, str]], geom: dict[int, dict]) -> dict[str, tuple[str, int]]:
+    """Geometric slip header fields: a label box ('Order No.', 'PO', 'Bestell-Nr.', 'Delivery note no.') paired with the
+    value box to its right or directly below it (layout.pair_fields). For ONE engine/pass; geometry shared.
+    Not wired into perceive_slip yet (see docs/READER_GENERALIZATION.md, 'hook')."""
+    return layout.pair_fields(view, geom, specs=SLIP_SPECS, upper=U)
 
 
 def find_header(rows: list[list[int]], texts_any: dict[int, str]) -> int | None:

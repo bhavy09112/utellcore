@@ -9,7 +9,8 @@ import cv2
 import numpy as np
 
 from . import ocr as O
-from .fuse import empty_read, fuse
+from .fuse import empty_read, fuse, gate_decision, merge_vlm
+from .normalize import confusable_key
 from .parse_label import LABEL_FIELDS, cluster_slots, parse_label, split_labels
 from .parse_plate import parse_plate
 from .parse_slip import (cells_for, column_lefts, find_header, header_fields, is_table_row, row_text, rows_of,
@@ -17,6 +18,7 @@ from .parse_slip import (cells_for, column_lefts, find_header, header_fields, is
 from .privacy import guard, load_image
 from .quality import assess, glare_near, quality_factor
 from .types import PLATE_FIELDS, CargoObs, Label, PlateObs, PreparedImage, Privacy, Quality, Read, SlipLine, SlipObs
+from . import vlm as V
 from .vlm import get_vlm
 
 MODES = ("crop", "full")
@@ -102,6 +104,92 @@ def _add_vlm(fields: dict[str, Read], work, kind: str, mapping: dict[str, str] |
             rd.notes.append("vlm_disagrees")
 
 
+# ---------------------------------------------------------------------------------------------- gated vision reader
+def _near(b, target, margin_f=0.5) -> bool:
+    if target is None:
+        return True
+    m = max(20.0, margin_f * max(target[2] - target[0], target[3] - target[1]))
+    return not (b[2] < target[0] - m or b[0] > target[2] + m or b[3] < target[1] - m or b[1] > target[3] + m)
+
+
+def _corpus(slots, bbox) -> list[str]:
+    """Every raw OCR string (both engines, both passes) seen in the region (the whole image when bbox is unknown)."""
+    out = []
+    for s in slots:
+        if _near(s.bbox, bbox):
+            out.extend(t for t in s.texts.values() if t)
+    return out
+
+
+def _merge(rd: Read, res, value, slots, allow_vlm_only: bool = True) -> None:
+    if rd is None or value is None:
+        return
+    if not allow_vlm_only and not any(v for e, v in rd.engines.items() if not e.startswith("vlm")):
+        return          # table rows / labels: never create a read where OCR saw nothing
+    merge_vlm(rd, res.reader, value, _corpus(slots, rd.bbox))
+
+
+def _vlm_stage(kind: str, work, q, crit, apply, legacy_fields=None) -> None:
+    """Run the deterministic gate; at most one VLM call per image; merge its reads. Never raises, never required.
+    A legacy injected client (tests only, `vlm.set_vlm_client`) bypasses the gate exactly as before."""
+    if work is None:
+        return
+    try:
+        if get_vlm() is not None:
+            if legacy_fields is not None:
+                _add_vlm(legacy_fields, work, kind)
+            return
+        dec = gate_decision(crit, q)
+        if not dec.escalate:
+            return
+        res = V.escalate(kind, work, dec.reason)
+        if res is not None:
+            apply(res)
+    except Exception:  # noqa: BLE001
+        return
+
+
+def _apply_flat(fields: dict[str, Read], res, slots) -> None:
+    for k, rd in fields.items():
+        if k in res.fields:
+            _merge(rd, res, res.fields[k], slots)
+
+
+def _row_match(vals_by_field: dict[str, list[str]], row: dict) -> bool:
+    for k, vs in vals_by_field.items():
+        v = row.get(k)
+        if v and confusable_key(v) in {confusable_key(x) for x in vs if x}:
+            return True
+    return False
+
+
+def _apply_slip(hdr: dict[str, Read], lines: list[SlipLine], res, slots) -> None:
+    _apply_flat(hdr, res, slots)
+    used: set[int] = set()
+    for row in res.rows:
+        for i, ln in enumerate(lines):
+            if i in used or not _row_match({"sku": [ln.sku.value, *ln.sku.engines.values()]}, row):
+                continue
+            used.add(i)
+            _merge(ln.qty, res, row.get("qty"), slots, allow_vlm_only=False)
+            _merge(ln.sku, res, row.get("sku"), slots, allow_vlm_only=False)
+            break
+
+
+def _apply_cargo(labels: list[Label], zone: Read, res, slots) -> None:
+    _merge(zone, res, res.fields.get("zone_marker"), slots)
+    used: set[int] = set()
+    for row in res.rows:
+        for i, lb in enumerate(labels):
+            vals = {k: [getattr(lb, k).value, *getattr(lb, k).engines.values()] for k in ("sku", "serial", "po")}
+            if i in used or not _row_match(vals, row):
+                continue
+            used.add(i)
+            for k in ("po", "po_line", "sku", "serial", "gross_wt_kg", "approval_tag"):
+                _merge(getattr(lb, k), res, row.get(k), slots, allow_vlm_only=False)
+            break
+
+
 def _empty_quality():
     return Quality(ok=False, flags=["LOW_RES"])
 
@@ -138,7 +226,8 @@ def perceive_plate(image) -> PlateObs:
             g = glare_near(work, rd.bbox, extend_right=6.0)
             if g > 0.02:
                 rd.notes.append(f"glare_overlap:{g:.2f}")
-    _add_vlm(fields, work, "plate")
+    _vlm_stage("plate", work, q, [(k, fields[k]) for k in ("serial", "tag", "model")],
+               lambda res: _apply_flat(fields, res, slots), legacy_fields=fields)
     timing["parse_ms"] = round((time.perf_counter() - t0) * 1000, 1)
     timing["total_ms"] = round((time.perf_counter() - T0) * 1000, 1)
     return PlateObs(image_id=image_id, quality=q, privacy=priv, fields=fields, lines=O.ocr_lines(slots),
@@ -184,6 +273,8 @@ def perceive_cargo(image) -> CargoObs:
     per = {eng: {mode: parse_plate([(i, t) for i, t in _texts(slots, eng, mode).items() if t], geom) for mode in MODES}
            for eng in ran}
     zone = _fuse_field(per, "zone_marker", slots, ran, work, qf)
+    _vlm_stage("cargo", work, q, [(n, getattr(lb, n)) for lb in labels for n in ("po", "serial")],
+               lambda res: _apply_cargo(labels, zone, res, slots))
     timing["parse_ms"] = round((time.perf_counter() - t0) * 1000, 1)
     timing["total_ms"] = round((time.perf_counter() - T0) * 1000, 1)
     return CargoObs(image_id=image_id, quality=q, privacy=priv, labels=labels, zone_marker=zone,
@@ -252,7 +343,8 @@ def perceive_slip(image) -> SlipObs:
             ln.slip_line = n
             if ln.line_read is not None:
                 ln.line_read.notes.append("slip_line_positional_fallback")
-    _add_vlm(hdr, work, "slip")
+    _vlm_stage("slip", work, q, [("po_number", hdr["po_number"])] + [("qty", ln.qty) for ln in lines],
+               lambda res: _apply_slip(hdr, lines, res, slots), legacy_fields=hdr)
     timing["parse_ms"] = round((time.perf_counter() - t0) * 1000, 1)
     timing["total_ms"] = round((time.perf_counter() - T0) * 1000, 1)
     return SlipObs(image_id=image_id, quality=q, privacy=priv, po_number=hdr["po_number"], slip_no=hdr["slip_no"],

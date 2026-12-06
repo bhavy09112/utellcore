@@ -1,0 +1,977 @@
+{
+ "about": "DEV split only (eval/ood_dataset/split.json). 'before' = committed baseline code (harness observed values), 'after' = this change, perception output per field with its agreement level, next to the hand transcription. TEST images are not listed here.",
+ "images": {
+  "NP01.jpg": {
+   "case": "OOD-NP01",
+   "type": "MATCH",
+   "before": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "RESOLVED",
+    "resolved_asset": "EQ-01",
+    "observed": {
+     "manufacturer": "LISTED",
+     "model": "PM126-42-075",
+     "serial": "247978-15",
+     "freq_hz": "60",
+     "phases": "3"
+    }
+   },
+   "after": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "RESOLVED",
+    "resolved_asset": "EQ-01",
+    "observed": {
+     "manufacturer": "LISTED",
+     "model": "PM126-42-075",
+     "serial": "247978-15",
+     "freq_hz": "60",
+     "phases": "3"
+    },
+    "checks": {
+     "IDENTITY": "PASS",
+     "SPEC": "UNKNOWN",
+     "SUBMITTAL_STATUS": "PASS",
+     "FAT_RELEASE": "UNKNOWN",
+     "LOCATION": "UNKNOWN",
+     "PREREQUISITES": "PASS"
+    },
+    "perception_fields": {
+     "manufacturer": {
+      "value": "LISTED",
+      "level": "DISAGREE",
+      "engines": {
+       "rapidocr": "LISTED",
+       "tesseract": "POWER MANAGEMENT MODULE™ PMM"
+      }
+     },
+     "model": {
+      "value": "PM126-42-075",
+      "level": "EXACT2",
+      "engines": {
+       "rapidocr": "PM126-42-075",
+       "tesseract": "PM126-42-075"
+      }
+     },
+     "serial": {
+      "value": "247978-15",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": "247978-15",
+       "tesseract": null
+      }
+     },
+     "freq_hz": {
+      "value": "60",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": "60",
+       "tesseract": null
+      }
+     },
+     "phases": {
+      "value": "3",
+      "level": "EXACT2",
+      "engines": {
+       "rapidocr": "3",
+       "tesseract": "3"
+      }
+     }
+    }
+   },
+   "vs_transcription": {
+    "model": {
+     "transcription": "PM126-42-075",
+     "after": "PM126-42-075"
+    },
+    "serial": {
+     "transcription": "247978-15",
+     "after": "247978-15"
+    },
+    "voltage_v": {
+     "transcription": "480 VAC (input); 120/208 VAC (output)",
+     "after": null
+    },
+    "freq_hz": {
+     "transcription": 60,
+     "after": "60"
+    },
+    "phases": {
+     "transcription": "3",
+     "after": "3"
+    },
+    "capacity": {
+     "transcription": null,
+     "after": null
+    },
+    "manufacturer": {
+     "transcription": "MGE UPS Systems",
+     "after": "LISTED"
+    }
+   }
+  },
+  "NP03.jpg": {
+   "case": "OOD-NP03",
+   "type": "MISMATCH",
+   "before": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "UNLISTED",
+    "resolved_asset": null,
+    "observed": {
+     "manufacturer": "PRODUCT NAME产品名称",
+     "model": "NO"
+    }
+   },
+   "after": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "UNLISTED",
+    "resolved_asset": null,
+    "observed": {
+     "manufacturer": "PRODUCT NAME产品名称",
+     "model": "S205S-125W-46/50C",
+     "serial": "50681H54116024",
+     "voltage_v": "380/415",
+     "freq_hz": "50",
+     "phases": "3"
+    },
+    "checks": {
+     "IDENTITY": "UNKNOWN",
+     "LOCATION": "UNKNOWN"
+    },
+    "perception_fields": {
+     "manufacturer": {
+      "value": "PRODUCT NAME产品名称",
+      "level": "DISAGREE",
+      "engines": {
+       "rapidocr": "PRODUCT NAME产品名称",
+       "tesseract": "PRODUCT NAME # B28"
+      }
+     },
+     "model": {
+      "value": "S205S-125W-46/50C",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": "S205S-125W-46/50C",
+       "tesseract": null
+      }
+     },
+     "serial": {
+      "value": "50681H54116024",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": "50681H54116024",
+       "tesseract": null
+      }
+     },
+     "voltage_v": {
+      "value": "380/415",
+      "level": "EXACT2",
+      "engines": {
+       "rapidocr": "380/415",
+       "tesseract": "380/415"
+      }
+     },
+     "freq_hz": {
+      "value": "50",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": "50",
+       "tesseract": null
+      }
+     },
+     "phases": {
+      "value": "3",
+      "level": "EXACT2",
+      "engines": {
+       "rapidocr": "3",
+       "tesseract": "3"
+      }
+     }
+    }
+   },
+   "vs_transcription": {
+    "model": {
+     "transcription": "YFS205S-125W-46/50C",
+     "after": "S205S-125W-46/50C"
+    },
+    "serial": {
+     "transcription": "50681H54116024",
+     "after": "50681H54116024"
+    },
+    "voltage_v": {
+     "transcription": "380/415",
+     "after": "380/415"
+    },
+    "freq_hz": {
+     "transcription": 50,
+     "after": "50"
+    },
+    "phases": {
+     "transcription": "3",
+     "after": "3"
+    },
+    "capacity": {
+     "transcription": null,
+     "after": null
+    },
+    "manufacturer": {
+     "transcription": "YORK by Johnson Controls (Johnson Controls Air Conditioning and Refrigeration (Wuxi) Co., Ltd)",
+     "after": "PRODUCT NAME产品名称"
+    }
+   }
+  },
+  "NP04.jpg": {
+   "case": "OOD-NP04",
+   "type": "MATCH",
+   "before": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "UNREADABLE",
+    "resolved_asset": null,
+    "observed": {
+     "manufacturer": "INS.CLF",
+     "freq_hz": "50"
+    }
+   },
+   "after": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "RESOLVED",
+    "resolved_asset": "EQ-02",
+    "observed": {
+     "manufacturer": "INS.CLF",
+     "serial": "1212073091",
+     "freq_hz": "50",
+     "capacity": "0.37 KW"
+    },
+    "checks": {
+     "IDENTITY": "PASS",
+     "SPEC": "UNKNOWN",
+     "SUBMITTAL_STATUS": "PASS",
+     "FAT_RELEASE": "PASS",
+     "LOCATION": "UNKNOWN",
+     "PREREQUISITES": "PASS"
+    },
+    "perception_fields": {
+     "manufacturer": {
+      "value": "INS.CLF",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": "INS.CLF",
+       "tesseract": null
+      }
+     },
+     "serial": {
+      "value": "1212073091",
+      "level": "EXACT2",
+      "engines": {
+       "rapidocr": "1212073091",
+       "tesseract": "1212073091"
+      }
+     },
+     "freq_hz": {
+      "value": "50",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": "50",
+       "tesseract": null
+      }
+     },
+     "capacity": {
+      "value": "0.37 KW",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": null,
+       "tesseract": "0.37 KW"
+      }
+     }
+    }
+   },
+   "vs_transcription": {
+    "model": {
+     "transcription": "FRAME MS 711-2",
+     "after": null
+    },
+    "serial": {
+     "transcription": "1212073091",
+     "after": "1212073091"
+    },
+    "voltage_v": {
+     "transcription": "230/400",
+     "after": null
+    },
+    "freq_hz": {
+     "transcription": 50,
+     "after": "50"
+    },
+    "phases": {
+     "transcription": "3",
+     "after": null
+    },
+    "capacity": {
+     "transcription": "0.37 kW / 0.5 HP",
+     "after": "0.37 KW"
+    },
+    "manufacturer": {
+     "transcription": "MALMBERGS",
+     "after": "INS.CLF"
+    }
+   }
+  },
+  "NP07.jpg": {
+   "case": "OOD-NP07",
+   "type": "MISMATCH",
+   "before": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "UNREADABLE",
+    "resolved_asset": null,
+    "observed": {
+     "manufacturer": "JNR.1104802",
+     "freq_hz": "50"
+    }
+   },
+   "after": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "AMBIGUOUS",
+    "resolved_asset": null,
+    "observed": {
+     "manufacturer": "JNR.1104802",
+     "serial": "1104802",
+     "freq_hz": "50",
+     "capacity": "115 KW"
+    },
+    "checks": {
+     "IDENTITY": "UNKNOWN",
+     "LOCATION": "UNKNOWN"
+    },
+    "perception_fields": {
+     "manufacturer": {
+      "value": "JNR.1104802",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": "JNR.1104802",
+       "tesseract": null
+      }
+     },
+     "serial": {
+      "value": "1104802",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": "1104802",
+       "tesseract": null
+      }
+     },
+     "freq_hz": {
+      "value": "50",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": "50",
+       "tesseract": null
+      }
+     },
+     "capacity": {
+      "value": "115 KW",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": "115 KW",
+       "tesseract": null
+      }
+     }
+    }
+   },
+   "vs_transcription": {
+    "model": {
+     "transcription": "NKT 115-4",
+     "after": null
+    },
+    "serial": {
+     "transcription": "1104 802",
+     "after": "1104802"
+    },
+    "voltage_v": {
+     "transcription": "400/231",
+     "after": null
+    },
+    "freq_hz": {
+     "transcription": 50,
+     "after": "50"
+    },
+    "phases": {
+     "transcription": "3",
+     "after": null
+    },
+    "capacity": {
+     "transcription": "115 kW (KVA field blank)",
+     "after": "115 KW"
+    },
+    "manufacturer": {
+     "transcription": "Anton Piller KG, Osterode/Harz, West-Germany",
+     "after": "JNR.1104802"
+    }
+   }
+  },
+  "NP10.jpg": {
+   "case": "OOD-NP10",
+   "type": "UNLISTED",
+   "before": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "UNREADABLE",
+    "resolved_asset": null,
+    "observed": {
+     "manufacturer": "600JVOLTS"
+    }
+   },
+   "after": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "UNLISTED",
+    "resolved_asset": null,
+    "observed": {
+     "manufacturer": "600JVOLTS",
+     "serial": "IS7P205",
+     "voltage_v": "600"
+    },
+    "checks": {
+     "IDENTITY": "UNKNOWN",
+     "LOCATION": "UNKNOWN"
+    },
+    "perception_fields": {
+     "manufacturer": {
+      "value": "600JVOLTS",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": "600JVOLTS",
+       "tesseract": null
+      }
+     },
+     "serial": {
+      "value": "IS7P205",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": "IS7P205",
+       "tesseract": null
+      }
+     },
+     "voltage_v": {
+      "value": "600",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": "600",
+       "tesseract": null
+      }
+     }
+    }
+   },
+   "vs_transcription": {
+    "model": {
+     "transcription": "Marine D.C. Motor (no separate model number shown)",
+     "after": null
+    },
+    "serial": {
+     "transcription": null,
+     "after": "IS7P205"
+    },
+    "voltage_v": {
+     "transcription": "600 (DC)",
+     "after": "600"
+    },
+    "freq_hz": {
+     "transcription": null,
+     "after": null
+    },
+    "phases": {
+     "transcription": null,
+     "after": null
+    },
+    "capacity": {
+     "transcription": "1000 HP",
+     "after": null
+    },
+    "manufacturer": {
+     "transcription": "Westinghouse Electric & Manufacturing Company, East Pittsburgh Works, Pa., U.S.A.",
+     "after": "600JVOLTS"
+    }
+   }
+  },
+  "NP14.jpg": {
+   "case": "OOD-NP14",
+   "type": "UNLISTED",
+   "before": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "UNREADABLE",
+    "resolved_asset": null,
+    "observed": {}
+   },
+   "after": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "UNREADABLE",
+    "resolved_asset": null,
+    "observed": {},
+    "checks": {
+     "IDENTITY": "UNKNOWN",
+     "LOCATION": "UNKNOWN"
+    },
+    "perception_fields": {}
+   },
+   "vs_transcription": {
+    "model": {
+     "transcription": "type string begins with Cyrillic letters, '-250000/220-' (rest not reliable)",
+     "after": null
+    },
+    "serial": {
+     "transcription": "140238",
+     "after": null
+    },
+    "voltage_v": {
+     "transcription": "235 / 15.75 kV (HT/BT)",
+     "after": null
+    },
+    "freq_hz": {
+     "transcription": 50,
+     "after": null
+    },
+    "phases": {
+     "transcription": null,
+     "after": null
+    },
+    "capacity": {
+     "transcription": "250000 kVA",
+     "after": null
+    },
+    "manufacturer": {
+     "transcription": "Soviet-made (logo only, maker name not legible)",
+     "after": null
+    }
+   }
+  },
+  "NP16.jpg": {
+   "case": "OOD-NP16",
+   "type": "MATCH",
+   "before": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "UNREADABLE",
+    "resolved_asset": null,
+    "observed": {}
+   },
+   "after": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "UNREADABLE",
+    "resolved_asset": null,
+    "observed": {},
+    "checks": {
+     "IDENTITY": "UNKNOWN",
+     "LOCATION": "UNKNOWN"
+    },
+    "perception_fields": {}
+   },
+   "vs_transcription": {
+    "model": {
+     "transcription": "C4",
+     "after": null
+    },
+    "serial": {
+     "transcription": "140 557 103 007 18",
+     "after": null
+    },
+    "voltage_v": {
+     "transcription": "380/220",
+     "after": null
+    },
+    "freq_hz": {
+     "transcription": 50,
+     "after": null
+    },
+    "phases": {
+     "transcription": null,
+     "after": null
+    },
+    "capacity": {
+     "transcription": null,
+     "after": null
+    },
+    "manufacturer": {
+     "transcription": "VEB Starkstrom-Anlagenbau Rostock (VEM)",
+     "after": null
+    }
+   }
+  },
+  "NP18.jpg": {
+   "case": "OOD-NP18",
+   "type": "MATCH",
+   "before": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "UNREADABLE",
+    "resolved_asset": null,
+    "observed": {}
+   },
+   "after": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "AMBIGUOUS",
+    "resolved_asset": null,
+    "observed": {
+     "serial": "254175"
+    },
+    "checks": {
+     "IDENTITY": "UNKNOWN",
+     "LOCATION": "UNKNOWN"
+    },
+    "perception_fields": {
+     "serial": {
+      "value": "254175",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": "254175",
+       "tesseract": null
+      }
+     }
+    }
+   },
+   "vs_transcription": {
+    "model": {
+     "transcription": "DG 182/8",
+     "after": null
+    },
+    "serial": {
+     "transcription": "254175",
+     "after": "254175"
+    },
+    "voltage_v": {
+     "transcription": "2 x 3400",
+     "after": null
+    },
+    "freq_hz": {
+     "transcription": 50,
+     "after": null
+    },
+    "phases": {
+     "transcription": null,
+     "after": null
+    },
+    "capacity": {
+     "transcription": "1000 kVA continuous (800 kW at cos phi 0.8)",
+     "after": null
+    },
+    "manufacturer": {
+     "transcription": null,
+     "after": null
+    }
+   }
+  },
+  "NP19.jpg": {
+   "case": "OOD-NP19",
+   "type": "HARD",
+   "before": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "UNREADABLE",
+    "resolved_asset": null,
+    "observed": {
+     "manufacturer": "CAGE OEM ENER. 2 2 &. TOKE |"
+    }
+   },
+   "after": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": "UNREADABLE",
+    "resolved_asset": null,
+    "observed": {
+     "manufacturer": "CAGE OEM ENER. 2 2 &. TOKE |"
+    },
+    "checks": {
+     "IDENTITY": "UNKNOWN",
+     "LOCATION": "UNKNOWN"
+    },
+    "perception_fields": {
+     "manufacturer": {
+      "value": "CAGE OEM ENER. 2 2 &. TOKE |",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": null,
+       "tesseract": "CAGE OEM ENER. 2 2 &. TOKE |"
+      }
+     }
+    }
+   },
+   "vs_transcription": {
+    "model": {
+     "transcription": "BGS-375/49-28 (Cyrillic letters, hydrogenerator type)",
+     "after": null
+    },
+    "serial": {
+     "transcription": null,
+     "after": null
+    },
+    "voltage_v": {
+     "transcription": "6300",
+     "after": null
+    },
+    "freq_hz": {
+     "transcription": 50,
+     "after": null
+    },
+    "phases": {
+     "transcription": "3",
+     "after": null
+    },
+    "capacity": {
+     "transcription": "4800 kVA",
+     "after": null
+    },
+    "manufacturer": {
+     "transcription": "URALELEKTROAPPARAT (Cyrillic)",
+     "after": "CAGE OEM ENER. 2 2 &. TOKE |"
+    }
+   }
+  },
+  "SL04.jpg": {
+   "case": "OOD-SL04",
+   "type": "SLIP_PO",
+   "before": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": null,
+    "resolved_asset": null,
+    "observed": {}
+   },
+   "after": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": null,
+    "resolved_asset": null,
+    "observed": {},
+    "checks": {
+     "PO_MATCH": "UNKNOWN"
+    },
+    "perception_fields": {
+     "n_lines": 0
+    }
+   },
+   "vs_transcription": {
+    "po_number": {
+     "transcription": null,
+     "after": null
+    },
+    "slip_no": {
+     "transcription": "6019",
+     "after": null
+    },
+    "date": {
+     "transcription": null,
+     "after": null
+    },
+    "vendor": {
+     "transcription": "VEB (B) Ziegelkombinat Erfurt, Samuel-Beck-Weg 4, Erfurt",
+     "after": null
+    }
+   }
+  },
+  "SL05.jpg": {
+   "case": "OOD-SL05",
+   "type": "SLIP_NOPO",
+   "before": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": null,
+    "resolved_asset": null,
+    "observed": {}
+   },
+   "after": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": null,
+    "resolved_asset": null,
+    "observed": {},
+    "checks": {
+     "PO_MATCH": "UNKNOWN"
+    },
+    "perception_fields": {
+     "n_lines": 0
+    }
+   },
+   "vs_transcription": {
+    "po_number": {
+     "transcription": null,
+     "after": null
+    },
+    "slip_no": {
+     "transcription": "03706",
+     "after": null
+    },
+    "date": {
+     "transcription": "29.11.51",
+     "after": null
+    },
+    "vendor": {
+     "transcription": "Donner-Bräu (Fassbier-Lieferschein), Saarlouis",
+     "after": null
+    }
+   }
+  },
+  "SL07.jpg": {
+   "case": "OOD-SL07",
+   "type": "SLIP_NOPO",
+   "before": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": null,
+    "resolved_asset": null,
+    "observed": {}
+   },
+   "after": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": null,
+    "resolved_asset": null,
+    "observed": {},
+    "checks": {
+     "PO_MATCH": "UNKNOWN"
+    },
+    "perception_fields": {
+     "n_lines": 0
+    }
+   },
+   "vs_transcription": {
+    "po_number": {
+     "transcription": null,
+     "after": null
+    },
+    "slip_no": {
+     "transcription": null,
+     "after": null
+    },
+    "date": {
+     "transcription": "11 Feb 1946",
+     "after": null
+    },
+    "vendor": {
+     "transcription": "The Alloa Coal Co., Ltd., Alloa",
+     "after": null
+    }
+   }
+  },
+  "SL09.jpg": {
+   "case": "OOD-SL09",
+   "type": "SLIP_NOPO",
+   "before": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": null,
+    "resolved_asset": null,
+    "observed": {}
+   },
+   "after": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": null,
+    "resolved_asset": null,
+    "observed": {},
+    "checks": {
+     "PO_MATCH": "UNKNOWN"
+    },
+    "perception_fields": {
+     "slip_no": {
+      "value": "109827",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": null,
+       "tesseract": "109827"
+      }
+     },
+     "n_lines": 0
+    }
+   },
+   "vs_transcription": {
+    "po_number": {
+     "transcription": null,
+     "after": null
+    },
+    "slip_no": {
+     "transcription": "109827",
+     "after": "109827"
+    },
+    "date": {
+     "transcription": "20.4.64",
+     "after": null
+    },
+    "vendor": {
+     "transcription": "VEB Rauchwarenkombinat Leipzig, Brandenburger Straße 14-16, Leipzig C1",
+     "after": null
+    }
+   }
+  },
+  "SL10.jpg": {
+   "case": "OOD-SL10",
+   "type": "SLIP_NOPO",
+   "before": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": null,
+    "resolved_asset": null,
+    "observed": {}
+   },
+   "after": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": null,
+    "resolved_asset": null,
+    "observed": {},
+    "checks": {
+     "PO_MATCH": "UNKNOWN"
+    },
+    "perception_fields": {
+     "slip_no": {
+      "value": "051663",
+      "level": "SINGLE",
+      "engines": {
+       "rapidocr": "051663",
+       "tesseract": null
+      }
+     },
+     "n_lines": 0
+    }
+   },
+   "vs_transcription": {
+    "po_number": {
+     "transcription": null,
+     "after": null
+    },
+    "slip_no": {
+     "transcription": "051663",
+     "after": "051663"
+    },
+    "date": {
+     "transcription": "10 de [month illegible] de 1969",
+     "after": null
+    },
+    "vendor": {
+     "transcription": "Libreria Espaxs Editorial, Avda. Virgen de Montserrat 220, Barcelona-13",
+     "after": null
+    }
+   }
+  },
+  "SL14.jpg": {
+   "case": "OOD-SL14",
+   "type": "SLIP_NOPO",
+   "before": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": null,
+    "resolved_asset": null,
+    "observed": {}
+   },
+   "after": {
+    "verdict": "NEEDS_HUMAN_REVIEW",
+    "resolution": null,
+    "resolved_asset": null,
+    "observed": {},
+    "checks": {
+     "PO_MATCH": "UNKNOWN"
+    },
+    "perception_fields": {
+     "n_lines": 0
+    }
+   },
+   "vs_transcription": {
+    "po_number": {
+     "transcription": null,
+     "after": null
+    },
+    "slip_no": {
+     "transcription": null,
+     "after": null
+    },
+    "date": {
+     "transcription": null,
+     "after": null
+    },
+    "vendor": {
+     "transcription": null,
+     "after": null
+    }
+   }
+  }
+ }
+}
