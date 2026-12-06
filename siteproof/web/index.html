@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiteProof Field Companion</title>
+<style>
+:root{--bg:#f4f2ec;--card:#fff;--ink:#14181f;--mut:#566070;--line:#d9d5c9;--yel:#ffc400;
+--ok:#17803a;--okbg:#e3f4e8;--warn:#a85d00;--warnbg:#fff1cc;--bad:#c4241f;--badbg:#fde6e4;--rev:#5a3fd0;--revbg:#ebe6fc;--unk:#6b7280;--unkbg:#eceef1;
+--r:12px;--sh:0 1px 2px rgba(20,24,31,.08),0 4px 14px rgba(20,24,31,.06);--mono:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--ink);color:#fff;border-bottom:6px solid transparent;border-image:repeating-linear-gradient(-45deg,var(--yel) 0 14px,#14181f 14px 28px) 6}
+.hwrap{max-width:1040px;margin:0 auto;padding:14px 16px 12px}
+h1{margin:0;font-size:20px;letter-spacing:.02em;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+h1 .logo{background:var(--yel);color:#000;font-weight:800;padding:1px 8px;border-radius:4px}
+h1 small{font-weight:500;font-size:12px;color:#cfd5de}
+.priv{margin:6px 0 0;font-size:12.5px;color:#cfd5de}
+.priv b{color:var(--yel)}
+nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{max-width:1040px;margin:0 auto;display:flex;overflow-x:auto;padding:0 8px;gap:2px}
+nav button{flex:0 0 auto;border:0;background:none;padding:13px 14px;font:600 14px system-ui;color:var(--mut);cursor:pointer;border-bottom:4px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--yel)}
+nav button .n{background:var(--bad);color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:5px}
+main{max-width:1040px;margin:0 auto;padding:16px}
+section.tab{display:none}section.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--mut)}
+input,select,textarea{width:100%;margin-top:4px;padding:10px;border:1.5px solid #b9b4a6;border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
+input[type=checkbox]{width:auto;margin-right:6px}
+.hint{font-size:12px;color:var(--mut);margin:4px 0 0}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:11px 20px;font:700 14px system-ui;cursor:pointer;box-shadow:var(--sh)}
+.btn.y{background:var(--yel);color:#000}.btn.s{padding:7px 12px;font-size:13px}.btn:disabled{opacity:.55;cursor:wait}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.thumbs img{height:84px;border-radius:6px;border:1px solid var(--line)}
+.pillrow{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-block;font:700 11.5px/1 system-ui;letter-spacing:.04em;padding:5px 8px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.st-PASS,.p-ok{color:var(--ok);background:var(--okbg)}.st-FAIL,.p-bad{color:var(--bad);background:var(--badbg)}
+.st-UNKNOWN,.p-unk{color:var(--unk);background:var(--unkbg)}.p-warn{color:var(--warn);background:var(--warnbg)}.p-rev{color:var(--rev);background:var(--revbg)}
+/* verdict */
+.verdict{display:flex;gap:14px;align-items:center;border-radius:var(--r);padding:16px;border:2px solid;margin-bottom:14px}
+.verdict .ic{font:800 34px/1 system-ui;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.verdict .vt{font:800 26px/1.1 system-ui;letter-spacing:.02em}.verdict .vs{font-size:13px;font-weight:600;margin-top:3px}
+.v-ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.v-ok .ic{background:var(--ok)}
+.v-warn{background:var(--warnbg);color:var(--warn);border-color:var(--warn)}.v-warn .ic{background:var(--warn)}
+.v-bad{background:var(--badbg);color:var(--bad);border-color:var(--bad)}.v-bad .ic{background:var(--bad)}
+.v-rev{background:var(--revbg);color:var(--rev);border-color:var(--rev)}.v-rev .ic{background:var(--rev)}
+.summary{font-size:16px;font-weight:600;margin:0 0 14px}
+/* meter */
+.meter{height:12px;background:#e5e2d8;border-radius:6px;overflow:hidden;position:relative}
+.meter i{display:block;height:100%;border-radius:6px;background:var(--ink)}
+.meter.sm{height:7px}
+.cb{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:10px}
+.cb div span{font-size:12px;color:var(--mut);display:flex;justify-content:space-between}
+.big{font:800 28px/1 system-ui}
+.formula{font:12px var(--mono);color:var(--mut);margin-top:8px}
+/* checks */
+.chk{border:1px solid var(--line);border-left:6px solid var(--unk);border-radius:10px;padding:12px;margin-bottom:10px;background:#fcfbf8}
+.chk.PASS{border-left-color:var(--ok)}.chk.FAIL{border-left-color:var(--bad)}
+.chk-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.chk-h b{font-size:14px;letter-spacing:.03em}
+.grade{margin-left:auto;font:800 12px system-ui;border-radius:6px;padding:4px 8px;background:var(--ink);color:#fff}
+.g-U{background:var(--unk)}.g-C,.g-D{background:#7b6a2d}
+.ev{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:8px 0}
+.ev div{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;word-break:break-word}
+.ev i{display:block;font-style:normal;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.chk p{margin:4px 0 8px;font-size:13.5px}
+.cites{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:11.5px var(--mono);background:#fff;border:1px solid #9aa3b2;border-radius:6px;padding:4px 7px;cursor:pointer;color:var(--ink);max-width:100%;text-align:left;overflow-wrap:anywhere}
+.chip:hover{background:var(--yel);border-color:#000}
+.chip.un{border-color:var(--bad);color:var(--bad)}
+.chip.t{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cdet{flex-basis:100%;font-size:12.5px;background:#fff8dc;border:1px dashed #b59a2a;border-radius:6px;padding:6px 8px}
+/* callouts */
+.callout{border:2px dashed var(--rev);background:var(--revbg);border-radius:10px;padding:12px;margin-bottom:12px}
+.callout b.k{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--rev)}
+.act{display:grid;gap:4px;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.act .t{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.act code{font:700 12.5px var(--mono)}
+.two{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:820px){.two{grid-template-columns:1fr 1fr}}
+.lrm{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.cd{font:800 34px/1 system-ui}
+.cd.bad{color:var(--bad)}.cd.warn{color:var(--warn)}.cd.ok{color:var(--ok)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px}.kv dt{color:var(--mut)}.kv dd{margin:0;word-break:break-word}
+details.raw{border:1.5px solid var(--ink);border-radius:10px;background:#0f1319;color:#d6e2f2;margin-top:6px}
+details.raw summary{cursor:pointer;padding:10px 12px;font-weight:700;color:var(--yel)}
+details.raw pre{margin:0;padding:12px;max-height:420px;overflow:auto;font:12px/1.4 var(--mono);white-space:pre-wrap;word-break:break-word}
+/* overlay */
+.imgwrap{position:relative;display:inline-block;max-width:100%;line-height:0;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#000}
+.imgwrap img{max-width:100%;max-height:520px;display:block}
+.imgwrap svg{position:absolute;inset:0;width:100%;height:100%}
+.bx{fill:none;stroke-width:4;vector-effect:non-scaling-stroke}
+.bx.PASS{stroke:#22c55e}.bx.FAIL{stroke:#ff3b30}.bx.UNKNOWN{stroke:#ffc400}.bx.NONE{stroke:#9ca3af;stroke-dasharray:6 4}
+.bx.flash{stroke-width:8;filter:drop-shadow(0 0 6px #fff)}
+.lg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin-top:8px}.lg i{display:inline-block;width:12px;height:12px;border:3px solid;border-radius:2px;vertical-align:-2px;margin-right:4px}
+/* delivery */
+.line{border:1px solid var(--line);border-left:6px solid var(--unk);border-radius:10px;padding:12px;margin-bottom:10px;background:#fcfbf8}
+.line.ok{border-left-color:var(--ok)}.line.warn{border-left-color:var(--warn)}.line.bad{border-left-color:var(--bad)}.line.rev{border-left-color:var(--rev)}
+.sig{border:2px solid var(--ink);border-radius:10px;padding:14px;background:#fffef8;background-image:repeating-linear-gradient(transparent 0 27px,#e8e4d4 27px 28px)}
+.sig h3{margin:0 0 6px;font:italic 700 17px Georgia,serif}.sig ol{margin:0;padding-left:22px;font-size:13.5px}
+.sig .fn{margin-top:10px;font:12.5px var(--mono);border-top:1px solid #000;padding-top:6px;word-break:break-word}
+.qty{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;font-size:12.5px}.qty span{background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 7px}
+/* note */
+.tx{font-size:16px;line-height:1.9;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.seg{border-radius:4px;padding:2px 3px;cursor:pointer;background:var(--unkbg)}
+.seg.CONSISTENT{background:#c8ecd3}.seg.CONFLICTS_WITH_RECORDS{background:#f9c9c5}.seg.NEEDS_CLARIFICATION{background:#e1d9fb}
+.seg sup{font:700 10px system-ui;margin-left:2px}
+audio{width:100%;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.tblwrap{overflow-x:auto}
+.ho{border:1px solid var(--line);border-left:6px solid var(--bad);border-radius:10px;padding:12px;margin-bottom:10px;background:#fff}
+.ho.RESOLVED{border-left-color:var(--ok);background:#f8faf8}.ho.NORMAL{border-left-color:var(--warn)}
+.ho form{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-top:10px;align-items:end}
+.empty{color:var(--mut);font-style:italic;padding:8px 0}
+.err{border:2px solid var(--bad);background:var(--badbg);color:var(--bad);padding:12px;border-radius:10px;font-weight:600}
+.spin{display:inline-block;width:14px;height:14px;border:3px solid #ccc;border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#trace{max-width:1040px;margin:0 auto;padding:0 16px 40px}
+#trace summary{cursor:pointer;font-weight:700}
+.qchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+@media(max-width:520px){.verdict .vt{font-size:21px}.verdict .ic{width:46px;height:46px;font-size:26px}}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <h1><span class="logo">SITEPROOF</span> Field Companion <small>Project Helios · SYNTHETIC DATA · fictional vendors · client of the SiteProof MCP engine</small></h1>
+  <p class="priv"><b>Privacy rule:</b> this app never asks for or shows a person's name. Only synthetic device/driver IDs (DEV-SYN-xx, DRV-SYN-xx) and job roles are used; faces are blurred before analysis.</p>
+</div></header>
+<nav><div class="in" role="tablist" id="tabs"></div></nav>
+<main>
+  <section class="tab" id="t-install"></section>
+  <section class="tab" id="t-delivery"></section>
+  <section class="tab" id="t-note"></section>
+  <section class="tab" id="t-ask"></section>
+  <section class="tab" id="t-handoffs"></section>
+</main>
+<div id="trace"><details open class="card"><summary>Amber MCP trace <span class="hint" style="display:inline">the last tool calls this page made through the same engine Amber calls</span></summary>
+  <div class="tblwrap"><table><thead><tr><th>Time</th><th>Tool</th><th>Arguments</th><th>Latency</th><th>Verdict</th></tr></thead><tbody id="tracebody"></tbody></table></div></details></div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=x=>Math.round((x||0)*100);
+const VM={PROCEED:['ok','✓','Evidence supports going ahead'],PROCEED_WITH_NOTES:['warn','!','Go ahead, but read the notes'],
+ HOLD:['bad','■','Stop. Do not proceed until this is resolved'],NEEDS_HUMAN_REVIEW:['rev','?','Evidence is not enough: not guessing. A human decides']};
+const GRADE={A:'two independent sources',B:'one direct reliable read',C:'record only',D:'reported, not verified',U:'unknown'};
+const STATE_CLS={VERIFIED:'ok',PARTIAL_DELIVERY_LOGGED:'ok',WITHIN_TOLERANCE:'ok',PARTIALLY_OBSERVED:'warn',NOT_OBSERVED:'warn',SHORT_VS_SLIP:'warn',
+ OVER_PO:'bad',SKU_NOT_ON_PO:'bad',SKU_VARIANT_MISMATCH:'bad',QUARANTINE_FAT:'bad',SERIAL_NOT_ON_RECORD:'bad',DUPLICATE_SERIAL:'bad',UNREADABLE:'rev'};
+let META={roles:[],decisions:[]}, SAMPLES=null;
+const media=n=>'/api/media/'+encodeURI(n);
+
+/* ------------------------------------------------------------------ api */
+async function api(path,opt){
+  const r=await fetch(path,opt); let d=null; try{d=await r.json()}catch(e){}
+  if(!r.ok) throw new Error((d&&d.error)||('HTTP '+r.status));
+  return d;
+}
+async function run(btn,box,fn){
+  btn.disabled=true; const t0=performance.now();
+  box.innerHTML='<div class="card"><span class="spin"></span>Running through the SiteProof engine… <span class="hint" style="display:inline" id="tm"></span><div class="hint">The first call loads the OCR/ASR models (a few seconds).</div></div>';
+  const iv=setInterval(()=>{const e=$('#tm',box); if(e) e.textContent=((performance.now()-t0)/1000).toFixed(1)+' s'},200);
+  try{ await fn(); }catch(e){ box.innerHTML='<div class="err">'+esc(e.message)+'</div>'; }
+  finally{ clearInterval(iv); btn.disabled=false; loadTrace(); }
+}
+async function loadTrace(){
+  try{
+    const t=await api('/api/trace');
+    $('#tracebody').innerHTML=t.length?t.map(x=>`<tr><td>${esc(x.ts)}</td><td><b>${esc(x.tool)}</b></td>
+      <td style="font:11.5px var(--mono);word-break:break-all">${esc(JSON.stringify(x.args,(k,v)=>v===null?undefined:v))}</td><td>${x.latency_ms} ms</td>
+      <td>${x.error?'<span class="pill p-bad" title="'+esc(x.error)+'">ERROR</span>':vpill(x.verdict)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No calls yet.</td></tr>';
+  }catch(e){}
+}
+const vpill=v=>{const m=VM[v]; return '<span class="pill p-'+(m?m[0]:'unk')+'">'+esc(v||'-')+'</span>'};
+
+/* ------------------------------------------------------------------ shared result renderer */
+function chips(cites){
+  if(!cites||!cites.length) return '<span class="hint">no citations</span>';
+  return '<div class="cites">'+cites.map(c=>`<button type="button" class="chip${c.verified===false?' un':''}${c.source_type==='AUDIO'?' t':''}" data-st="${esc(c.source_type)}" data-id="${esc(c.id)}" data-ref="${esc(c.ref)}" data-q="${esc(c.quote||'')}" data-v="${c.verified!==false}">${esc(c.source_type)} ${esc(c.id)} [${esc(c.ref)}]</button>`).join('')+'</div>';
+}
+function badge(d){
+  const [c,i,s]=VM[d.verdict]||['unk','?',''];
+  return `<div class="verdict v-${c}"><div class="ic">${i}</div><div><div class="vt">${esc(d.verdict.replaceAll('_',' '))}</div><div class="vs">${esc(s)}</div></div>
+  <div style="margin-left:auto;text-align:right;font-size:12px"><div class="big">${pct(d.confidence.overall)}%</div>confidence</div></div><p class="summary">${esc(d.summary)}</p>`;
+}
+function confidence(c){
+  const m=(l,v)=>`<div><span><b>${l}</b><span>${pct(v)}%</span></span><div class="meter sm"><i style="width:${pct(v)}%"></i></div></div>`;
+  return `<div class="meter"><i style="width:${pct(c.overall)}%"></i></div>
+  <div class="cb">${m('Observation (can we read it?)',c.observation)}${m('Linking (right record?)',c.linking)}${m('Corroboration (attributes agree)',c.corroboration)}</div>
+  <div class="formula">${esc(c.formula)}</div>
+  ${c.human_handoff_required?`<p style="margin:8px 0 0"><span class="pill p-rev">HUMAN HANDOFF</span> ${esc(c.handoff_reason||'')}</p>`:''}`;
+}
+function checksHtml(list){
+  if(!list||!list.length) return '<div class="empty">No checks returned.</div>';
+  return list.map(k=>`<div class="chk ${k.status}" data-cid="${esc(k.check_id)}"><div class="chk-h"><span class="pill st-${k.status}">${k.status}</span><b>${esc(k.category)}</b>
+   <span class="grade g-${k.evidence_grade}" title="Evidence grade ${k.evidence_grade}: ${GRADE[k.evidence_grade]||''}">${k.evidence_grade} · ${GRADE[k.evidence_grade]||''}</span></div>
+   <div class="ev"><div><i>Expected</i>${esc(k.expected??'-')}</div><div><i>Observed</i>${esc(k.observed??'-')}</div></div>
+   <p>${esc(k.explanation)}</p>${chips(k.citations)}</div>`).join('');
+}
+function nextObs(list){
+  return (list||[]).map(n=>`<div class="callout"><b class="k">Next best observation</b><div style="font-weight:700;margin:4px 0">${esc(n.request)}</div>
+   <div class="pillrow">${(n.resolves||[]).map(r=>`<span class="pill p-rev">resolves ${esc(r)}</span>`).join('')}${(n.discriminates||[]).map(r=>`<span class="pill p-unk">separates ${esc(r)}</span>`).join('')}</div>
+   <div class="hint">${esc(n.why)}</div></div>`).join('');
+}
+function actionsHtml(list){
+  if(!list||!list.length) return '<div class="empty">No actions.</div>';
+  return list.map(a=>`<div class="act"><div class="t"><code>${esc(a.action_code)}</code><span class="pill p-unk">${esc(a.owner_role)}</span>
+   <span class="pill ${a.priority==='IMMEDIATE'?'p-bad':a.priority==='HIGH'?'p-warn':'p-unk'}">${a.priority}</span>
+   ${a.requires_human_approval?'<span class="pill p-rev">NEEDS HUMAN APPROVAL</span>':'<span class="pill p-ok">auto-safe</span>'}</div><div style="font-size:13.5px">${esc(a.instruction)}</div></div>`).join('');
+}
+function reversibility(r){
+  if(!r||(!r.decision_deadline&&r.hours_remaining==null)) return '<div class="empty">No schedule-derived deadline (nothing is guessed).</div>';
+  const h=r.hours_remaining, cls=h==null?'':h<24?'bad':h<72?'warn':'ok';
+  const txt=h==null?'-':h<0?'PASSED '+Math.abs(Math.round(h))+' h ago':h<48?Math.round(h)+' h':Math.floor(h/24)+' d '+Math.round(h%24)+' h';
+  return `<div class="lrm"><div><div class="cd ${cls}">${esc(txt)}</div><div class="hint">until the last responsible moment</div></div>
+   <dl class="kv" style="flex:1;min-width:200px"><dt>Task</dt><dd>${esc(r.task_id||'-')}</dd><dt>Deadline</dt><dd>${esc(r.decision_deadline||'-')}</dd>
+   <dt>Gets expensive</dt><dd>${esc(r.gets_expensive_when||'-')}</dd><dt>Basis</dt><dd>${esc(r.basis||'-')}</dd></dl></div>${chips(r.citations)}`;
+}
+function telemetry(d){
+  const t=d.telemetry||{}, p=d.privacy||{};
+  return `<div class="pillrow">${(t.models_used||[]).map(m=>`<span class="pill p-unk">${esc(m)}</span>`).join('')||'<span class="hint">no model</span>'}</div>
+  <dl class="kv" style="margin-top:8px"><dt>Latency</dt><dd><b>${t.latency_ms} ms</b> ${Object.entries(t.stages_ms||{}).map(([k,v])=>esc(k)+' '+v).join(' · ')}</dd>
+  <dt>Cost</dt><dd><b>$${(t.estimated_cost_usd||0).toFixed(4)}</b> ${esc(t.cost_note||'')}</dd>
+  <dt>Privacy</dt><dd>persons ${p.persons_detected}, faces ${p.faces_detected}, redaction ${p.redaction_applied?'applied':'none needed'}, EXIF stripped ${p.exif_stripped}, ID ${esc(p.device_id||'-')}</dd>
+  <dt>Citations</dt><dd>${esc(d.citation_integrity)}${d.removed_citations?' ('+d.removed_citations+' removed)':''} · record as of ${esc(d.record_as_of||'-')} · ledger #${d.ledger_seq??'-'} · ${esc(d.request_id)}</dd></dl>`;
+}
+function rawJson(d){
+  const s=JSON.stringify(d,null,2);
+  return `<details class="raw"><summary>What Amber receives <span style="color:#9fb0c6;font-weight:400">– ${esc(d.tool)} structured JSON, ${s.length.toLocaleString()} chars</span></summary><pre>${esc(s)}</pre></details>`;
+}
+function common(d,extra=''){      // standard stack of cards
+  return `<div class="card">${badge(d)}${confidence(d.confidence)}</div>
+  ${extra}
+  ${d.next_best_observations&&d.next_best_observations.length?nextObs(d.next_best_observations):''}
+  ${d.checks&&d.checks.length?`<div class="card"><h2>Check sheet</h2>${checksHtml(d.checks)}</div>`:''}
+  <div class="two"><div class="card"><h2>Recommended actions</h2>${actionsHtml(d.actions)}</div>
+  <div class="card"><h2>Reversibility – last responsible moment</h2>${reversibility(d.reversibility)}</div></div>
+  <div class="card"><h2>Telemetry</h2>${telemetry(d)}</div>${rawJson(d)}`;
+}
+
+/* citation chips: show detail, seek audio, flash bbox */
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(!c) return;
+  const box=c.closest('.cites'), old=$('.cdet',box); const same=old&&old.dataset.for===c.textContent;
+  if(old) old.remove();
+  if(!same){
+    const d=document.createElement('div'); d.className='cdet'; d.dataset.for=c.textContent;
+    d.innerHTML=`<b>${esc(c.dataset.st)}</b> · ${esc(c.dataset.id)} · ${esc(c.dataset.ref)}${c.dataset.q?'<br>“'+esc(c.dataset.q)+'”':''}<br>${c.dataset.v==='true'?'verified against the record store':'<b>UNVERIFIED</b>'}`;
+    box.appendChild(d);
+  }
+  let m;
+  if(c.dataset.st==='AUDIO'&&(m=c.dataset.ref.match(/([\d.]+)\s*-\s*([\d.]+)/))) seek(parseFloat(m[1]));
+  if((m=c.dataset.ref.match(/bbox\s*\[(\d+),\s*(\d+),\s*(\d+),\s*(\d+)\]/))){
+    const r=c.closest('.result')||document; $$('.bx',r).forEach(b=>b.classList.toggle('flash',b.dataset.bb===m.slice(1,5).join(',')));
+    const w=$('.imgwrap',r); if(w) w.scrollIntoView({block:'nearest',behavior:'smooth'});
+  }
+});
+function seek(t){const a=$('#note-audio'); if(!a) return; a.currentTime=Math.max(0,t-0.05); a.play().catch(()=>{});}
+
+/* ------------------------------------------------------------------ form helpers */
+const opts=(arr,sel,blank)=>(blank?`<option value="">${blank}</option>`:'')+arr.map(x=>`<option${x===sel?' selected':''}>${esc(x)}</option>`).join('');
+const caseOpts=tool=>'<option value="">Load a sample case…</option>'+SAMPLES.cases.filter(c=>c.tool===tool).map(c=>`<option value="${esc(c.id)}">${esc(c.id)}</option>`).join('');
+const objUrl=f=>f?URL.createObjectURL(f):null;
+function thumbs(urls){return urls.filter(Boolean).map(u=>`<img src="${esc(u)}" alt="selected photo">`).join('')}
+
+/* ------------------------------------------------------------------ INSTALL */
+function initInstall(){
+  const S=SAMPLES, T=$('#t-install');
+  T.innerHTML=`<div class="card"><h2>Pre-install check – photograph the nameplate (ideally with the room placard in frame)</h2>
+  <div class="grid">
+   <label>Sample photo<select id="i-sample">${opts(S.plates,'I1.jpg')}</select></label>
+   <label>…or upload a photo<input type="file" id="i-file" accept="image/*" capture="environment"></label>
+   <label>Quick case<select id="i-case">${caseOpts('check_install')}</select></label>
+   <label>Device ID (synthetic)<input id="i-dev" value="${esc(S.defaults.device_id)}"></label>
+   <label>Zone reported by device (optional)<input id="i-zone" placeholder="e.g. L3-PR-01"></label>
+   <label>Load-cell weight kg (optional)<input id="i-wt" inputmode="decimal" placeholder="e.g. 4400"></label>
+  </div><div class="thumbs" id="i-prev"></div>
+  <div class="row"><button class="btn y" id="i-go">Check this install</button><span class="hint">Uploaded photos are processed in a temp folder and deleted.</span></div></div>
+  <div class="result" id="i-out"></div>`;
+  const prev=()=>{const f=$('#i-file').files[0]; $('#i-prev').innerHTML=thumbs([f?objUrl(f):media($('#i-sample').value)])};
+  $('#i-sample').onchange=()=>{$('#i-file').value='';prev()}; $('#i-file').onchange=prev; prev();
+  $('#i-case').onchange=e=>{const c=S.cases.find(x=>x.id===e.target.value); if(!c) return;
+    $('#i-file').value=''; $('#i-sample').value=c.args.image; $('#i-zone').value=c.args.zone_id||''; $('#i-wt').value=c.args.lift_weight_kg||''; prev();};
+  $('#i-go').onclick=ev=>{
+    const f=$('#i-file').files[0], fd=new FormData(); f?fd.append('image',f):fd.append('sample',$('#i-sample').value);
+    fd.append('device_id',$('#i-dev').value); fd.append('zone_id',$('#i-zone').value); fd.append('lift_weight_kg',$('#i-wt').value);
+    const url=f?objUrl(f):media($('#i-sample').value);
+    run(ev.target,$('#i-out'),async()=>{const d=await api('/api/check_install',{method:'POST',body:fd}); renderInstall(d,url)});
+  };
+}
+function boxStatus(checks){        // field -> worst status among checks that cite its bbox
+  const rank={FAIL:3,UNKNOWN:2,PASS:1}, m={};
+  (checks||[]).forEach(k=>(k.citations||[]).forEach(c=>{const x=/^(\w+)\s+bbox/.exec(c.ref||''); if(x&&c.source_type==='SITE_PHOTO'&&(rank[k.status]||0)>(rank[m[x[1]]]||0)) m[x[1]]=k.status;}));
+  return m;
+}
+function renderInstall(d,url){
+  const st=boxStatus(d.checks), boxes=new Map();
+  Object.entries(d.observed||{}).forEach(([f,r])=>{ if(!r||!r.bbox) return; const k=r.bbox.join(','); const b=boxes.get(k)||{bb:r.bbox,f:[],s:null};
+    b.f.push(f); const s=st[f]; if(s&&(!b.s||s==='FAIL'||(s==='UNKNOWN'&&b.s==='PASS'))) b.s=s; boxes.set(k,b);});
+  const resolved=d.resolution?`<div class="card"><h2>Which asset is this?</h2><div class="pillrow"><span class="pill p-${d.resolution.status==='RESOLVED'?'ok':'rev'}">${esc(d.resolution.status)}</span>
+    ${d.asset_tag?`<span class="pill p-unk">${esc(d.asset_tag)}</span>`:''}${(d.resolution.bridge_keys||[]).map(k=>`<span class="pill p-unk">linked by ${esc(k)}</span>`).join('')}</div>
+    <p class="hint">${esc(d.resolution.note||'')} (link margin ${d.resolution.margin})</p></div>`:'';
+  const view=`<div class="card"><h2>Evidence on the photo</h2><div class="imgwrap" id="i-img"><img alt="nameplate photo" src="${esc(url)}"></div>
+   <div class="lg"><span><i style="color:#22c55e"></i>used by a PASS check</span><span><i style="color:#ff3b30"></i>used by a FAIL check</span><span><i style="color:#ffc400"></i>used by an UNKNOWN check</span><span><i style="color:#9ca3af;border-style:dashed"></i>read, not used</span></div>
+   <p class="hint">Boxes come from result.observed[field].bbox in original-image pixels. Click a SITE_PHOTO citation chip to highlight its box.</p></div>`;
+  const out=$('#i-out'); out.innerHTML=common(d,resolved+view);
+  const img=$('#i-img img',out);
+  const draw=()=>{const W=img.naturalWidth,H=img.naturalHeight,fs=Math.max(14,W/55); if(!W) return;
+    const svg=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${[...boxes.values()].map(b=>{const [x1,y1,x2,y2]=b.bb;
+      return `<g><rect class="bx ${b.s||'NONE'}" data-bb="${b.bb.join(',')}" x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}"/>
+      <text x="${x1+2}" y="${Math.max(fs,y1-4)}" font-size="${fs}" font-weight="700" font-family="system-ui" fill="#fff" stroke="#000" stroke-width="${fs/6}" paint-order="stroke">${esc(b.f.join('/'))}</text></g>`}).join('')}</svg>`;
+    $('#i-img',out).insertAdjacentHTML('beforeend',svg);};
+  img.complete&&img.naturalWidth?draw():img.addEventListener('load',draw);
+}
+
+/* ------------------------------------------------------------------ DELIVERY */
+function initDelivery(){
+  const S=SAMPLES, T=$('#t-delivery');
+  T.innerHTML=`<div class="card"><h2>Gate delivery check – delivery note + crate-label photos</h2>
+  <div class="grid">
+   <label>Quick case<select id="d-case">${caseOpts('check_delivery')}</select></label>
+   <label>Delivery note sample<select id="d-slip">${opts(S.slips,'G1_slip.jpg')}</select></label>
+   <label>…or upload the note<input type="file" id="d-slipf" accept="image/*" capture="environment"></label>
+   <label>Crate-label samples (multi-select)<select id="d-cargo" multiple size="4">${opts(S.cargo).replace('<option>G1_cargo.jpg','<option selected>G1_cargo.jpg')}</select></label>
+   <label>…or upload crate photos<input type="file" id="d-cargof" accept="image/*" multiple></label>
+   <label>Driver ID (synthetic)<input id="d-drv" value="${esc(S.defaults.driver_id)}"></label>
+   <label>Gate ID<input id="d-gate" value="${esc(S.defaults.gate_id)}"></label>
+   <label>Counted quantities (clerk)<input id="d-cnt" placeholder="line=count, e.g. 3=1, 1=60"></label>
+   <label>PO hint (optional)<input id="d-po" placeholder="PO-2026-0814"></label>
+   <label>Damage notes (clerk-reported)<input id="d-dmg" placeholder="free text, no personal names"></label>
+  </div><div class="thumbs" id="d-prev"></div>
+  <div class="row"><label style="display:flex;align-items:center"><input type="checkbox" id="d-commit"> commit to PO ledger (only if the verdict allows)</label>
+  <button class="btn y" id="d-go">Check this delivery</button></div></div><div class="result" id="d-out"></div>`;
+  const slipUrl=()=>{const f=$('#d-slipf').files[0]; return f?objUrl(f):media($('#d-slip').value)};
+  const cargoUrls=()=>{const fs=[...$('#d-cargof').files]; return fs.length?fs.map(objUrl):[...$('#d-cargo').selectedOptions].map(o=>media(o.value))};
+  const prev=()=>$('#d-prev').innerHTML=thumbs([slipUrl(),...cargoUrls()]);
+  ['d-slip','d-cargo'].forEach(i=>$('#'+i).onchange=prev); ['d-slipf','d-cargof'].forEach(i=>$('#'+i).onchange=prev); prev();
+  $('#d-case').onchange=e=>{const c=S.cases.find(x=>x.id===e.target.value); if(!c) return; const a=c.args;
+    $('#d-slipf').value=''; $('#d-cargof').value=''; $('#d-slip').value=a.slip_image;
+    [...$('#d-cargo').options].forEach(o=>o.selected=(a.cargo_images||[]).includes(o.value));
+    $('#d-drv').value=a.driver_id||S.defaults.driver_id; $('#d-po').value=a.po_hint||''; $('#d-dmg').value=a.damage_notes||'';
+    $('#d-cnt').value=Object.entries(a.manual_counts||{}).map(([k,v])=>k+'='+v).join(', '); $('#d-commit').checked=!!a.commit; prev();};
+  $('#d-go').onclick=ev=>{
+    const fd=new FormData(), sf=$('#d-slipf').files[0];
+    sf?fd.append('slip',sf):fd.append('slip_sample',$('#d-slip').value);
+    const cf=[...$('#d-cargof').files]; cf.forEach(f=>fd.append('cargo',f));
+    if(!cf.length) fd.append('cargo_samples',[...$('#d-cargo').selectedOptions].map(o=>o.value).join(','));
+    const counts={}; ($('#d-cnt').value.split(/[,;]/).map(s=>s.trim()).filter(Boolean)).forEach(p=>{const [k,v]=p.split(/[=:]/).map(s=>s.trim()); if(k&&v) counts[k]=parseInt(v,10)});
+    if(Object.keys(counts).length) fd.append('manual_counts',JSON.stringify(counts));
+    fd.append('driver_id',$('#d-drv').value); fd.append('gate_id',$('#d-gate').value); fd.append('po_hint',$('#d-po').value); fd.append('damage_notes',$('#d-dmg').value);
+    if($('#d-commit').checked) fd.append('commit','true');
+    run(ev.target,$('#d-out'),async()=>{const d=await api('/api/check_delivery',{method:'POST',body:fd}); renderDelivery(d)});
+  };
+}
+function lineCard(l){
+  const c=STATE_CLS[l.state]||'unk';
+  const q=(k,v)=>v==null?'':`<span>${k} <b>${esc(v)}</b></span>`;
+  return `<div class="line ${c}"><div class="chk-h"><b>Slip line ${l.slip_line}</b>${l.po_line!=null?`<span class="pill p-unk">PO line ${l.po_line}</span>`:''}<span class="pill p-${c}">${esc(l.state)}</span><code style="margin-left:auto;font:12.5px var(--mono)">${esc(l.sku||'-')}</code></div>
+  <div class="qty">${q('slip qty',l.slip_qty)}${q('seen/counted',l.physical_qty)}${q('PO ordered',l.po_ordered)}${q('received before',l.received_before)}${q('after if committed',l.received_after_if_committed)}${q('remaining on PO',l.remaining_on_po)}${q('zone',l.assigned_zone)}</div>
+  ${l.physical_basis?`<div class="hint">count basis: ${esc(l.physical_basis)}</div>`:''}
+  ${(l.serials_seen||[]).length?`<div class="pillrow">${l.serials_seen.map(s=>`<span class="pill p-unk">S/N ${esc(s)}</span>`).join('')}</div>`:''}
+  <p style="margin:6px 0;font-size:13.5px">${esc(l.note)}${l.zone_reason?' <span class="hint">Zone: '+esc(l.zone_reason)+'</span>':''}</p>
+  ${l.replacement_forecast?`<div class="callout" style="border-color:var(--warn);background:var(--warnbg)"><b class="k" style="color:var(--warn)">Replacement forecast</b><div style="font-size:13px">${Object.entries(l.replacement_forecast).filter(([k,v])=>typeof v!=='object').map(([k,v])=>esc(k)+': <b>'+esc(v)+'</b>').join(' · ')}</div></div>`:''}
+  ${chips(l.citations)}</div>`;
+}
+function renderDelivery(d){
+  const r=d.receipt, fl=d.lines||[];
+  const sig=r?`<div class="card"><h2>Signature with footnotes</h2><div class="sig"><h3>Receiving signature – ${esc(d.po_id||'PO ?')} · ${esc(d.slip_no||'note ?')}</h3>
+   <ol>${fl.map((l,i)=>`<li><b>Line ${l.slip_line}</b> <span class="pill p-${STATE_CLS[l.state]||'unk'}">${esc(l.state)}</span><sup>${i+1}</sup></li>`).join('')}</ol>
+   <div class="fn"><b>Footnotes:</b> ${esc(r.signature_footnote||'none')}</div>
+   <div class="fn" style="border:0;padding-top:2px">receipt ${esc(r.receipt_id)} · <span class="pill p-${r.status==='COMMITTED'?'ok':r.status==='NOT_ISSUED'?'bad':'warn'}">${esc(r.status)}</span> · gate ${esc(r.gate_id||'-')} · driver ${esc(r.driver_id||'-')} · ${d.committed?'committed to ledger':'not committed'}</div></div></div>`:'';
+  $('#d-out').innerHTML=common(d,`<div class="card"><h2>Delivery lines (cumulative PO ledger)</h2>${fl.length?fl.map(lineCard).join(''):'<div class="empty">No lines were read from the note.</div>'}</div>${sig}`);
+}
+
+/* ------------------------------------------------------------------ NOTE */
+function initNote(){
+  const S=SAMPLES, T=$('#t-note');
+  T.innerHTML=`<div class="card"><h2>Site-walk note – synthetic-voice WAV or typed transcript</h2>
+  <div class="grid"><label>Sample note<select id="n-sample">${opts(S.audio,'audio/V1.wav')}</select></label>
+   <label>…or upload a WAV<input type="file" id="n-file" accept=".wav,audio/wav"></label>
+   <label>Device ID (synthetic)<input id="n-dev" value="${esc(S.defaults.device_id)}"></label>
+   <label>Zone (optional)<input id="n-zone" placeholder="L3-PR-01"></label></div>
+   <label style="margin-top:12px">…or type a transcript instead (used only when no audio is chosen)<textarea id="n-tx" rows="2" placeholder="We are moving chiller CH-04 to plant room 301 tomorrow."></textarea></label>
+   <div class="row"><button class="btn y" id="n-go">Log this note</button><label style="display:flex;align-items:center;margin:0"><input type="checkbox" id="n-usetx"> use typed transcript only</label></div></div>
+  <div class="result" id="n-out"></div>`;
+  $('#n-go').onclick=ev=>{
+    const f=$('#n-file').files[0], fd=new FormData(), typed=$('#n-usetx').checked;
+    let src=null; if(!typed){f?fd.append('audio',f):fd.append('sample',$('#n-sample').value); src=f?objUrl(f):media($('#n-sample').value);} else fd.append('transcript',$('#n-tx').value);
+    fd.append('device_id',$('#n-dev').value); fd.append('zone_id',$('#n-zone').value);
+    run(ev.target,$('#n-out'),async()=>{const d=await api('/api/log_site_note',{method:'POST',body:fd}); renderNote(d,src)});
+  };
+}
+function renderNote(d,src){
+  const ev=d.events||[], idx=s=>{ // which event covers a segment?
+    return ev.findIndex(e=>e.t_start!=null&&s.t0!=null&&s.t1>e.t_start-0.05&&s.t0<e.t_end+0.05)};
+  let tx;
+  if((d.segments||[]).length) tx=d.segments.map(s=>{const i=idx(s); return `<span class="seg ${i>=0?ev[i].status:''}" data-t="${s.t0}" onclick="seek(${s.t0})">${esc(s.text.trim())}${i>=0?`<sup>E${i+1}</sup>`:''}</span>`}).join(' ');
+  else { tx=esc(d.transcript); ev.forEach((e,i)=>{const t=esc(e.text); if(tx.includes(t)) tx=tx.replace(t,`<span class="seg ${e.status}">${t}<sup>E${i+1}</sup></span>`)}); }
+  const player=src?`<audio id="note-audio" controls src="${esc(src)}"></audio>`:'<div class="hint">Typed transcript: no audio, so no timestamps.</div>';
+  const ecards=ev.length?ev.map((e,i)=>{const c=e.status==='CONSISTENT'?'ok':e.status==='CONFLICTS_WITH_RECORDS'?'bad':'rev';
+    return `<div class="line ${c}"><div class="chk-h"><b>E${i+1}</b><span class="pill p-unk">${esc(e.type)}</span><span class="pill p-${c}">${esc(e.status)}</span>
+    ${e.t_start!=null?`<button type="button" class="chip t" onclick="seek(${e.t_start})">▶ ${e.t_start}–${e.t_end}s</button>`:''}<span class="hint" style="margin-left:auto">confidence ${pct(e.confidence)}%</span></div>
+    <p style="margin:6px 0;font-size:14px">“${esc(e.text)}”</p>
+    <dl class="kv"><dt>Entities</dt><dd>${Object.entries(e.entities||{}).map(([k,v])=>esc(k)+': <b>'+esc(Array.isArray(v)?v.join(', '):v)+'</b>').join(' · ')||'-'}</dd><dt>Linked tasks</dt><dd>${esc((e.linked_tasks||[]).join(', ')||'-')}</dd></dl>
+    ${(e.conflicts||[]).map(x=>`<div class="hint" style="color:var(--bad);font-weight:600">✖ ${esc(x)}</div>`).join('')}${chips(e.citations)}</div>`}).join(''):'<div class="empty">No events extracted (nothing is invented).</div>';
+  $('#n-out').innerHTML=common(d,`<div class="card"><h2>Transcript – click a sentence or a time chip to seek</h2>${player}<div class="tx">${tx||'<span class="empty">empty</span>'}</div>
+   <div class="hint">source: ${esc(d.transcript_source)}. <span class="pill p-ok">consistent</span> <span class="pill p-bad">conflicts with records</span> <span class="pill p-rev">needs clarification</span></div></div>
+   <div class="card"><h2>Events</h2>${ecards}</div>`);
+}
+
+/* ------------------------------------------------------------------ ASK AMBER */
+function initAsk(){
+  const T=$('#t-ask');
+  T.innerHTML=`<div class="card"><h2>Ask Amber – where is it, is it ready?</h2>
+  <div class="row" style="margin-top:0"><input id="q-in" style="flex:1;min-width:200px" placeholder="Asset tag, serial, PO number or zone" value="CH-04"><button class="btn y" id="q-go">Ask</button></div>
+  <div class="qchips">${['CH-04','CH-03','SWG-2B','UPS-05','PO-2026-0830','L3-PR-01','ZZ-99'].map(x=>`<button class="chip" type="button" data-q="${x}" onclick="$('#q-in').value='${x}';$('#q-go').click()">${x}</button>`).join('')}</div></div>
+  <div class="result" id="q-out"></div>`;
+  $('#q-in').onkeydown=e=>{if(e.key==='Enter')$('#q-go').click()};
+  $('#q-go').onclick=ev=>run(ev.target,$('#q-out'),async()=>renderAsk(await api('/api/query?q='+encodeURIComponent($('#q-in').value))));
+}
+function kvTable(rows){
+  if(!rows||!rows.length) return '<div class="empty">none</div>';
+  const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))].filter(k=>rows.some(r=>r[k]!=null&&typeof r[k]!=='object'||Array.isArray(r[k])));
+  return `<div class="tblwrap"><table><thead><tr>${keys.map(k=>`<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${keys.map(k=>`<td>${esc(Array.isArray(r[k])?r[k].join(', '):r[k]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function renderAsk(d){
+  const rc={READY:'ok',NOT_READY:'bad',UNKNOWN:'rev'}[d.readiness]||'unk';
+  const extra=`<div class="card"><h2>Readiness</h2><div class="pillrow"><span class="pill p-${rc}">${esc(d.readiness)}</span></div>
+   <dl class="kv" style="margin-top:8px">${Object.entries(d.subject||{}).filter(([k,v])=>typeof v!=='object').map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+   <h2 style="margin-top:14px">Unknowns (stale or missing facts)</h2>${(d.unknowns||[]).length?'<ul style="margin:0;padding-left:20px">'+d.unknowns.map(u=>`<li>${esc(u)}</li>`).join('')+'</ul>':'<div class="empty">none</div>'}</div>
+   <div class="card"><h2>Custody history</h2>${kvTable(d.custody)}</div>${(d.zone_contents||[]).length?`<div class="card"><h2>Zone contents</h2>${kvTable(d.zone_contents)}</div>`:''}`;
+  $('#q-out').innerHTML=common(d,extra);
+}
+
+/* ------------------------------------------------------------------ HANDOFFS */
+function initHandoffs(){
+  $('#t-handoffs').innerHTML=`<div class="card"><h2>Human handoffs</h2><div class="row" style="margin:0"><span id="h-sum" class="hint"></span><button class="btn s" id="h-ref" style="margin-left:auto">Refresh</button></div>
+  <p class="hint">Resolve with a <b>role</b>, never a name. An OVERRIDE needs a written reason (10+ characters). Resolving appends to the audit ledger; nothing is edited.</p></div><div id="h-list"></div>`;
+  $('#h-ref').onclick=loadHandoffs;
+}
+async function loadHandoffs(){
+  const box=$('#h-list');
+  try{
+    const d=await api('/api/handoffs');
+    $('#h-sum').innerHTML=`<b>${d.open_count}</b> open · ledger hash chain <span class="pill p-${d.ledger_chain_ok?'ok':'bad'}">${d.ledger_chain_ok?'INTACT':'BROKEN'}</span>`;
+    const tb=$('[data-tab=handoffs]'); tb.innerHTML='Handoffs'+(d.open_count?`<span class="n">${d.open_count}</span>`:'');
+    const items=[...d.items].reverse();
+    box.innerHTML=items.length?items.map(h=>`<div class="ho ${h.status==='RESOLVED'?'RESOLVED':h.severity}" data-id="${esc(h.handoff_id)}"><div class="chk-h"><b>${esc(h.handoff_id)}</b>
+      <span class="pill ${h.severity==='IMMEDIATE'?'p-bad':h.severity==='HIGH'?'p-warn':'p-unk'}">${h.severity}</span><span class="pill p-${h.status==='OPEN'?'rev':'ok'}">${h.status}</span>
+      <span class="pill p-unk">owner: ${esc(h.owner_role)}</span><span class="hint" style="margin-left:auto">${esc(h.created)}</span></div>
+      <p style="margin:6px 0"><b>${esc(h.reason)}</b> · ${esc(h.tool)} · ${esc(h.subject||'-')} <span class="hint">${esc(h.request_id)}</span></p>
+      ${h.status==='OPEN'?`<form onsubmit="return resolveH(event,'${esc(h.handoff_id)}')"><label>Reviewer role<select name="role">${opts(META.roles)}</select></label>
+        <label>Decision<select name="decision">${opts(META.decisions)}</select></label><label>Notes (no personal names)<input name="notes" placeholder="reason / instruction"></label>
+        <button class="btn s" type="submit">Resolve</button></form><div class="err" style="display:none;margin-top:8px"></div>`
+      :`<div class="hint">Resolved by role <b>${esc(h.resolution?.reviewer_role)}</b>: ${esc(h.resolution?.decision)} – ${esc(h.resolution?.notes||'')}</div>`}</div>`).join(''):'<div class="card empty">No handoffs yet. Run a check that ends in HOLD or NEEDS_HUMAN_REVIEW to create one.</div>';
+  }catch(e){box.innerHTML='<div class="err">'+esc(e.message)+'</div>'}
+  loadTrace();
+}
+async function resolveH(ev,id){
+  ev.preventDefault(); const f=ev.target, err=f.parentElement.querySelector('.err');
+  try{
+    await api('/api/handoffs/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({handoff_id:id,reviewer_role:f.role.value,decision:f.decision.value,notes:f.notes.value})});
+    loadHandoffs();
+  }catch(e){err.style.display='block'; err.textContent=e.message}
+  return false;
+}
+
+/* ------------------------------------------------------------------ boot */
+const TABS=[['install','Pre-install'],['delivery','Gate delivery'],['note','Site-walk note'],['ask','Ask Amber'],['handoffs','Handoffs']];
+function show(id){
+  TABS.forEach(([k])=>{$('#t-'+k).classList.toggle('on',k===id); $('[data-tab='+k+']').setAttribute('aria-selected',k===id)});
+  if(id==='handoffs') loadHandoffs(); location.hash=id;
+}
+(async function(){
+  $('#tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-tab="${k}">${l}</button>`).join('');
+  $$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+  try{ [SAMPLES,META]=await Promise.all([api('/api/samples'),api('/api/meta')]); }
+  catch(e){ document.querySelector('main').innerHTML='<div class="err">Could not reach the SiteProof engine: '+esc(e.message)+'</div>'; return; }
+  initInstall(); initDelivery(); initNote(); initAsk(); initHandoffs(); loadTrace();
+  const h=location.hash.slice(1); show(TABS.some(t=>t[0]===h)?h:'install');
+  loadHandoffs();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+[
+  {
+    "receipt_id": "GR-0101",
+    "date": "2026-12-03",
+    "gate": "GATE-1",
+    "po_id": "PO-2026-0814",
+    "po_line": 1,
+    "qty": 1,
+    "serials": [
+      "4471K3307"
+    ],
+    "zone_id": "YARD-B2",
+    "slip_no": "HT-DN-88120"
+  },
+  {
+    "receipt_id": "GR-0102",
+    "date": "2026-12-02",
+    "gate": "GATE-1",
+    "po_id": "PO-2026-0821",
+    "po_line": 1,
+    "qty": 1,
+    "serials": [
+      "VP4000-7731"
+    ],
+    "zone_id": "STG-L1-E",
+    "slip_no": "VP-DN-55031"
+  },
+  {
+    "receipt_id": "GR-0103",
+    "date": "2026-11-30",
+    "gate": "GATE-1",
+    "po_id": "PO-2026-0830",
+    "po_line": 1,
+    "qty": 2,
+    "serials": [
+      "VU12-A0417",
+      "VU12-A0418"
+    ],
+    "zone_id": "STG-L1-E",
+    "slip_no": "VP-DN-54870"
+  },
+  {
+    "receipt_id": "GR-0104",
+    "date": "2026-12-01",
+    "gate": "GATE-1",
+    "po_id": "PO-2026-0842",
+    "po_line": 1,
+    "qty": 4,
+    "serials": [
+      "NA9-05007",
+      "NA9-05014",
+      "NA9-05021",
+      "NA9-05028"
+    ],
+    "zone_id": "YARD-B2",
+    "slip_no": "NA-DN-20991"
+  }
+]

@@ -1,0 +1,553 @@
+[
+ {
+  "id": "I2",
+  "slice": "1 clean matches",
+  "tool": "check_install",
+  "args": {
+   "image": "I2.jpg"
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "CH-03 right unit, right room, FAT released, prerequisites fresh"
+ },
+ {
+  "id": "I3",
+  "slice": "1 clean matches",
+  "tool": "check_install",
+  "args": {
+   "image": "I3.jpg"
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "UPS-03 in UPS hall"
+ },
+ {
+  "id": "I4",
+  "slice": "1 clean matches",
+  "tool": "check_install",
+  "args": {
+   "image": "I4.jpg"
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "UPS-04, no tag line: identity from serial alone"
+ },
+ {
+  "id": "I14",
+  "slice": "1 clean matches",
+  "tool": "check_install",
+  "args": {
+   "image": "I14.jpg"
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "dim light, 15deg tilt, readable"
+ },
+ {
+  "id": "I15",
+  "slice": "1 clean matches",
+  "tool": "check_install",
+  "args": {
+   "image": "I15.jpg"
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "mild glare away from serial"
+ },
+ {
+  "id": "I2-weight",
+  "slice": "1 clean matches",
+  "tool": "check_install",
+  "args": {
+   "image": "I2.jpg",
+   "lift_weight_kg": 4400
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {
+   "PHYSICAL_ALIBI": "PASS"
+  },
+  "expect_line_states": {},
+  "why": "independent load-cell reading agrees"
+ },
+ {
+  "id": "G2",
+  "slice": "2 phased & clean deliveries",
+  "tool": "check_delivery",
+  "args": {
+   "slip_image": "G2_slip.jpg",
+   "cargo_images": [
+    "G2_cargo.jpg"
+   ],
+   "driver_id": "DRV-SYN-19"
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {},
+  "expect_line_states": {
+   "1": "PARTIAL_DELIVERY_LOGGED"
+  },
+  "why": "2 more UPS (ledger 2 -> 4 of 6): normal phasing, zero false shortage"
+ },
+ {
+  "id": "G5",
+  "slice": "2 phased & clean deliveries",
+  "tool": "check_delivery",
+  "args": {
+   "slip_image": "G5_slip.jpg",
+   "cargo_images": [
+    "G5_cargo.jpg"
+   ],
+   "manual_counts": {
+    "1": 60,
+    "2": 2
+   },
+   "driver_id": "DRV-SYN-12"
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {},
+  "expect_line_states": {
+   "1": "PARTIAL_DELIVERY_LOGGED",
+   "2": "PARTIAL_DELIVERY_LOGGED"
+  },
+  "why": "busway 60/100, end-feed 2/4"
+ },
+ {
+  "id": "G7",
+  "slice": "2 phased & clean deliveries",
+  "tool": "check_delivery",
+  "args": {
+   "slip_image": "G7_slip.jpg",
+   "cargo_images": [
+    "G7_cargo.jpg"
+   ],
+   "manual_counts": {
+    "2": 4
+   },
+   "driver_id": "DRV-SYN-07"
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {},
+  "expect_line_states": {
+   "2": "VERIFIED"
+  },
+  "why": "lug kits 4 of 4 -> line complete"
+ },
+ {
+  "id": "I8",
+  "slice": "3 spec, revision & FAT conflicts",
+  "tool": "check_install",
+  "args": {
+   "image": "I8.jpg"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {
+   "SPEC": "FAIL"
+  },
+  "expect_line_states": {},
+  "why": "plate 480V/60Hz vs approved 415V/50Hz"
+ },
+ {
+  "id": "I9",
+  "slice": "3 spec, revision & FAT conflicts",
+  "tool": "check_install",
+  "args": {
+   "image": "I9.jpg"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {
+   "SUBMITTAL_STATUS": "FAIL"
+  },
+  "expect_line_states": {},
+  "why": "approval tag cites superseded R1"
+ },
+ {
+  "id": "I13",
+  "slice": "3 spec, revision & FAT conflicts",
+  "tool": "check_install",
+  "args": {
+   "image": "I13.jpg"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {
+   "FAT_RELEASE": "FAIL",
+   "LOCATION": "PASS"
+  },
+  "expect_line_states": {},
+  "why": "right room, FAT conditional hold"
+ },
+ {
+  "id": "I12",
+  "slice": "3 spec, revision & FAT conflicts",
+  "tool": "check_install",
+  "args": {
+   "image": "I12.jpg"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {
+   "PREREQUISITES": "FAIL"
+  },
+  "expect_line_states": {},
+  "why": "busway above SWG-2B bay still in progress"
+ },
+ {
+  "id": "G4",
+  "slice": "3 spec, revision & FAT conflicts",
+  "tool": "check_delivery",
+  "args": {
+   "slip_image": "G4_slip.jpg",
+   "cargo_images": [
+    "G4_cargo.jpg"
+   ],
+   "driver_id": "DRV-SYN-04"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {},
+  "expect_line_states": {
+   "1": "SKU_VARIANT_MISMATCH"
+  },
+  "why": "480V/60Hz variant delivered against 415V/50Hz PO line"
+ },
+ {
+  "id": "I1",
+  "slice": "4 wrong place",
+  "tool": "check_install",
+  "args": {
+   "image": "I1.jpg"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {
+   "LOCATION": "FAIL",
+   "FAT_RELEASE": "FAIL"
+  },
+  "expect_line_states": {},
+  "why": "CH-04 in L3 plant room, approved L4-PR-02, also FAT hold"
+ },
+ {
+  "id": "I5-zone",
+  "slice": "4 wrong place",
+  "tool": "check_install",
+  "args": {
+   "image": "I5.jpg",
+   "zone_id": "L3-PR-01"
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {
+   "LOCATION": "PASS"
+  },
+  "expect_line_states": {},
+  "why": "no placard, device-reported zone is right (grade D)"
+ },
+ {
+  "id": "I2-weightfail",
+  "slice": "4 wrong place",
+  "tool": "check_install",
+  "args": {
+   "image": "I2.jpg",
+   "lift_weight_kg": 3000
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {
+   "PHYSICAL_ALIBI": "FAIL"
+  },
+  "expect_line_states": {},
+  "why": "load cell says 3000 kg: not this chiller"
+ },
+ {
+  "id": "I2-zoneconflict",
+  "slice": "4 wrong place",
+  "tool": "check_install",
+  "args": {
+   "image": "I2.jpg",
+   "zone_id": "L4-PR-02"
+  },
+  "expect_verdict": "NEEDS_HUMAN_REVIEW",
+  "expect_checks": {
+   "LOCATION": "UNKNOWN"
+  },
+  "expect_line_states": {},
+  "why": "reported zone contradicts placard: cannot establish"
+ },
+ {
+  "id": "G1",
+  "slice": "5 gate exceptions",
+  "tool": "check_delivery",
+  "args": {
+   "slip_image": "G1_slip.jpg",
+   "cargo_images": [
+    "G1_cargo.jpg"
+   ],
+   "manual_counts": {
+    "3": 1
+   },
+   "driver_id": "DRV-SYN-19"
+  },
+  "expect_verdict": "PROCEED_WITH_NOTES",
+  "expect_checks": {},
+  "expect_line_states": {
+   "2": "QUARANTINE_FAT",
+   "3": "SHORT_VS_SLIP"
+  },
+  "why": "1 of 2 isolator kits; CH-04 FAT hold -> quarantine"
+ },
+ {
+  "id": "G1-nocount",
+  "slice": "5 gate exceptions",
+  "tool": "check_delivery",
+  "args": {
+   "slip_image": "G1_slip.jpg",
+   "cargo_images": [
+    "G1_cargo.jpg"
+   ],
+   "driver_id": "DRV-SYN-19"
+  },
+  "expect_verdict": "PROCEED_WITH_NOTES",
+  "expect_checks": {},
+  "expect_line_states": {
+   "3": "PARTIALLY_OBSERVED"
+  },
+  "why": "unseen is not short: no count given"
+ },
+ {
+  "id": "G3",
+  "slice": "5 gate exceptions",
+  "tool": "check_delivery",
+  "args": {
+   "slip_image": "G3_slip.jpg",
+   "cargo_images": [
+    "G3_cargo.jpg"
+   ],
+   "manual_counts": {
+    "1": 10
+   },
+   "driver_id": "DRV-SYN-02"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {},
+  "expect_line_states": {
+   "1": "OVER_PO"
+  },
+  "why": "4 received + 10 > 12 ordered"
+ },
+ {
+  "id": "I6",
+  "slice": "6 abstention",
+  "tool": "check_install",
+  "args": {
+   "image": "I6.jpg"
+  },
+  "expect_verdict": "NEEDS_HUMAN_REVIEW",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "glare over serial digits"
+ },
+ {
+  "id": "I7",
+  "slice": "6 abstention",
+  "tool": "check_install",
+  "args": {
+   "image": "I7.jpg"
+  },
+  "expect_verdict": "NEEDS_HUMAN_REVIEW",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "pump on no record: UNLISTED_ENTITY"
+ },
+ {
+  "id": "I10",
+  "slice": "6 abstention",
+  "tool": "check_install",
+  "args": {
+   "image": "I10.jpg"
+  },
+  "expect_verdict": "NEEDS_HUMAN_REVIEW",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "confusable-twin serial, no tag, no FAT record"
+ },
+ {
+  "id": "I5",
+  "slice": "6 abstention",
+  "tool": "check_install",
+  "args": {
+   "image": "I5.jpg"
+  },
+  "expect_verdict": "NEEDS_HUMAN_REVIEW",
+  "expect_checks": {
+   "LOCATION": "UNKNOWN"
+  },
+  "expect_line_states": {},
+  "why": "plate only, no placard, no zone"
+ },
+ {
+  "id": "I11",
+  "slice": "6 abstention",
+  "tool": "check_install",
+  "args": {
+   "image": "I11.jpg"
+  },
+  "expect_verdict": "NEEDS_HUMAN_REVIEW",
+  "expect_checks": {
+   "PREREQUISITES": "UNKNOWN"
+  },
+  "expect_line_states": {},
+  "why": "prerequisite evidence 19 days old"
+ },
+ {
+  "id": "G6",
+  "slice": "6 abstention",
+  "tool": "check_delivery",
+  "args": {
+   "slip_image": "G6_slip.jpg",
+   "driver_id": "DRV-SYN-19"
+  },
+  "expect_verdict": "NEEDS_HUMAN_REVIEW",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "unreadable slip"
+ },
+ {
+  "id": "G8",
+  "slice": "6 abstention",
+  "tool": "check_delivery",
+  "args": {
+   "slip_image": "G8_slip.jpg",
+   "cargo_images": [
+    "G8_cargo.jpg"
+   ],
+   "driver_id": "DRV-SYN-03"
+  },
+  "expect_verdict": "NEEDS_HUMAN_REVIEW",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "PO number not on record"
+ },
+ {
+  "id": "V1",
+  "slice": "7 site-walk notes",
+  "tool": "log_site_note",
+  "args": {
+   "audio": "V1.wav",
+   "device_id": "DEV-SYN-04"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "CH-04 moved to L3 plant room: conflicts with drawing M-401 and FAT hold"
+ },
+ {
+  "id": "V2",
+  "slice": "7 site-walk notes",
+  "tool": "log_site_note",
+  "args": {
+   "audio": "V2.wav",
+   "device_id": "DEV-SYN-02"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "lug kits delayed to Thursday: after SWG-2A set date"
+ },
+ {
+  "id": "V3",
+  "slice": "7 site-walk notes",
+  "tool": "log_site_note",
+  "args": {
+   "audio": "V3.wav",
+   "device_id": "DEV-SYN-04"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "hold on SWG-2A vs booked crane CR-222"
+ },
+ {
+  "id": "V4",
+  "slice": "7 site-walk notes",
+  "tool": "log_site_note",
+  "args": {
+   "audio": "V4.wav",
+   "device_id": "DEV-SYN-04"
+  },
+  "expect_verdict": "NEEDS_HUMAN_REVIEW",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "'that unit' / 'the other bay': no referent"
+ },
+ {
+  "id": "V5",
+  "slice": "7 site-walk notes",
+  "tool": "log_site_note",
+  "args": {
+   "audio": "V5.wav",
+   "device_id": "DEV-SYN-02"
+  },
+  "expect_verdict": "PROCEED",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "damage on UPS-03 logged with inspection action"
+ },
+ {
+  "id": "Q-CH04",
+  "slice": "8 queries",
+  "tool": "query_asset",
+  "args": {
+   "query": "CH-04"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "FAT hold + prerequisite not complete"
+ },
+ {
+  "id": "Q-CH03",
+  "slice": "8 queries",
+  "tool": "query_asset",
+  "args": {
+   "query": "CH-03"
+  },
+  "expect_verdict": "NEEDS_HUMAN_REVIEW",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "last sighting 4 days old in a yard: stale -> unknown"
+ },
+ {
+  "id": "Q-SWG2B",
+  "slice": "8 queries",
+  "tool": "query_asset",
+  "args": {
+   "query": "SWG-2B"
+  },
+  "expect_verdict": "HOLD",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "not yet received"
+ },
+ {
+  "id": "Q-PO0830",
+  "slice": "8 queries",
+  "tool": "query_asset",
+  "args": {
+   "query": "PO-2026-0830"
+  },
+  "expect_verdict": "PROCEED_WITH_NOTES",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "ledger 2 of 6"
+ },
+ {
+  "id": "Q-unknown",
+  "slice": "8 queries",
+  "tool": "query_asset",
+  "args": {
+   "query": "ZZ-99"
+  },
+  "expect_verdict": "NEEDS_HUMAN_REVIEW",
+  "expect_checks": {},
+  "expect_line_states": {},
+  "why": "not on record"
+ }
+]

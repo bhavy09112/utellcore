@@ -1,0 +1,62 @@
+{
+  "synthetic": true,
+  "unit": "days_from_shortage_report_to_replacement_arrival",
+  "series": {
+    "Helix Thermal": {
+      "accessory": [
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        4,
+        5,
+        5,
+        6,
+        8,
+        11
+      ]
+    },
+    "Voltara Power": {
+      "accessory": [
+        0,
+        0,
+        1,
+        1,
+        2,
+        2,
+        3,
+        4,
+        6,
+        9
+      ]
+    },
+    "Nordair Systems": {
+      "accessory": [
+        1,
+        2,
+        2,
+        3
+      ]
+    },
+    "Linkwell Electrical": {
+      "accessory": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        4,
+        4,
+        5
+      ]
+    }
+  }
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "submittal_id": "SUB-23-6400",
+    "title": "Air-cooled chillers",
+    "revisions": [
+      {
+        "rev": "R1",
+        "status": "SUPERSEDED",
+        "file": "SUB-23-6400_R1.pdf",
+        "items": [
+          {
+            "model": "HT-AC250",
+            "page": 3,
+            "voltage_v": "380",
+            "freq_hz": "50",
+            "capacity": "250 TR",
+            "weight_kg": 4200
+          },
+          {
+            "model": "HT-AC300",
+            "page": 4,
+            "voltage_v": "380",
+            "freq_hz": "50",
+            "capacity": "300 TR",
+            "weight_kg": 4900
+          }
+        ]
+      },
+      {
+        "rev": "R2",
+        "status": "APPROVED",
+        "file": "SUB-23-6400_R2.pdf",
+        "items": [
+          {
+            "model": "HT-AC250",
+            "page": 3,
+            "voltage_v": "415",
+            "freq_hz": "50",
+            "capacity": "250 TR",
+            "weight_kg": 4200
+          },
+          {
+            "model": "HT-AC300",
+            "page": 4,
+            "voltage_v": "415",
+            "freq_hz": "50",
+            "capacity": "300 TR",
+            "weight_kg": 4900
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "submittal_id": "SUB-26-2400",
+    "title": "LV switchgear",
+    "revisions": [
+      {
+        "rev": "R1",
+        "status": "APPROVED",
+        "file": "SUB-26-2400_R1.pdf",
+        "items": [
+          {
+            "model": "VP-SG4000",
+            "page": 2,
+            "voltage_v": "415",
+            "freq_hz": "50",
+            "capacity": "4000 A",
+            "weight_kg": 2100
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "submittal_id": "SUB-26-3300",
+    "title": "UPS modules",
+    "revisions": [
+      {
+        "rev": "R2",
+        "status": "APPROVED",
+        "file": "SUB-26-3300_R2.pdf",
+        "items": [
+          {
+            "model": "VP-UPS1200",
+            "page": 3,
+            "voltage_v": "415",
+            "freq_hz": "50",
+            "capacity": "1200 kVA",
+            "weight_kg": 1350
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "submittal_id": "SUB-23-8100",
+    "title": "CRAH units",
+    "revisions": [
+      {
+        "rev": "R1",
+        "status": "APPROVED",
+        "file": "SUB-23-8100_R1.pdf",
+        "items": [
+          {
+            "model": "NA-CRAH90",
+            "page": 2,
+            "voltage_v": "415",
+            "freq_hz": "50",
+            "capacity": "90 kW",
+            "weight_kg": 780
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "submittal_id": "SUB-26-4100",
+    "title": "Busway",
+    "revisions": [
+      {
+        "rev": "R1",
+        "status": "APPROVED",
+        "file": "SUB-26-4100_R1.pdf",
+        "items": [
+          {
+            "model": "LW-BUS-800A-3M",
+            "page": 2,
+            "voltage_v": "415",
+            "freq_hz": "50",
+            "capacity": "800 A",
+            "weight_kg": 45
+          },
+          {
+            "model": "LW-BUS-EF-800",
+            "page": 3,
+            "voltage_v": "415",
+            "freq_hz": "50",
+            "capacity": "800 A",
+            "weight_kg": 30
+          }
+        ]
+      }
+    ]
+  }
+]

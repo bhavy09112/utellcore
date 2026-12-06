@@ -1,0 +1,174 @@
+"""Engine: shared plumbing for every tool (image intake, confidence maths, verdict policy, citation gate, handoffs)."""
+from __future__ import annotations
+
+import base64
+import hashlib
+import itertools
+import re
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from .ledger import Ledger
+from .schemas import (Action, CheckResult, Citation, ConfidenceBreakdown, NextObservation, Privacy, Telemetry, ToolResult, Verdict)
+from .store import Store
+
+IMG_EXT = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
+AUDIO_EXT = {".wav", ".mp3", ".m4a", ".flac", ".ogg"}
+MAX_BYTES = 25 * 1024 * 1024
+
+# decision thresholds (documented in README; exercised by the benchmark)
+T_PROCEED = 0.85
+T_HOLD = 0.80
+W_OBS, W_LINK, W_CORROB = 0.40, 0.35, 0.25
+
+_QUALITY_FACTOR = {"BLURRY": 0.6, "GLARE": 0.8, "LOW_RES": 0.8, "DARK": 0.85}
+
+
+def composite(obs: float, link: float, corrob: float) -> float:
+    return round(max(0.0, min(1.0, W_OBS * obs + W_LINK * link + W_CORROB * corrob)), 3)
+
+
+def quality_factor(flags: list[str]) -> float:
+    f = 1.0
+    for fl in flags:
+        f *= _QUALITY_FACTOR.get(fl, 1.0)
+    return f
+
+
+def parse_when(s: str | None, default_hour: int = 12) -> datetime | None:
+    if not s:
+        return None
+    try:
+        d = datetime.fromisoformat(s)
+    except ValueError:
+        return None
+    if len(s) <= 10:   # date only -> noon site time
+        d = d.replace(hour=default_hour)
+    return d.replace(tzinfo=None)    # all project times are IST; compare naive
+
+
+class Engine:
+    def __init__(self, store: Store | None = None, ledger: Ledger | None = None, db_path: str | None = None,
+                 perceive: dict[str, Any] | None = None):
+        self.store = store or Store()
+        self.ledger = ledger or Ledger(self.store, db_path)
+        self._perceive = perceive or {}
+        self._rid = itertools.count(1)
+
+    # ------------------------------------------------------------------ perception adapters (injectable for tests)
+    def perceive(self, kind: str):
+        if kind in self._perceive:
+            return self._perceive[kind]
+        from . import perception
+        return getattr(perception, f"perceive_{kind}")
+
+    def request_id(self, tool: str) -> str:
+        return f"{tool}-{self.ledger.now()[:10].replace('-', '')}-{next(self._rid):04d}-{self.ledger.count():04d}"
+
+    # ------------------------------------------------------------------ input intake
+    def load_image(self, ref: str, ctx: dict) -> tuple[Any, str]:
+        """Accepts a file path (absolute, or relative to data/helios/media or cwd) or a base64 / data-URI image.
+        Returns (path-or-bytes, image_id) and records pixel size for bbox citation checks."""
+        if not ref or not isinstance(ref, str):
+            raise ValueError("image is required (file path or base64)")
+        if ref.startswith("data:") or (len(ref) > 512 and re.fullmatch(r"[A-Za-z0-9+/=\s]+", ref[:512] or "")):
+            raw = base64.b64decode(ref.split(",", 1)[-1])
+            if len(raw) > MAX_BYTES:
+                raise ValueError("image too large")
+            img_id = "upload-" + hashlib.sha256(raw).hexdigest()[:10]
+            data: Any = raw
+        else:
+            p = Path(ref)
+            for base in (Path.cwd(), self.store.dir / "media", self.store.dir):
+                if not p.is_absolute() and (base / ref).exists():
+                    p = base / ref
+                    break
+            if p.suffix.lower() not in IMG_EXT:
+                raise ValueError(f"unsupported image type {p.suffix!r}")
+            if not p.exists():
+                raise FileNotFoundError(f"image not found: {ref}")
+            if p.stat().st_size > MAX_BYTES:
+                raise ValueError("image too large")
+            img_id, data = p.name, str(p)
+        try:
+            from PIL import Image
+            import io
+            im = Image.open(io.BytesIO(data) if isinstance(data, bytes) else data)
+            ctx.setdefault("images", {})[img_id] = tuple(im.size)
+        except Exception:  # noqa: BLE001
+            ctx.setdefault("images", {})[img_id] = (10**9, 10**9)
+        return data, img_id
+
+    # ------------------------------------------------------------------ results
+    @staticmethod
+    def privacy_from(obs_list, device_id: str) -> Privacy:
+        persons = sum(getattr(o.privacy, "persons", 0) for o in obs_list)
+        faces = sum(getattr(o.privacy, "faces", 0) for o in obs_list)
+        red = any(getattr(o.privacy, "redacted", False) for o in obs_list)
+        return Privacy(persons_detected=persons, faces_detected=faces, redaction_applied=red,
+                       exif_stripped=all(getattr(o.privacy, "exif_stripped", True) for o in obs_list) if obs_list else True,
+                       device_id=device_id)
+
+    def finish(self, res: ToolResult, ctx: dict, t0: float, models: list[str], stages: dict[str, float]) -> ToolResult:
+        """Citation-integrity gate + telemetry. Unverifiable citations are removed and the verdict can never stay PROCEED."""
+        removed = 0
+        for chk in res.checks:
+            chk.citations, bad = self.store.gate_citations(chk.citations, ctx)
+            removed += bad
+        for attr in ("lines", "events"):
+            for item in getattr(res, attr, []) or []:
+                item.citations, bad = self.store.gate_citations(item.citations, ctx)
+                removed += bad
+        if res.reversibility:
+            res.reversibility.citations, bad = self.store.gate_citations(res.reversibility.citations, ctx)
+            removed += bad
+        if removed:
+            res.citation_integrity = "UNVERIFIED_REMOVED"
+            res.removed_citations = removed
+            if res.verdict in ("PROCEED", "PROCEED_WITH_NOTES"):
+                res.verdict = "NEEDS_HUMAN_REVIEW"
+                res.confidence.human_handoff_required = True
+                res.confidence.handoff_reason = "CITATION_INTEGRITY_FAILURE"
+                res.summary = "Citation integrity gate removed unverifiable sources; escalated. " + res.summary
+        res.record_as_of = self.store.project["as_of"]
+        res.telemetry = Telemetry(models_used=models, latency_ms=round((time.perf_counter() - t0) * 1000, 1),
+                                  stages_ms={k: round(v, 1) for k, v in stages.items()})
+        return res
+
+    def maybe_handoff(self, res: ToolResult, subject: str | None, owner_role: str, severity: str, payload: dict) -> None:
+        if res.verdict in ("HOLD", "NEEDS_HUMAN_REVIEW"):
+            reason = res.confidence.handoff_reason or res.verdict
+            res.handoff_id = self.ledger.open_handoff(res.tool, res.request_id, severity, reason, owner_role, subject, payload)
+            res.confidence.human_handoff_required = True
+            if not res.confidence.handoff_reason:
+                res.confidence.handoff_reason = reason
+
+    # ------------------------------------------------------------------ tool entry points
+    def check_install(self, image: str, zone_id: str | None = None, device_id: str | None = None, lift_weight_kg: float | None = None):
+        from .install import run
+        return run(self, image, zone_id, device_id, lift_weight_kg)
+
+    def check_delivery(self, slip_image: str, cargo_images: list[str] | None = None, gate_id: str | None = None,
+                       driver_id: str | None = None, po_hint: str | None = None, manual_counts: dict[str, int] | None = None,
+                       damage_notes: str | None = None, commit: bool = False):
+        from .delivery import run
+        return run(self, slip_image, cargo_images or [], gate_id, driver_id, po_hint, manual_counts or {}, damage_notes, commit)
+
+    def log_site_note(self, audio: str | None = None, transcript: str | None = None, device_id: str | None = None,
+                      zone_id: str | None = None):
+        from .notes import run
+        return run(self, audio, transcript, device_id, zone_id)
+
+    def query_asset(self, query: str):
+        from .query import run
+        return run(self, query)
+
+    def list_handoffs(self, status: str | None = None, severity: str | None = None):
+        from .handoffs import list_run
+        return list_run(self, status, severity)
+
+    def resolve_handoff(self, handoff_id: str, reviewer_role: str, decision: str, notes: str = ""):
+        from .handoffs import resolve_run
+        return resolve_run(self, handoff_id, reviewer_role, decision, notes)

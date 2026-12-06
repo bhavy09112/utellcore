@@ -1,0 +1,187 @@
+[
+  {
+    "serial": "4471K3307",
+    "tag": "CH-03",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-088",
+    "page": 6,
+    "row": 1,
+    "open_punch": []
+  },
+  {
+    "serial": "4482Q9012",
+    "tag": "CH-04",
+    "status": "CONDITIONAL_HOLD",
+    "report_id": "FAT-2026-091",
+    "page": 11,
+    "row": 3,
+    "open_punch": [
+      {
+        "punch_id": "FP-12",
+        "text": "VFD control board firmware update not yet applied"
+      }
+    ]
+  },
+  {
+    "serial": "VP4000-7731",
+    "tag": "SWG-2A",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-102",
+    "page": 4,
+    "row": 1,
+    "open_punch": []
+  },
+  {
+    "serial": "VP4000-7732",
+    "tag": "SWG-2B",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-102",
+    "page": 4,
+    "row": 2,
+    "open_punch": []
+  },
+  {
+    "serial": "VU12-A0417",
+    "tag": "UPS-01",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-110",
+    "page": 3,
+    "row": 1,
+    "open_punch": []
+  },
+  {
+    "serial": "VU12-A0418",
+    "tag": "UPS-02",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-110",
+    "page": 3,
+    "row": 2,
+    "open_punch": []
+  },
+  {
+    "serial": "VU12-A0419",
+    "tag": "UPS-03",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-110",
+    "page": 3,
+    "row": 3,
+    "open_punch": []
+  },
+  {
+    "serial": "VU12-A0420",
+    "tag": "UPS-04",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-110",
+    "page": 3,
+    "row": 4,
+    "open_punch": []
+  },
+  {
+    "serial": "NA9-05007",
+    "tag": "CRAH-01",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-120",
+    "page": 2,
+    "row": 1,
+    "open_punch": []
+  },
+  {
+    "serial": "NA9-05014",
+    "tag": "CRAH-02",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-120",
+    "page": 2,
+    "row": 2,
+    "open_punch": []
+  },
+  {
+    "serial": "NA9-05021",
+    "tag": "CRAH-03",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-120",
+    "page": 2,
+    "row": 3,
+    "open_punch": []
+  },
+  {
+    "serial": "NA9-05028",
+    "tag": "CRAH-04",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-120",
+    "page": 2,
+    "row": 4,
+    "open_punch": []
+  },
+  {
+    "serial": "NA9-05035",
+    "tag": "CRAH-05",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-120",
+    "page": 2,
+    "row": 5,
+    "open_punch": []
+  },
+  {
+    "serial": "NA9-05042",
+    "tag": "CRAH-06",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-120",
+    "page": 2,
+    "row": 6,
+    "open_punch": []
+  },
+  {
+    "serial": "NA9-05049",
+    "tag": "CRAH-07",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-120",
+    "page": 3,
+    "row": 1,
+    "open_punch": []
+  },
+  {
+    "serial": "NA9-05056",
+    "tag": "CRAH-08",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-120",
+    "page": 3,
+    "row": 2,
+    "open_punch": []
+  },
+  {
+    "serial": "NA9-05063",
+    "tag": "CRAH-09",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-120",
+    "page": 3,
+    "row": 3,
+    "open_punch": []
+  },
+  {
+    "serial": "NA9-05070",
+    "tag": "CRAH-10",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-120",
+    "page": 3,
+    "row": 4,
+    "open_punch": []
+  },
+  {
+    "serial": "NA9-05077",
+    "tag": "CRAH-11",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-120",
+    "page": 3,
+    "row": 5,
+    "open_punch": []
+  },
+  {
+    "serial": "NA9-05084",
+    "tag": "CRAH-12",
+    "status": "SIGNED_RELEASED",
+    "report_id": "FAT-2026-120",
+    "page": 3,
+    "row": 6,
+    "open_punch": []
+  }
+]

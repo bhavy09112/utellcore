@@ -1,0 +1,200 @@
+"""Typed, machine-readable outputs: every MCP tool returns one of these (JSON Schema is derived from them)."""
+from __future__ import annotations
+
+from typing import Any, Literal
+
+from pydantic import BaseModel, Field
+
+Verdict = Literal["PROCEED", "PROCEED_WITH_NOTES", "HOLD", "NEEDS_HUMAN_REVIEW"]
+Tri = Literal["PASS", "FAIL", "UNKNOWN"]
+Grade = Literal["A", "B", "C", "D", "U"]   # A two independent sources / B one direct reliable read / C record only / D reported / U unknown
+
+
+class Citation(BaseModel):
+    source_type: str = Field(description="PURCHASE_ORDER | SUBMITTAL | FAT_REPORT | DRAWING | EQUIPMENT_SCHEDULE | SCHEDULE_TASK | FIELD_REPORT | ZONE | SITE_PHOTO | PACKING_SLIP | AUDIO | LEDGER | SUPPLIER_HISTORY")
+    id: str
+    ref: str = Field(description="line / page+row / grid / bbox / time span inside the source")
+    quote: str | None = None
+    verified: bool = Field(default=True, description="True only if the citation was re-resolved against the record store / document text before returning")
+
+
+class CheckResult(BaseModel):
+    check_id: str
+    category: str
+    status: Tri
+    expected: str | None = None
+    observed: str | None = None
+    explanation: str
+    evidence_grade: Grade = "U"
+    confidence: float = Field(ge=0, le=1, default=0.0)
+    citations: list[Citation] = []
+
+
+class ConfidenceBreakdown(BaseModel):
+    overall: float = Field(ge=0, le=1)
+    observation: float = Field(ge=0, le=1, description="C_obs: legibility / dual-engine agreement of the reads that were used")
+    linking: float = Field(ge=0, le=1, description="C_link: margin between best and second-best record candidate")
+    corroboration: float = Field(ge=0, le=1, description="C_corrob: share of independent attributes that agree")
+    formula: str = "0.40*obs + 0.35*link + 0.25*corrob"
+    human_handoff_required: bool
+    handoff_reason: str | None = None
+
+
+class Action(BaseModel):
+    action_code: str
+    owner_role: str
+    priority: Literal["IMMEDIATE", "HIGH", "NORMAL"]
+    requires_human_approval: bool
+    instruction: str
+    payload: dict[str, Any] | None = None
+
+
+class NextObservation(BaseModel):
+    request: str = Field(description="The single capture that would remove the most uncertainty")
+    resolves: list[str] = Field(description="check_ids this capture would turn from UNKNOWN into PASS/FAIL")
+    discriminates: list[str] = Field(default=[], description="Competing hypotheses this evidence separates")
+    why: str
+
+
+class Reversibility(BaseModel):
+    """Last responsible moment, derived ONLY from schedule/booking records (never guessed)."""
+    task_id: str | None = None
+    decision_deadline: str | None = None
+    hours_remaining: float | None = None
+    gets_expensive_when: str | None = None
+    basis: str | None = None
+    citations: list[Citation] = []
+
+
+class Privacy(BaseModel):
+    persons_detected: int = 0
+    faces_detected: int = 0
+    redaction_applied: bool = False
+    exif_stripped: bool = True
+    synthetic_ids_only: bool = True
+    device_id: str | None = None
+    note: str = "No person fields exist in this schema; frames are redacted before any model/log sees them."
+
+
+class Telemetry(BaseModel):
+    models_used: list[str] = []
+    latency_ms: float = 0.0
+    stages_ms: dict[str, float] = {}
+    estimated_cost_usd: float = 0.0
+    tokens: dict[str, int] | None = None
+    cost_note: str = "All default models run locally on CPU: $0 marginal cost."
+
+
+class ToolResult(BaseModel):
+    request_id: str
+    tool: str
+    verdict: Verdict
+    summary: str
+    confidence: ConfidenceBreakdown
+    checks: list[CheckResult] = []
+    actions: list[Action] = []
+    next_best_observations: list[NextObservation] = []
+    reversibility: Reversibility | None = None
+    privacy: Privacy = Privacy()
+    citation_integrity: Literal["ALL_VERIFIED", "UNVERIFIED_REMOVED"] = "ALL_VERIFIED"
+    removed_citations: int = 0
+    handoff_id: str | None = None
+    ledger_seq: int | None = None
+    record_as_of: str | None = None
+    telemetry: Telemetry = Telemetry()
+
+
+# ---------------------------------------------------------------- tool specific
+class Resolution(BaseModel):
+    status: Literal["RESOLVED", "AMBIGUOUS", "UNLISTED", "UNREADABLE", "KEY_CONFLICT"]
+    asset_tag: str | None = None
+    bridge_keys: list[str] = Field(default=[], description="Which printed keys linked plate -> record (serial / tag / model)")
+    candidates: list[dict[str, Any]] = []
+    margin: float = 0.0
+    note: str = ""
+
+
+class InstallResult(ToolResult):
+    observed: dict[str, Any] = {}
+    resolution: Resolution | None = None
+    asset: dict[str, Any] | None = None
+
+
+class LineState(BaseModel):
+    slip_line: int
+    po_line: int | None = None
+    sku: str | None = None
+    state: Literal["VERIFIED", "PARTIAL_DELIVERY_LOGGED", "SHORT_VS_SLIP", "PARTIALLY_OBSERVED", "NOT_OBSERVED",
+                   "OVER_PO", "WITHIN_TOLERANCE", "SKU_NOT_ON_PO", "SKU_VARIANT_MISMATCH", "UNREADABLE", "QUARANTINE_FAT",
+                   "SERIAL_NOT_ON_RECORD", "DUPLICATE_SERIAL"]
+    slip_qty: int | None = None
+    physical_qty: int | None = None
+    physical_basis: str | None = None
+    po_ordered: int | None = None
+    received_before: int | None = None
+    received_after_if_committed: int | None = None
+    remaining_on_po: int | None = None
+    serials_seen: list[str] = []
+    note: str = ""
+    assigned_zone: str | None = None
+    zone_reason: str | None = None
+    replacement_forecast: dict[str, Any] | None = None
+    citations: list[Citation] = []
+
+
+class DeliveryResult(ToolResult):
+    po_id: str | None = None
+    slip_no: str | None = None
+    gate_id: str | None = None
+    driver_id: str | None = None
+    lines: list[LineState] = []
+    receipt: dict[str, Any] | None = None
+    committed: bool = False
+
+
+class NoteEvent(BaseModel):
+    event_id: str
+    type: Literal["RELOCATION", "INSTALL_HOLD", "DELAY", "DAMAGE_REPORT", "SPEC_SUBSTITUTION", "DELIVERY_SHORT", "UNRESOLVED"]
+    text: str
+    t_start: float | None = None
+    t_end: float | None = None
+    entities: dict[str, Any] = {}
+    status: Literal["CONSISTENT", "CONFLICTS_WITH_RECORDS", "NEEDS_CLARIFICATION"]
+    conflicts: list[str] = []
+    linked_tasks: list[str] = []
+    confidence: float = 0.0
+    citations: list[Citation] = []
+
+
+class NoteResult(ToolResult):
+    transcript: str = ""
+    transcript_source: str = ""
+    segments: list[dict[str, Any]] = []
+    events: list[NoteEvent] = []
+
+
+class QueryResult(ToolResult):
+    subject: dict[str, Any] = {}
+    custody: list[dict[str, Any]] = []
+    readiness: Literal["READY", "NOT_READY", "UNKNOWN"] = "UNKNOWN"
+    unknowns: list[str] = []
+    zone_contents: list[dict[str, Any]] = []
+
+
+class HandoffItem(BaseModel):
+    handoff_id: str
+    created: str
+    tool: str
+    request_id: str
+    severity: Literal["IMMEDIATE", "HIGH", "NORMAL"]
+    reason: str
+    owner_role: str
+    status: Literal["OPEN", "RESOLVED"]
+    subject: str | None = None
+    resolution: dict[str, Any] | None = None
+
+
+class HandoffList(BaseModel):
+    items: list[HandoffItem]
+    open_count: int
+    ledger_chain_ok: bool

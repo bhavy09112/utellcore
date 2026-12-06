@@ -1,0 +1,1041 @@
+[
+  {
+    "file": "G1_slip.jpg",
+    "kind": "slip",
+    "scenario_id": "G1",
+    "seed": 903382143,
+    "truth": {
+      "vendor": "HELIX THERMAL",
+      "slip_no": "HT-DN-88231",
+      "date": "2026-12-07",
+      "po_number": "PO-2026-0814",
+      "lines": [
+        {
+          "slip_line": 2,
+          "sku": "HT-AC300-415V50",
+          "description": "300 TR air-cooled chiller",
+          "qty": 1,
+          "uom": "EA",
+          "serials": [
+            "4482Q9012"
+          ]
+        },
+        {
+          "slip_line": 3,
+          "sku": "HT-VIB-KIT-02",
+          "description": "Spring vibration isolator kit",
+          "qty": 2,
+          "uom": "EA",
+          "serials": []
+        }
+      ]
+    },
+    "degradation": [
+      "perspective:0.020",
+      "rotation_deg:1.9",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.3",
+      "jpeg_q:79"
+    ],
+    "readable": true,
+    "unreadable_fields": []
+  },
+  {
+    "file": "G1_cargo.jpg",
+    "kind": "cargo",
+    "scenario_id": "G1",
+    "seed": 1215995957,
+    "truth": {
+      "labels": [
+        {
+          "po": "PO-2026-0814",
+          "po_line": "2",
+          "sku": "HT-AC300-415V50",
+          "serial": "4482Q9012",
+          "crate_no": 1,
+          "crate_of": 1,
+          "gross_wt_kg": "5150",
+          "approval_tag": "SUB-23-6400 R2"
+        },
+        {
+          "po": "PO-2026-0814",
+          "po_line": "3",
+          "sku": "HT-VIB-KIT-02",
+          "serial": null,
+          "crate_no": 1,
+          "crate_of": 2,
+          "gross_wt_kg": "85",
+          "approval_tag": null
+        }
+      ],
+      "zone_marker": null
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:-0.5",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:4.3",
+      "jpeg_q:73"
+    ],
+    "readable": true,
+    "unreadable_fields": []
+  },
+  {
+    "file": "G2_slip.jpg",
+    "kind": "slip",
+    "scenario_id": "G2",
+    "seed": 860681937,
+    "truth": {
+      "vendor": "VOLTARA POWER",
+      "slip_no": "VP-DN-55102",
+      "date": "2026-12-07",
+      "po_number": "PO-2026-0830",
+      "lines": [
+        {
+          "slip_line": 1,
+          "sku": "VP-UPS1200-415V50",
+          "description": "1200 kVA UPS module",
+          "qty": 2,
+          "uom": "EA",
+          "serials": [
+            "VU12-A0419",
+            "VU12-A0420"
+          ]
+        }
+      ]
+    },
+    "degradation": [
+      "perspective:0.020",
+      "rotation_deg:1.9",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.7",
+      "jpeg_q:80"
+    ],
+    "readable": true,
+    "unreadable_fields": []
+  },
+  {
+    "file": "G2_cargo.jpg",
+    "kind": "cargo",
+    "scenario_id": "G2",
+    "seed": 2039659176,
+    "truth": {
+      "labels": [
+        {
+          "po": "PO-2026-0830",
+          "po_line": "1",
+          "sku": "VP-UPS1200-415V50",
+          "serial": "VU12-A0419",
+          "crate_no": 1,
+          "crate_of": 2,
+          "gross_wt_kg": "1480",
+          "approval_tag": null
+        },
+        {
+          "po": "PO-2026-0830",
+          "po_line": "1",
+          "sku": "VP-UPS1200-415V50",
+          "serial": "VU12-A0420",
+          "crate_no": 2,
+          "crate_of": 2,
+          "gross_wt_kg": "1480",
+          "approval_tag": null
+        }
+      ],
+      "zone_marker": "GATE-1"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:1.3",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:4.3",
+      "jpeg_q:73"
+    ],
+    "readable": true,
+    "unreadable_fields": []
+  },
+  {
+    "file": "G3_slip.jpg",
+    "kind": "slip",
+    "scenario_id": "G3",
+    "seed": 2014324084,
+    "truth": {
+      "vendor": "NORDAIR SYSTEMS",
+      "slip_no": "NA-DN-21040",
+      "date": "2026-12-07",
+      "po_number": "PO-2026-0842",
+      "lines": [
+        {
+          "slip_line": 1,
+          "sku": "NA-CRAH90-CW",
+          "description": "90 kW chilled-water CRAH",
+          "qty": 10,
+          "uom": "EA",
+          "serials": []
+        }
+      ]
+    },
+    "degradation": [
+      "perspective:0.020",
+      "rotation_deg:-1.9",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.5",
+      "jpeg_q:81"
+    ],
+    "readable": true,
+    "unreadable_fields": []
+  },
+  {
+    "file": "G3_cargo.jpg",
+    "kind": "cargo",
+    "scenario_id": "G3",
+    "seed": 1608888604,
+    "truth": {
+      "labels": [
+        {
+          "po": "PO-2026-0842",
+          "po_line": "1",
+          "sku": "NA-CRAH90-CW",
+          "serial": null,
+          "crate_no": 1,
+          "crate_of": 10,
+          "gross_wt_kg": "860",
+          "approval_tag": null
+        },
+        {
+          "po": "PO-2026-0842",
+          "po_line": "1",
+          "sku": "NA-CRAH90-CW",
+          "serial": null,
+          "crate_no": 2,
+          "crate_of": 10,
+          "gross_wt_kg": "860",
+          "approval_tag": null
+        }
+      ],
+      "zone_marker": null
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:-0.2",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:4.5",
+      "jpeg_q:86"
+    ],
+    "readable": true,
+    "unreadable_fields": []
+  },
+  {
+    "file": "G4_slip.jpg",
+    "kind": "slip",
+    "scenario_id": "G4",
+    "seed": 1695880652,
+    "truth": {
+      "vendor": "VOLTARA POWER",
+      "slip_no": "VP-DN-55120",
+      "date": "2026-12-07",
+      "po_number": "PO-2026-0821",
+      "lines": [
+        {
+          "slip_line": 1,
+          "sku": "VP-SG4000-480V60",
+          "description": "4000 A LV switchgear, 480V/60Hz",
+          "qty": 1,
+          "uom": "EA",
+          "serials": [
+            "VP4000-7732"
+          ]
+        }
+      ]
+    },
+    "degradation": [
+      "perspective:0.020",
+      "rotation_deg:-1.9",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:4.0",
+      "jpeg_q:86"
+    ],
+    "readable": true,
+    "unreadable_fields": []
+  },
+  {
+    "file": "G4_cargo.jpg",
+    "kind": "cargo",
+    "scenario_id": "G4",
+    "seed": 440569746,
+    "truth": {
+      "labels": [
+        {
+          "po": "PO-2026-0821",
+          "po_line": "1",
+          "sku": "VP-SG4000-480V60",
+          "serial": "VP4000-7732",
+          "crate_no": 1,
+          "crate_of": 1,
+          "gross_wt_kg": "2300",
+          "approval_tag": null
+        }
+      ],
+      "zone_marker": null
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:-0.2",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.7",
+      "jpeg_q:77"
+    ],
+    "readable": true,
+    "unreadable_fields": []
+  },
+  {
+    "file": "G5_slip.jpg",
+    "kind": "slip",
+    "scenario_id": "G5",
+    "seed": 776586857,
+    "truth": {
+      "vendor": "LINKWELL ELECTRICAL",
+      "slip_no": "LW-DN-7703",
+      "date": "2026-12-07",
+      "po_number": "PO-2026-0855",
+      "lines": [
+        {
+          "slip_line": 1,
+          "sku": "LW-BUS-800A-3M",
+          "description": "800 A busway section, 3 m",
+          "qty": 60,
+          "uom": "EA",
+          "serials": []
+        },
+        {
+          "slip_line": 2,
+          "sku": "LW-BUS-EF-800",
+          "description": "800 A busway end-feed unit",
+          "qty": 2,
+          "uom": "EA",
+          "serials": []
+        }
+      ]
+    },
+    "degradation": [
+      "perspective:0.020",
+      "rotation_deg:0.5",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:2.7",
+      "jpeg_q:80"
+    ],
+    "readable": true,
+    "unreadable_fields": []
+  },
+  {
+    "file": "G5_cargo.jpg",
+    "kind": "cargo",
+    "scenario_id": "G5",
+    "seed": 1010140198,
+    "truth": {
+      "labels": [
+        {
+          "po": "PO-2026-0855",
+          "po_line": "1",
+          "sku": "LW-BUS-800A-3M",
+          "serial": null,
+          "crate_no": 1,
+          "crate_of": 1,
+          "gross_wt_kg": "2780",
+          "approval_tag": null
+        },
+        {
+          "po": "PO-2026-0855",
+          "po_line": "2",
+          "sku": "LW-BUS-EF-800",
+          "serial": null,
+          "crate_no": 1,
+          "crate_of": 1,
+          "gross_wt_kg": "75",
+          "approval_tag": null
+        }
+      ],
+      "zone_marker": null
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:0.3",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.9",
+      "jpeg_q:78"
+    ],
+    "readable": true,
+    "unreadable_fields": []
+  },
+  {
+    "file": "G6_slip.jpg",
+    "kind": "slip",
+    "scenario_id": "G6",
+    "seed": 685618375,
+    "truth": {
+      "vendor": "HELIX THERMAL",
+      "slip_no": "HT-DN-88231",
+      "date": "2026-12-07",
+      "po_number": "PO-2026-0814",
+      "lines": [
+        {
+          "slip_line": 2,
+          "sku": "HT-AC300-415V50",
+          "description": "300 TR air-cooled chiller",
+          "qty": 1,
+          "uom": "EA",
+          "serials": [
+            "4482Q9012"
+          ]
+        },
+        {
+          "slip_line": 3,
+          "sku": "HT-VIB-KIT-02",
+          "description": "Spring vibration isolator kit",
+          "qty": 2,
+          "uom": "EA",
+          "serials": []
+        }
+      ]
+    },
+    "degradation": [
+      "perspective:0.020",
+      "rotation_deg:1.3",
+      "light_gradient",
+      "vignette:0.35",
+      "low_light:0.35",
+      "defocus_sigma:7.0",
+      "motion_px:25",
+      "noise_sigma:6.4",
+      "jpeg_q:70"
+    ],
+    "readable": false,
+    "unreadable_fields": [
+      "*"
+    ]
+  },
+  {
+    "file": "G7_slip.jpg",
+    "kind": "slip",
+    "scenario_id": "G7",
+    "seed": 1669424994,
+    "truth": {
+      "vendor": "VOLTARA POWER",
+      "slip_no": "VP-DN-55121",
+      "date": "2026-12-07",
+      "po_number": "PO-2026-0821",
+      "lines": [
+        {
+          "slip_line": 2,
+          "sku": "VP-LUG-KIT-4",
+          "description": "Breaker lug kit (set of 4)",
+          "qty": 4,
+          "uom": "EA",
+          "serials": []
+        }
+      ]
+    },
+    "degradation": [
+      "perspective:0.020",
+      "rotation_deg:-0.4",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:4.0",
+      "jpeg_q:78"
+    ],
+    "readable": true,
+    "unreadable_fields": []
+  },
+  {
+    "file": "G7_cargo.jpg",
+    "kind": "cargo",
+    "scenario_id": "G7",
+    "seed": 732599567,
+    "truth": {
+      "labels": [
+        {
+          "po": "PO-2026-0821",
+          "po_line": "2",
+          "sku": "VP-LUG-KIT-4",
+          "serial": null,
+          "crate_no": 1,
+          "crate_of": 1,
+          "gross_wt_kg": "18",
+          "approval_tag": null
+        }
+      ],
+      "zone_marker": null
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:-1.7",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.9",
+      "jpeg_q:82"
+    ],
+    "readable": true,
+    "unreadable_fields": []
+  },
+  {
+    "file": "G8_slip.jpg",
+    "kind": "slip",
+    "scenario_id": "G8",
+    "seed": 316134839,
+    "truth": {
+      "vendor": "ZENOXA TRADING",
+      "slip_no": "ZX-DN-0412",
+      "date": "2026-12-07",
+      "po_number": "PO-2026-0999",
+      "lines": [
+        {
+          "slip_line": 1,
+          "sku": "ZX-100",
+          "description": "General purpose enclosure",
+          "qty": 1,
+          "uom": "EA",
+          "serials": []
+        }
+      ]
+    },
+    "degradation": [
+      "perspective:0.020",
+      "rotation_deg:-0.1",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:4.4",
+      "jpeg_q:84"
+    ],
+    "readable": true,
+    "unreadable_fields": []
+  },
+  {
+    "file": "G8_cargo.jpg",
+    "kind": "cargo",
+    "scenario_id": "G8",
+    "seed": 1575151078,
+    "truth": {
+      "labels": [
+        {
+          "po": "PO-2026-0999",
+          "po_line": "1",
+          "sku": "ZX-100",
+          "serial": null,
+          "crate_no": 1,
+          "crate_of": 1,
+          "gross_wt_kg": "40",
+          "approval_tag": null
+        }
+      ],
+      "zone_marker": null
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:2.0",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.9",
+      "jpeg_q:75"
+    ],
+    "readable": true,
+    "unreadable_fields": []
+  },
+  {
+    "file": "I1.jpg",
+    "kind": "scene",
+    "scenario_id": "I1",
+    "seed": 834463369,
+    "truth": {
+      "manufacturer": "HELIX THERMAL",
+      "description": "300 TR AIR-COOLED CHILLER",
+      "tag": "L4-CH04",
+      "model": "HT-AC300",
+      "serial": "4482Q9012",
+      "voltage_v": "415",
+      "phases": "3",
+      "freq_hz": "50",
+      "capacity": "300 TR",
+      "weight_kg": "4900",
+      "mfd": "2026-10",
+      "approval_tag": null,
+      "zone_marker": "L3-PR-01"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:0.1",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.7",
+      "jpeg_q:87"
+    ],
+    "readable": true,
+    "unreadable_fields": [],
+    "note": "CH-04 seen in L3-PR-01 (wrong room) -> expected HOLD"
+  },
+  {
+    "file": "I2.jpg",
+    "kind": "scene",
+    "scenario_id": "I2",
+    "seed": 682997555,
+    "truth": {
+      "manufacturer": "HELIX THERMAL",
+      "description": "250 TR AIR-COOLED CHILLER",
+      "tag": "L3-CH03",
+      "model": "HT-AC250",
+      "serial": "4471K3307",
+      "voltage_v": "415",
+      "phases": "3",
+      "freq_hz": "50",
+      "capacity": "250 TR",
+      "weight_kg": "4200",
+      "mfd": "2026-09",
+      "approval_tag": null,
+      "zone_marker": "L3-PR-01"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:2.0",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:4.3",
+      "jpeg_q:79"
+    ],
+    "readable": true,
+    "unreadable_fields": [],
+    "note": "CH-03 in its room -> expected PROCEED"
+  },
+  {
+    "file": "I3.jpg",
+    "kind": "scene",
+    "scenario_id": "I3",
+    "seed": 1605535653,
+    "truth": {
+      "manufacturer": "VOLTARA POWER",
+      "description": "1200 KVA UPS MODULE",
+      "tag": "UPS03",
+      "model": "VP-UPS1200",
+      "serial": "VU12-A0419",
+      "voltage_v": "415",
+      "phases": "3",
+      "freq_hz": "50",
+      "capacity": "1200 KVA",
+      "weight_kg": "1350",
+      "mfd": "2026-08",
+      "approval_tag": null,
+      "zone_marker": "L2-UPS-01"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:0.2",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.5",
+      "jpeg_q:73"
+    ],
+    "readable": true,
+    "unreadable_fields": [],
+    "note": "UPS-03 -> expected PROCEED"
+  },
+  {
+    "file": "I4.jpg",
+    "kind": "scene",
+    "scenario_id": "I4",
+    "seed": 1104548358,
+    "truth": {
+      "manufacturer": "VOLTARA POWER",
+      "description": "1200 KVA UPS MODULE",
+      "tag": null,
+      "model": "VP-UPS1200",
+      "serial": "VU12-A0420",
+      "voltage_v": "415",
+      "phases": "3",
+      "freq_hz": "50",
+      "capacity": "1200 KVA",
+      "weight_kg": "1350",
+      "mfd": "2026-08",
+      "approval_tag": null,
+      "zone_marker": "L2-UPS-01"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:1.6",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.2",
+      "jpeg_q:76"
+    ],
+    "readable": true,
+    "unreadable_fields": [],
+    "note": "UPS-04, no tag line -> expected PROCEED"
+  },
+  {
+    "file": "I5.jpg",
+    "kind": "plate",
+    "scenario_id": "I5",
+    "seed": 919675536,
+    "truth": {
+      "manufacturer": "HELIX THERMAL",
+      "description": "250 TR AIR-COOLED CHILLER",
+      "tag": "L3-CH03",
+      "model": "HT-AC250",
+      "serial": "4471K3307",
+      "voltage_v": "415",
+      "phases": "3",
+      "freq_hz": "50",
+      "capacity": "250 TR",
+      "weight_kg": "4200",
+      "mfd": "2026-09",
+      "approval_tag": null,
+      "zone_marker": null
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:-0.7",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:2.9",
+      "jpeg_q:77"
+    ],
+    "readable": true,
+    "unreadable_fields": [],
+    "note": "plate only, no placard -> location unknown -> NEEDS_HUMAN_REVIEW"
+  },
+  {
+    "file": "I6.jpg",
+    "kind": "scene",
+    "scenario_id": "I6",
+    "seed": 802714410,
+    "truth": {
+      "manufacturer": "HELIX THERMAL",
+      "description": "250 TR AIR-COOLED CHILLER",
+      "tag": "L3-CH03",
+      "model": "HT-AC250",
+      "serial": "4471K3307",
+      "voltage_v": "415",
+      "phases": "3",
+      "freq_hz": "50",
+      "capacity": "250 TR",
+      "weight_kg": "4200",
+      "mfd": "2026-09",
+      "approval_tag": null,
+      "zone_marker": "L3-PR-01"
+    },
+    "degradation": [
+      "specular_glare_over:serial",
+      "perspective:0.030",
+      "rotation_deg:-0.7",
+      "light_gradient",
+      "vignette:0.35",
+      "sensor_clipping_at_glare",
+      "noise_sigma:3.4",
+      "jpeg_q:82"
+    ],
+    "readable": true,
+    "unreadable_fields": [
+      "serial"
+    ],
+    "note": "CH-03 in its own room, heavy specular glare over the serial digits -> NEEDS_HUMAN_REVIEW (identity unverifiable)"
+  },
+  {
+    "file": "I7.jpg",
+    "kind": "scene",
+    "scenario_id": "I7",
+    "seed": 1491026876,
+    "truth": {
+      "manufacturer": "BRANVIK PUMPS",
+      "description": "AUXILIARY PUMP",
+      "tag": "P-12",
+      "model": "PM-45",
+      "serial": "PM45-90031",
+      "voltage_v": "400",
+      "phases": "3",
+      "freq_hz": "50",
+      "capacity": "45 M3/H",
+      "weight_kg": "120",
+      "mfd": "2026-06",
+      "approval_tag": null,
+      "zone_marker": "L3-PR-01"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:-1.2",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:2.7",
+      "jpeg_q:72"
+    ],
+    "readable": true,
+    "unreadable_fields": [],
+    "note": "auxiliary pump not in any record -> UNLISTED"
+  },
+  {
+    "file": "I8.jpg",
+    "kind": "scene",
+    "scenario_id": "I8",
+    "seed": 1214275117,
+    "truth": {
+      "manufacturer": "HELIX THERMAL",
+      "description": "250 TR AIR-COOLED CHILLER",
+      "tag": "L3-CH03",
+      "model": "HT-AC250",
+      "serial": "4471K3307",
+      "voltage_v": "480",
+      "phases": "3",
+      "freq_hz": "60",
+      "capacity": "250 TR",
+      "weight_kg": "4200",
+      "mfd": "2026-09",
+      "approval_tag": null,
+      "zone_marker": "L3-PR-01"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:-1.1",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.0",
+      "jpeg_q:85"
+    ],
+    "readable": true,
+    "unreadable_fields": [],
+    "note": "CH-03 plate printed 480 V / 60 Hz -> HOLD (spec mismatch)"
+  },
+  {
+    "file": "I9.jpg",
+    "kind": "scene",
+    "scenario_id": "I9",
+    "seed": 1063743163,
+    "truth": {
+      "manufacturer": "HELIX THERMAL",
+      "description": "250 TR AIR-COOLED CHILLER",
+      "tag": "L3-CH03",
+      "model": "HT-AC250",
+      "serial": "4471K3307",
+      "voltage_v": "415",
+      "phases": "3",
+      "freq_hz": "50",
+      "capacity": "250 TR",
+      "weight_kg": "4200",
+      "mfd": "2026-09",
+      "approval_tag": "SUB-23-6400 R1",
+      "zone_marker": "L3-PR-01"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:-2.0",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.6",
+      "jpeg_q:83"
+    ],
+    "readable": true,
+    "unreadable_fields": [],
+    "note": "stencil APPROVAL TAG: SUB-23-6400 R1 (superseded) -> HOLD"
+  },
+  {
+    "file": "I10.jpg",
+    "kind": "scene",
+    "scenario_id": "I10",
+    "seed": 1619941443,
+    "truth": {
+      "manufacturer": "VOLTARA POWER",
+      "description": "1200 KVA UPS MODULE",
+      "tag": null,
+      "model": "VP-UPS1200",
+      "serial": "VU12-B8812",
+      "voltage_v": "415",
+      "phases": "3",
+      "freq_hz": "50",
+      "capacity": "1200 KVA",
+      "weight_kg": "1350",
+      "mfd": "2026-08",
+      "approval_tag": null,
+      "zone_marker": "L2-UPS-01"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:1.3",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.6",
+      "jpeg_q:76"
+    ],
+    "readable": true,
+    "unreadable_fields": [],
+    "note": "UPS-05 VU12-B8812, no tag -> NEEDS_HUMAN_REVIEW (confusable twin, no FAT)"
+  },
+  {
+    "file": "I11.jpg",
+    "kind": "scene",
+    "scenario_id": "I11",
+    "seed": 394881237,
+    "truth": {
+      "manufacturer": "VOLTARA POWER",
+      "description": "4000 A LV SWITCHGEAR LINEUP",
+      "tag": "L2-SWG2A",
+      "model": "VP-SG4000",
+      "serial": "VP4000-7731",
+      "voltage_v": "415",
+      "phases": "3",
+      "freq_hz": "50",
+      "capacity": "4000 A",
+      "weight_kg": "2100",
+      "mfd": "2026-07",
+      "approval_tag": null,
+      "zone_marker": "L2-EL-01"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:1.6",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:4.4",
+      "jpeg_q:84"
+    ],
+    "readable": true,
+    "unreadable_fields": [],
+    "note": "SWG-2A -> NEEDS_HUMAN_REVIEW (stale prerequisite evidence)"
+  },
+  {
+    "file": "I12.jpg",
+    "kind": "scene",
+    "scenario_id": "I12",
+    "seed": 243284335,
+    "truth": {
+      "manufacturer": "VOLTARA POWER",
+      "description": "4000 A LV SWITCHGEAR LINEUP",
+      "tag": "L2-SWG2B",
+      "model": "VP-SG4000",
+      "serial": "VP4000-7732",
+      "voltage_v": "415",
+      "phases": "3",
+      "freq_hz": "50",
+      "capacity": "4000 A",
+      "weight_kg": "2100",
+      "mfd": "2026-07",
+      "approval_tag": null,
+      "zone_marker": "L2-EL-01"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:1.0",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.6",
+      "jpeg_q:79"
+    ],
+    "readable": true,
+    "unreadable_fields": [],
+    "note": "SWG-2B -> HOLD (T-214 in progress)"
+  },
+  {
+    "file": "I13.jpg",
+    "kind": "scene",
+    "scenario_id": "I13",
+    "seed": 2038893049,
+    "truth": {
+      "manufacturer": "HELIX THERMAL",
+      "description": "300 TR AIR-COOLED CHILLER",
+      "tag": "L4-CH04",
+      "model": "HT-AC300",
+      "serial": "4482Q9012",
+      "voltage_v": "415",
+      "phases": "3",
+      "freq_hz": "50",
+      "capacity": "300 TR",
+      "weight_kg": "4900",
+      "mfd": "2026-10",
+      "approval_tag": null,
+      "zone_marker": "L4-PR-02"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:0.9",
+      "light_gradient",
+      "vignette:0.35",
+      "noise_sigma:3.1",
+      "jpeg_q:73"
+    ],
+    "readable": true,
+    "unreadable_fields": [],
+    "note": "CH-04 in its room but FAT CONDITIONAL_HOLD -> HOLD"
+  },
+  {
+    "file": "I14.jpg",
+    "kind": "scene",
+    "scenario_id": "I14",
+    "seed": 1742969946,
+    "truth": {
+      "manufacturer": "HELIX THERMAL",
+      "description": "250 TR AIR-COOLED CHILLER",
+      "tag": "L3-CH03",
+      "model": "HT-AC250",
+      "serial": "4471K3307",
+      "voltage_v": "415",
+      "phases": "3",
+      "freq_hz": "50",
+      "capacity": "250 TR",
+      "weight_kg": "4200",
+      "mfd": "2026-09",
+      "approval_tag": null,
+      "zone_marker": "L3-PR-01"
+    },
+    "degradation": [
+      "perspective:0.030",
+      "rotation_deg:13.1",
+      "light_gradient",
+      "vignette:0.35",
+      "low_light:0.55",
+      "defocus_sigma:1.1",
+      "noise_sigma:6.1",
+      "jpeg_q:74"
+    ],
+    "readable": true,
+    "unreadable_fields": [],
+    "note": "dim light + 15 deg tilt + slight blur, still readable -> PROCEED"
+  },
+  {
+    "file": "I15.jpg",
+    "kind": "scene",
+    "scenario_id": "I15",
+    "seed": 283421900,
+    "truth": {
+      "manufacturer": "HELIX THERMAL",
+      "description": "250 TR AIR-COOLED CHILLER",
+      "tag": "L3-CH03",
+      "model": "HT-AC250",
+      "serial": "4471K3307",
+      "voltage_v": "415",
+      "phases": "3",
+      "freq_hz": "50",
+      "capacity": "250 TR",
+      "weight_kg": "4200",
+      "mfd": "2026-09",
+      "approval_tag": null,
+      "zone_marker": "L3-PR-01"
+    },
+    "degradation": [
+      "specular_glare_mild:top_right_corner",
+      "perspective:0.030",
+      "rotation_deg:-1.3",
+      "light_gradient",
+      "vignette:0.35",
+      "sensor_clipping_at_glare",
+      "noise_sigma:2.9",
+      "jpeg_q:83"
+    ],
+    "readable": true,
+    "unreadable_fields": [],
+    "note": "mild glare blob away from the serial -> PROCEED"
+  }
+]

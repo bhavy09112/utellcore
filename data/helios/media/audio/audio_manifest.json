@@ -1,0 +1,136 @@
+[
+  {
+    "file": "V1.wav",
+    "script": "Site walk, level one. We are moving chiller C H zero four up to level three today to clear the crane lane. It will be set in plant room three zero one tomorrow morning.",
+    "device_id": "DEV-SYN-01",
+    "role": "site engineer (synthetic voice)",
+    "expected_events": [
+      {
+        "type": "RELOCATION",
+        "tag": "CH-04",
+        "zone": "L3-PR-01",
+        "when": "tomorrow morning",
+        "reason": "clear the crane lane"
+      }
+    ],
+    "seed": 1101,
+    "synthetic": true,
+    "tts": {
+      "engine": "pyttsx3/SAPI5 (offline Microsoft desktop voices)",
+      "voice": "zira",
+      "rate": 170,
+      "noise_snr_db": 28.0
+    },
+    "audio": true,
+    "duration_s": 12.11,
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  {
+    "file": "V2.wav",
+    "script": "Gate one call. The breaker lug kits on purchase order zero eight two one, line two, are delayed until Thursday. Switchgear S W G two A may be affected.",
+    "device_id": "DEV-SYN-02",
+    "role": "gate receiving clerk (synthetic voice)",
+    "expected_events": [
+      {
+        "type": "DELAY",
+        "po": "PO-2026-0821",
+        "line": 2,
+        "sku": "VP-LUG-KIT-4",
+        "until": "Thursday",
+        "zone": "GATE-1",
+        "affects": [
+          "SWG-2A"
+        ]
+      }
+    ],
+    "seed": 1102,
+    "synthetic": true,
+    "tts": {
+      "engine": "pyttsx3/SAPI5 (offline Microsoft desktop voices)",
+      "voice": "david",
+      "rate": 170,
+      "noise_snr_db": 28.0
+    },
+    "audio": true,
+    "duration_s": 12.24,
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  {
+    "file": "V3.wav",
+    "script": "Hold switchgear S W G two A. Do not set it until revised drawing E two zero one arrives.",
+    "device_id": "DEV-SYN-03",
+    "role": "electrical supervisor (synthetic voice)",
+    "expected_events": [
+      {
+        "type": "INSTALL_HOLD",
+        "tag": "SWG-2A",
+        "zone": "L2-EL-01",
+        "drawing": "E-201",
+        "until": "revised drawing E-201 arrives"
+      }
+    ],
+    "seed": 1103,
+    "synthetic": true,
+    "tts": {
+      "engine": "pyttsx3/SAPI5 (offline Microsoft desktop voices)",
+      "voice": "david",
+      "rate": 165,
+      "noise_snr_db": 28.0
+    },
+    "audio": true,
+    "duration_s": 7.39,
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  {
+    "file": "V4.wav",
+    "script": "Move that unit over to the other bay before lunch.",
+    "device_id": "DEV-SYN-04",
+    "role": "rigging foreman (synthetic voice)",
+    "expected_events": [],
+    "abstain": true,
+    "note": "No resolvable referent for 'that unit' or 'the other bay': the engine must abstain, not guess.",
+    "seed": 1104,
+    "synthetic": true,
+    "tts": {
+      "engine": "pyttsx3/SAPI5 (offline Microsoft desktop voices)",
+      "voice": "zira",
+      "rate": 175,
+      "noise_snr_db": 28.0
+    },
+    "audio": true,
+    "duration_s": 2.89,
+    "sample_rate": 16000,
+    "channels": 1
+  },
+  {
+    "file": "V5.wav",
+    "script": "Crate for UPS zero three has a crushed corner at gate one. Photos to follow.",
+    "device_id": "DEV-SYN-05",
+    "role": "gate receiving clerk (synthetic voice)",
+    "expected_events": [
+      {
+        "type": "DAMAGE_REPORT",
+        "tag": "UPS-03",
+        "serial": "VU12-A0419",
+        "zone": "GATE-1",
+        "damage": "crushed corner",
+        "photos": "to follow"
+      }
+    ],
+    "seed": 1105,
+    "synthetic": true,
+    "tts": {
+      "engine": "pyttsx3/SAPI5 (offline Microsoft desktop voices)",
+      "voice": "zira",
+      "rate": 170,
+      "noise_snr_db": 28.0
+    },
+    "audio": true,
+    "duration_s": 6.19,
+    "sample_rate": 16000,
+    "channels": 1
+  }
+]

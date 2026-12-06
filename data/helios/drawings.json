@@ -1,0 +1,126 @@
+[
+  {
+    "drawing_id": "M-301",
+    "rev": "C",
+    "status": "CURRENT",
+    "title": "Level 3 Mechanical Plan",
+    "zone_id": "L3-PR-01",
+    "placements": [
+      {
+        "tag": "CH-03",
+        "grid": "D4"
+      },
+      {
+        "tag": "CRAH-01",
+        "grid": "H1"
+      },
+      {
+        "tag": "CRAH-02",
+        "grid": "H2"
+      },
+      {
+        "tag": "CRAH-03",
+        "grid": "H3"
+      },
+      {
+        "tag": "CRAH-04",
+        "grid": "H4"
+      },
+      {
+        "tag": "CRAH-05",
+        "grid": "H5"
+      },
+      {
+        "tag": "CRAH-06",
+        "grid": "H6"
+      }
+    ]
+  },
+  {
+    "drawing_id": "M-401",
+    "rev": "C",
+    "status": "CURRENT",
+    "title": "Level 4 Mechanical Plan",
+    "zone_id": "L4-PR-02",
+    "placements": [
+      {
+        "tag": "CH-04",
+        "grid": "D4"
+      },
+      {
+        "tag": "CRAH-07",
+        "grid": "H7"
+      },
+      {
+        "tag": "CRAH-08",
+        "grid": "H8"
+      },
+      {
+        "tag": "CRAH-09",
+        "grid": "H9"
+      },
+      {
+        "tag": "CRAH-10",
+        "grid": "H10"
+      },
+      {
+        "tag": "CRAH-11",
+        "grid": "H11"
+      },
+      {
+        "tag": "CRAH-12",
+        "grid": "H12"
+      }
+    ]
+  },
+  {
+    "drawing_id": "E-201",
+    "rev": "B",
+    "status": "CURRENT",
+    "title": "Level 2 Electrical Plan",
+    "zone_id": "L2-EL-01",
+    "placements": [
+      {
+        "tag": "SWG-2A",
+        "grid": "B2"
+      },
+      {
+        "tag": "SWG-2B",
+        "grid": "B4"
+      }
+    ]
+  },
+  {
+    "drawing_id": "E-211",
+    "rev": "A",
+    "status": "CURRENT",
+    "title": "Level 2 UPS Hall Plan",
+    "zone_id": "L2-UPS-01",
+    "placements": [
+      {
+        "tag": "UPS-01",
+        "grid": "U1"
+      },
+      {
+        "tag": "UPS-02",
+        "grid": "U2"
+      },
+      {
+        "tag": "UPS-03",
+        "grid": "U3"
+      },
+      {
+        "tag": "UPS-04",
+        "grid": "U4"
+      },
+      {
+        "tag": "UPS-05",
+        "grid": "U5"
+      },
+      {
+        "tag": "UPS-06",
+        "grid": "U6"
+      }
+    ]
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "project_id": "HELIOS",
+  "name": "Project Helios - 24 MW hyperscale data center (SYNTHETIC SAMPLE)",
+  "synthetic": true,
+  "site": "Fictional site, Mumbai",
+  "as_of": "2026-12-07T08:00:00+05:30",
+  "units": {
+    "weight": "kg",
+    "voltage": "V",
+    "freq": "Hz"
+  },
+  "evidence_half_life_hours": {
+    "laydown_location": 24,
+    "installed_location": 2160,
+    "field_report": 72
+  },
+  "notes": "All vendors, models, serials, POs, drawings and reports are fictional. See PROVENANCE.md."
+}

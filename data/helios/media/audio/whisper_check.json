@@ -1,0 +1,32 @@
+{
+  "V1.wav": {
+    "model": "base.en",
+    "transcript": "Site walk, level 1. We are moving chiller CH 04 up to level 3 today to clear the crane lane. It will be set in plant room 301 tomorrow morning.",
+    "wer_raw": 0.059,
+    "wer_norm": 0.0
+  },
+  "V2.wav": {
+    "model": "base.en",
+    "transcript": "Gate 1 call. The breaker lug kits on purchase order 0821, line 2, are delayed until Thursday. Switch gear SWG2A may be affected.",
+    "wer_raw": 0.138,
+    "wer_norm": 0.074
+  },
+  "V3.wav": {
+    "model": "base.en",
+    "transcript": "Hold switch gear SWG-2A. Do not set it until revised drawing E-201 arrives.",
+    "wer_raw": 0.211,
+    "wer_norm": 0.118
+  },
+  "V4.wav": {
+    "model": "base.en",
+    "transcript": "Move that unit over to the other bay before lunch.",
+    "wer_raw": 0.0,
+    "wer_norm": 0.0
+  },
+  "V5.wav": {
+    "model": "base.en",
+    "transcript": "Crate for UPS 03 has a crushed corner at Gate 1. Photos to follow.",
+    "wer_raw": 0.0,
+    "wer_norm": 0.0
+  }
+}

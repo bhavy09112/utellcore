@@ -1,0 +1,391 @@
+{
+  "as_of": "2026-12-07T08:00:00+05:30",
+  "tasks": [
+    {
+      "task_id": "T-301",
+      "name": "L3 plant-room chiller pad cured and signed off",
+      "zone_id": "L3-PR-01",
+      "status": "COMPLETE",
+      "evidence": {
+        "type": "FIELD_REPORT",
+        "id": "FR-1187",
+        "date": "2026-12-06",
+        "grade": "B"
+      }
+    },
+    {
+      "task_id": "T-304",
+      "name": "Set CH-03 on L3 pad",
+      "zone_id": "L3-PR-01",
+      "asset_tags": [
+        "CH-03"
+      ],
+      "start": "2026-12-08T07:00:00+05:30",
+      "prerequisites": [
+        "T-301"
+      ],
+      "rigging_booked": {
+        "booking_id": "CR-221",
+        "start": "2026-12-08T07:00:00+05:30"
+      },
+      "irreversible_after": "anchor bolting and grouting (about 2 h after set)"
+    },
+    {
+      "task_id": "T-401",
+      "name": "L4 plant-room chiller pad cured and signed off",
+      "zone_id": "L4-PR-02",
+      "status": "COMPLETE",
+      "evidence": {
+        "type": "FIELD_REPORT",
+        "id": "FR-1175",
+        "date": "2026-12-01",
+        "grade": "B"
+      }
+    },
+    {
+      "task_id": "T-402",
+      "name": "Close FAT punch FP-12 on CH-04",
+      "zone_id": "L4-PR-02",
+      "status": "NOT_STARTED"
+    },
+    {
+      "task_id": "T-404",
+      "name": "Set CH-04 on L4 pad",
+      "zone_id": "L4-PR-02",
+      "asset_tags": [
+        "CH-04"
+      ],
+      "start": "2026-12-10T07:00:00+05:30",
+      "prerequisites": [
+        "T-401",
+        "T-402"
+      ],
+      "rigging_booked": {
+        "booking_id": "CR-224",
+        "start": "2026-12-10T07:00:00+05:30"
+      },
+      "irreversible_after": "anchor bolting and grouting (about 2 h after set)"
+    },
+    {
+      "task_id": "T-210",
+      "name": "L2 overhead cable tray complete",
+      "zone_id": "L2-EL-01",
+      "status": "COMPLETE",
+      "evidence": {
+        "type": "FIELD_REPORT",
+        "id": "FR-1190",
+        "date": "2026-12-06",
+        "grade": "B"
+      }
+    },
+    {
+      "task_id": "T-211",
+      "name": "L2 floor channel embeds inspected",
+      "zone_id": "L2-EL-01",
+      "status": "COMPLETE",
+      "evidence": {
+        "type": "FIELD_REPORT",
+        "id": "FR-1102",
+        "date": "2026-11-18",
+        "grade": "C"
+      }
+    },
+    {
+      "task_id": "T-212",
+      "name": "Set switchgear SWG-2A",
+      "zone_id": "L2-EL-01",
+      "asset_tags": [
+        "SWG-2A"
+      ],
+      "start": "2026-12-09T07:00:00+05:30",
+      "prerequisites": [
+        "T-210",
+        "T-211"
+      ],
+      "rigging_booked": {
+        "booking_id": "CR-222",
+        "start": "2026-12-09T07:00:00+05:30"
+      },
+      "irreversible_after": "floor anchoring and busbar joint-up"
+    },
+    {
+      "task_id": "T-214",
+      "name": "L2 overhead busway installed above SWG-2B bay",
+      "zone_id": "L2-EL-01",
+      "status": "IN_PROGRESS",
+      "evidence": {
+        "type": "FIELD_REPORT",
+        "id": "FR-1191",
+        "date": "2026-12-06",
+        "grade": "B"
+      }
+    },
+    {
+      "task_id": "T-213",
+      "name": "Set switchgear SWG-2B",
+      "zone_id": "L2-EL-01",
+      "asset_tags": [
+        "SWG-2B"
+      ],
+      "start": "2026-12-11T07:00:00+05:30",
+      "prerequisites": [
+        "T-210",
+        "T-214"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and busbar joint-up"
+    },
+    {
+      "task_id": "T-231",
+      "name": "Set UPS-01",
+      "zone_id": "L2-UPS-01",
+      "asset_tags": [
+        "UPS-01"
+      ],
+      "start": "2026-12-11T07:00:00+05:30",
+      "prerequisites": [
+        "T-210"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and DC-bus connection"
+    },
+    {
+      "task_id": "T-232",
+      "name": "Set UPS-02",
+      "zone_id": "L2-UPS-01",
+      "asset_tags": [
+        "UPS-02"
+      ],
+      "start": "2026-12-11T07:00:00+05:30",
+      "prerequisites": [
+        "T-210"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and DC-bus connection"
+    },
+    {
+      "task_id": "T-233",
+      "name": "Set UPS-03",
+      "zone_id": "L2-UPS-01",
+      "asset_tags": [
+        "UPS-03"
+      ],
+      "start": "2026-12-12T07:00:00+05:30",
+      "prerequisites": [
+        "T-210"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and DC-bus connection"
+    },
+    {
+      "task_id": "T-234",
+      "name": "Set UPS-04",
+      "zone_id": "L2-UPS-01",
+      "asset_tags": [
+        "UPS-04"
+      ],
+      "start": "2026-12-12T07:00:00+05:30",
+      "prerequisites": [
+        "T-210"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and DC-bus connection"
+    },
+    {
+      "task_id": "T-235",
+      "name": "Set UPS-05",
+      "zone_id": "L2-UPS-01",
+      "asset_tags": [
+        "UPS-05"
+      ],
+      "start": "2026-12-12T07:00:00+05:30",
+      "prerequisites": [
+        "T-210"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and DC-bus connection"
+    },
+    {
+      "task_id": "T-236",
+      "name": "Set UPS-06",
+      "zone_id": "L2-UPS-01",
+      "asset_tags": [
+        "UPS-06"
+      ],
+      "start": "2026-12-13T07:00:00+05:30",
+      "prerequisites": [
+        "T-210"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and DC-bus connection"
+    },
+    {
+      "task_id": "T-501",
+      "name": "Set CRAH-01",
+      "zone_id": "L3-PR-01",
+      "asset_tags": [
+        "CRAH-01"
+      ],
+      "start": "2026-12-15T07:00:00+05:30",
+      "prerequisites": [
+        "T-301"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and chilled-water connection"
+    },
+    {
+      "task_id": "T-502",
+      "name": "Set CRAH-02",
+      "zone_id": "L3-PR-01",
+      "asset_tags": [
+        "CRAH-02"
+      ],
+      "start": "2026-12-15T07:00:00+05:30",
+      "prerequisites": [
+        "T-301"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and chilled-water connection"
+    },
+    {
+      "task_id": "T-503",
+      "name": "Set CRAH-03",
+      "zone_id": "L3-PR-01",
+      "asset_tags": [
+        "CRAH-03"
+      ],
+      "start": "2026-12-15T07:00:00+05:30",
+      "prerequisites": [
+        "T-301"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and chilled-water connection"
+    },
+    {
+      "task_id": "T-504",
+      "name": "Set CRAH-04",
+      "zone_id": "L3-PR-01",
+      "asset_tags": [
+        "CRAH-04"
+      ],
+      "start": "2026-12-15T07:00:00+05:30",
+      "prerequisites": [
+        "T-301"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and chilled-water connection"
+    },
+    {
+      "task_id": "T-505",
+      "name": "Set CRAH-05",
+      "zone_id": "L3-PR-01",
+      "asset_tags": [
+        "CRAH-05"
+      ],
+      "start": "2026-12-15T07:00:00+05:30",
+      "prerequisites": [
+        "T-301"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and chilled-water connection"
+    },
+    {
+      "task_id": "T-506",
+      "name": "Set CRAH-06",
+      "zone_id": "L3-PR-01",
+      "asset_tags": [
+        "CRAH-06"
+      ],
+      "start": "2026-12-15T07:00:00+05:30",
+      "prerequisites": [
+        "T-301"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and chilled-water connection"
+    },
+    {
+      "task_id": "T-507",
+      "name": "Set CRAH-07",
+      "zone_id": "L4-PR-02",
+      "asset_tags": [
+        "CRAH-07"
+      ],
+      "start": "2026-12-15T07:00:00+05:30",
+      "prerequisites": [
+        "T-401"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and chilled-water connection"
+    },
+    {
+      "task_id": "T-508",
+      "name": "Set CRAH-08",
+      "zone_id": "L4-PR-02",
+      "asset_tags": [
+        "CRAH-08"
+      ],
+      "start": "2026-12-15T07:00:00+05:30",
+      "prerequisites": [
+        "T-401"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and chilled-water connection"
+    },
+    {
+      "task_id": "T-509",
+      "name": "Set CRAH-09",
+      "zone_id": "L4-PR-02",
+      "asset_tags": [
+        "CRAH-09"
+      ],
+      "start": "2026-12-15T07:00:00+05:30",
+      "prerequisites": [
+        "T-401"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and chilled-water connection"
+    },
+    {
+      "task_id": "T-510",
+      "name": "Set CRAH-10",
+      "zone_id": "L4-PR-02",
+      "asset_tags": [
+        "CRAH-10"
+      ],
+      "start": "2026-12-15T07:00:00+05:30",
+      "prerequisites": [
+        "T-401"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and chilled-water connection"
+    },
+    {
+      "task_id": "T-511",
+      "name": "Set CRAH-11",
+      "zone_id": "L4-PR-02",
+      "asset_tags": [
+        "CRAH-11"
+      ],
+      "start": "2026-12-15T07:00:00+05:30",
+      "prerequisites": [
+        "T-401"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and chilled-water connection"
+    },
+    {
+      "task_id": "T-512",
+      "name": "Set CRAH-12",
+      "zone_id": "L4-PR-02",
+      "asset_tags": [
+        "CRAH-12"
+      ],
+      "start": "2026-12-15T07:00:00+05:30",
+      "prerequisites": [
+        "T-401"
+      ],
+      "rigging_booked": null,
+      "irreversible_after": "floor anchoring and chilled-water connection"
+    }
+  ]
+}
