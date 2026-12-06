@@ -174,20 +174,6 @@ Reproduce with `uv run python demo_amber_client.py --raw`.
 When a photo is unreadable the verdict is `NEEDS_HUMAN_REVIEW` and `guided_retake` says what to shoot again (for example "Glare on
 the serial number: tilt the phone about 15 degrees down, switch off the flash"). Schemas are in `siteproof/schemas.py`.
 
-### Screenshots (Field Companion app, synthetic Project Helios data)
-
-Captured from the running app on a 390 px phone viewport with a fake camera. Every screen is synthetic; no real people appear.
-
-| HOLD: wrong room | Needs human review: guided retake | Gate: proceed with notes |
-|---|---|---|
-| ![HOLD](docs/media/pwa-02-hold-wrong-room.png) | ![Needs review](docs/media/pwa-03-needs-review-guided-retake.png) | ![Gate](docs/media/pwa-04-gate-proceed-with-notes.png) |
-
-| Home | Offline, queued | Handoff inbox | Asset lookup |
-|---|---|---|---|
-| ![Home](docs/media/pwa-01-home.png) | ![Queued](docs/media/pwa-05-offline-queued.png) | ![Inbox](docs/media/pwa-06-handoff-inbox.png) | ![Asset](docs/media/pwa-07-asset-lookup.png) |
-
-The unedited console output of the end-to-end Amber demo (`scripts/demo_amber_mcp.py`) is in [`docs/media/demo_transcript.txt`](docs/media/demo_transcript.txt). Slides: [`docs/utellcore_pitch_designed.pptx`](docs/utellcore_pitch_designed.pptx) (designed) and [`docs/utellcore_pitch_academic.pptx`](docs/utellcore_pitch_academic.pptx) (plain, academic style).
-
 ## 5. Importing your own project records
 
 ```bash

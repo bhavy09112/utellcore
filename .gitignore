@@ -9,3 +9,11 @@ eval/dbg.json
 
 # Third-party OEM PDFs: personal/internal use only, never redistribute (see eval/ood_dataset/PROVENANCE.md)
 eval/ood_dataset/submittals/*.pdf
+docs/media/*.m4a
+
+# local media (screenshots, video, recordings) not published
+docs/media/
+state/*.mp4
+state/*.wav
+state/*.json
+state/video_tmp/
