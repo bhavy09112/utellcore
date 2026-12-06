@@ -1,7 +1,7 @@
 """Privacy guard - runs FIRST on every image.
 
 * Decoding through PIL and keeping only pixels drops EXIF/GPS metadata (exif_stripped=True); EXIF orientation is applied.
-* OpenCV HOG people detector + Haar frontal-face cascade find persons/faces; those regions are blurred in the
+* A vendored Haar frontal-face cascade (numpy-evaluated; OpenCV 5.x has no stock Haar/HOG) finds faces; those regions are blurred in the
   in-memory working copy. The original bytes are never written anywhere by this package.
 Detectors are injectable for tests (`detect_persons` / `detect_faces` arguments).
 

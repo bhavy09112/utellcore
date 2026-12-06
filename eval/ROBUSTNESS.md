@@ -4,12 +4,12 @@
 
 * **HOLD cases turned into PROCEED (unsafe): 0**
 * clean cases that became a false HOLD (alarm): 0
-* verdict overall: {'PROCEED': 23, 'NEEDS_HUMAN_REVIEW': 40, 'HOLD': 25}
+* verdict overall: {'PROCEED': 22, 'NEEDS_HUMAN_REVIEW': 40, 'HOLD': 26}
 
 | perturbation | PROCEED | HOLD | NEEDS_HUMAN_REVIEW |
 |---|---|---|---|
 | blur s=1.5 | 4 | 4 | 0 |
-| blur s=3 | 1 | 1 | 6 |
+| blur s=3 | 0 | 1 | 7 |
 | blur s=6 | 0 | 0 | 8 |
 | dark x0.35 | 2 | 3 | 3 |
 | overexposed x2.2 | 1 | 0 | 7 |
@@ -17,5 +17,5 @@
 | downscale x0.35 | 4 | 4 | 0 |
 | jpeg q=12 | 4 | 4 | 0 |
 | noise sigma=25 | 1 | 2 | 5 |
-| occlusion bar | 3 | 3 | 2 |
+| occlusion bar | 3 | 4 | 1 |
 | blur+dark+jpeg | 0 | 0 | 8 |

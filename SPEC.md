@@ -97,7 +97,7 @@ def ocr_engines_available() -> list[str]
   ONLY by the engine-agreement logic, never silently guessed (keep raw value; engine pairs expose the conflict).
 * Quality gate: variance of Laplacian (blur), fraction of near-saturated pixels (glare), min side px. Output flags; low
   quality must lower `conf`, never raise exceptions. Never raise on unreadable images; return empty/None reads with conf 0.
-* Privacy guard runs FIRST on every image: OpenCV HOG person detector + Haar frontal-face cascade (cv2.data). Detected
+* Privacy guard runs FIRST on every image: a vendored Haar frontal-face cascade evaluated in numpy (OpenCV 5.x ships no stock Haar or HOG; recall on real people is unmeasured). Detected
   regions are blurred in the working copy (original never stored), EXIF stripped, `Privacy` reported. Provide a unit test
   with a stubbed detector proving redaction blurs the box.
 * `confusable_key`: uppercase, drop spaces/hyphens/dots, map O,Q,D,@->0 ; I,L,|,!->1 ; S->5 ; B->8 ; Z->2 ; G->6.

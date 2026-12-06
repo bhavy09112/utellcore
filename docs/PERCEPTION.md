@@ -8,8 +8,8 @@ Package: `siteproof/perception/`. Public API (SPEC.md "Perception contract", unc
 ## Pipeline
 
 1. **Privacy guard (runs first).** Decode through PIL (EXIF orientation applied, all metadata dropped, so
-   `exif_stripped=True`), then the OpenCV HOG people detector (weight >= 1.0, on an 800-px copy) and the Haar
-   frontal-face cascade (`minNeighbors=7`, min 40 px). Detected boxes are pixelated and blurred in the in-memory
+   `exif_stripped=True`), then a Haar frontal-face cascade (vendored XML, evaluated in numpy because OpenCV 5.x ships no stock Haar or HOG;
+   `minNeighbors=7`, min 40 px). There is no HOG people detector on OpenCV 5.x. Detected boxes are pixelated and blurred in the in-memory
    working copy. Nothing in this package writes the original bytes anywhere. Detectors can be injected
    (`privacy.guard(img, detect_persons=..., detect_faces=...)`), and a unit test with a stub checks that the box is blurred.
 2. **Quality gate** (`quality.py`). The blur metric is the Laplacian variance of a 1000-px, sigma-1.2-denoised gray copy.
@@ -114,7 +114,7 @@ The biggest win was the ONNX Runtime thread count. The default (all logical core
   drops because the engines disagree.
 * **Zone markers** rely on the project zone-id format (`ZONE_RE`). A placard in another format is not recognised, so
   zone_marker is None (fail-safe).
-* **Privacy detectors** are classical (HOG/Haar). They miss partial or side-on people and can false-fire on
+* **Privacy detectors** are classical (Haar frontal only). They miss partial or side-on people and can false-fire on
   textures. No false positives occurred on the 30 renders (tested); recall on real people was not measured (no real
   people allowed in the dataset).
 
