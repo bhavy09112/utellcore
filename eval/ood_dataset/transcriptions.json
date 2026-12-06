@@ -1,0 +1,643 @@
+[
+  {
+    "file": "nameplates/NP01.jpg",
+    "category": "nameplate",
+    "legibility": "good",
+    "fields": {
+      "manufacturer": "MGE UPS Systems",
+      "model": "PM126-42-075",
+      "serial": "247978-15",
+      "voltage_v": "480 VAC (input); 120/208 VAC (output)",
+      "phase": "3",
+      "hz": 60,
+      "kw_or_hp_or_kva": null,
+      "other": "Power Management Module PMM; NFPA Type II; input 93 A, 3 W + GND; output 208 A, 4 W + GND; weight 1400 LBS; 01/08; UL listed 3Z26; tel 1-800-438-7373; label 5-00173-70 A00"
+    },
+    "notes": "Printed aluminium label viewed at an angle; neighbouring service-call and QA stickers."
+  },
+  {
+    "file": "nameplates/NP02.jpg",
+    "category": "nameplate",
+    "legibility": "poor",
+    "fields": {
+      "manufacturer": "TRANE (88190 Golbey, France, for TRANE BVBA)",
+      "model": "CXAM260E... (long type string; characters after 'CXAM260E' not reliably legible)",
+      "serial": "V952622",
+      "voltage_v": "400 (V/Hz/Ph 400/50/3 for compressors and fans)",
+      "phase": "3",
+      "hz": 50,
+      "kw_or_hp_or_kva": "35 kW max per compressor line (C1 and C2, 57 A max each); fans 4.51 kW max, 10.86 A",
+      "other": "year CCYY 2013; notified body no. 0038; compressor QTE 2 on C1 and 2 on C2; fan QTE 6; control 110/50/1, 720 VA; starting amps 225 A; fluid R410A; HP 44.5 bar; second TYPE field reads 390235-4; blue leak-test sticker 2020, no. 15197"
+    },
+    "notes": "Embossed values on light-grey strips with very low contrast; long type code and low-pressure/charge values not read."
+  },
+  {
+    "file": "nameplates/NP03.jpg",
+    "category": "nameplate",
+    "legibility": "good",
+    "fields": {
+      "manufacturer": "YORK by Johnson Controls (Johnson Controls Air Conditioning and Refrigeration (Wuxi) Co., Ltd)",
+      "model": "YFS205S-125W-46/50C",
+      "serial": "50681H54116024",
+      "voltage_v": "380/415",
+      "phase": "3",
+      "hz": 50,
+      "kw_or_hp_or_kva": null,
+      "other": "Semi-hermetic screw refrigeration compressor; part no. 364W51363-255; 2950 rpm; refrigerant R134a; theoretical flow 890 m3/h; date of manufacture 2015.08.24; max allowable pressure 2.1 MPa; label rev 029W26040-000 REV D"
+    },
+    "notes": "Bilingual EN/ZH; embossed values on grey fields are faded but mostly readable. LRA and weight values too faint to transcribe."
+  },
+  {
+    "file": "nameplates/NP04.jpg",
+    "category": "nameplate",
+    "legibility": "good",
+    "fields": {
+      "manufacturer": "MALMBERGS",
+      "model": "FRAME MS 711-2",
+      "serial": "1212073091",
+      "voltage_v": "230/400",
+      "phase": "3",
+      "hz": 50,
+      "kw_or_hp_or_kva": "0.37 kW / 0.5 HP",
+      "other": "Three-phase induction motor; 2730 rpm; 1.67/0.97 A; INS.CL F; IP 55; connection delta/Y"
+    }
+  },
+  {
+    "file": "nameplates/NP05.jpg",
+    "category": "nameplate",
+    "legibility": "good",
+    "fields": {
+      "manufacturer": "ASEA Brown Boveri (ABB)",
+      "model": "QWGy 800 xa 4",
+      "serial": "AW 818 174",
+      "voltage_v": "10000 (U1)",
+      "phase": "3",
+      "hz": 50,
+      "kw_or_hp_or_kva": "5000 kW",
+      "other": "Asynchronmaschine; year 1988; duty S1; cos phi 0.89; 1480 1/min; I1 335 A; 3~ star; IM B3; IP 54; Cl. F; IC W37A81; mass 15800 kg; El. VDE-0530; Micadur Compact"
+    },
+    "notes": "Trilingual header (DE/FR/EN); some fields blank (U2, I2, Mec.)."
+  },
+  {
+    "file": "nameplates/NP06.jpg",
+    "category": "nameplate",
+    "legibility": "partial",
+    "fields": {
+      "manufacturer": "Loher GmbH Elektromotorenwerke, Ruhstorf/Rott",
+      "model": "A 160 LA-V6/4",
+      "serial": "8 253 379",
+      "voltage_v": "Y/Y 380",
+      "phase": "3",
+      "hz": 50,
+      "kw_or_hp_or_kva": "4.8 / 14 kW",
+      "other": "pole-changing motor; 10 / 28 A; cos phi 0.87/0.88; 965 / 1460 U/min; Laeufer HS 4; Isol.-Kl. B; IP 44; VDE 0530"
+    },
+    "notes": "Dusty embossed values at oblique angle; kW and rpm first digits are faint (4.8 and 965)."
+  },
+  {
+    "file": "nameplates/NP07.jpg",
+    "category": "nameplate",
+    "legibility": "partial",
+    "fields": {
+      "manufacturer": "Anton Piller KG, Osterode/Harz, West-Germany",
+      "model": "NKT 115-4",
+      "serial": "1104 802",
+      "voltage_v": "400/231",
+      "phase": "3",
+      "hz": 50,
+      "kw_or_hp_or_kva": "115 kW (KVA field blank)",
+      "other": "3~ GEN.; 1500 U/min; 166 A; cos phi 0.8; Isol.-Kl. F; IP 23 S; VDE 0530; lubrication after 7200 h, 34.5 cm3 lithium soap grease"
+    },
+    "notes": "Low resolution, uneven lighting; type code partly faint."
+  },
+  {
+    "file": "nameplates/NP08.jpg",
+    "category": "nameplate",
+    "legibility": "partial",
+    "fields": {
+      "manufacturer": "AEG",
+      "model": "VDNW 22/6",
+      "serial": "2660874",
+      "voltage_v": "Y/delta 220/380",
+      "phase": "3",
+      "hz": null,
+      "kw_or_hp_or_kva": "1.1 kW",
+      "other": "cos phi 0.78; 950 rpm; currents printed as 4,5 and 2,58 (unit label hidden/ambiguous); 'D Mot' header"
+    },
+    "notes": "Heavily dusty brass plate; several fields blank; the frequency field is cut off and not transcribed."
+  },
+  {
+    "file": "nameplates/NP09.jpg",
+    "category": "nameplate",
+    "legibility": "poor",
+    "fields": {
+      "manufacturer": "TECO (Wuxi TECO Elec. & Mach. Co., Ltd)",
+      "model": null,
+      "serial": null,
+      "voltage_v": null,
+      "phase": "3",
+      "hz": null,
+      "kw_or_hp_or_kva": null,
+      "other": "3-phase induction motor; DESIGN Q/320217ACV05; vertical text 32045R09BM6E6"
+    },
+    "notes": "Rusted and dirty; stamped values (type, frame, hp/kW, volts, amps, serial) not legible with confidence; only printed headers readable."
+  },
+  {
+    "file": "nameplates/NP10.jpg",
+    "category": "nameplate",
+    "legibility": "good",
+    "fields": {
+      "manufacturer": "Westinghouse Electric & Manufacturing Company, East Pittsburgh Works, Pa., U.S.A.",
+      "model": "Marine D.C. Motor (no separate model number shown)",
+      "serial": null,
+      "voltage_v": "600 (DC)",
+      "phase": null,
+      "hz": null,
+      "kw_or_hp_or_kva": "1000 HP",
+      "other": "1320 A; 425 R.P.M.; refer to instruction book 5107"
+    },
+    "notes": "Serial reads approximately 1S7P205 (S vs 8 uncertain), so left null; DC machine, no phase or Hz."
+  },
+  {
+    "file": "nameplates/NP11.jpg",
+    "category": "nameplate",
+    "legibility": "partial",
+    "fields": {
+      "manufacturer": "MERLIN GERIN (Usine de Grenoble, France)",
+      "model": null,
+      "serial": "27761",
+      "voltage_v": "400 (secondary); primary positions 1: 14000/20500, 2: 13500/20000, 3: 13000/19500",
+      "phase": "3",
+      "hz": 50,
+      "kw_or_hp_or_kva": "630 kVA",
+      "other": "transformateur triphase 50 Hz; annee 1969; conforme a C 52-112 et HN 52-S-20; couplage Dyn11; tension de court-circuit 4 %; secondary current 909.4 A; masse totale 2295 kg; masse pyralene 592 kg"
+    },
+    "notes": "Stamped digits partially filled/shaded; primary voltage last digits and primary currents are not fully reliable (primary currents not transcribed)."
+  },
+  {
+    "file": "nameplates/NP12.jpg",
+    "category": "nameplate",
+    "legibility": "partial",
+    "fields": {
+      "manufacturer": "Trafo-Union (GEAFOL cast-resin transformer)",
+      "model": "TG 5644 D",
+      "serial": null,
+      "voltage_v": "20000 (1-3) / 400; taps 21000 and 19000",
+      "phase": null,
+      "hz": 50,
+      "kw_or_hp_or_kva": "400 kVA",
+      "other": "Baujahr 75; VDE 0532/71; Nennstrom 11.55 A / 577 A; Schaltgruppe Dyn5; Uk 5.85 %; cooling AN; IP00; weight 1.78 t; insulation class B/F; series 20 S/0.5; hand-written tag 0029"
+    },
+    "notes": "Low resolution and yellowed; serial (Nr. K7 ...) and some digits unreliable so serial left null."
+  },
+  {
+    "file": "nameplates/NP13.jpg",
+    "category": "nameplate",
+    "legibility": "partial",
+    "fields": {
+      "manufacturer": "SIME - Societa Impianti Manutenzioni Elettriche, Firenze",
+      "model": "TSA",
+      "serial": "0509",
+      "voltage_v": "primary 11000-10500-10000-9500-9000; secondary 400/231",
+      "phase": "3",
+      "hz": 50,
+      "kw_or_hp_or_kva": "25 kVA",
+      "other": "trasformatore; anno 1967; group DY11; continuous duty; outdoor (esterno); weights: total 365, oil 90, extractable 250; Ucc 4.2"
+    },
+    "notes": "Strong glare/reflection; lower rows and secondary line partially washed out."
+  },
+  {
+    "file": "nameplates/NP14.jpg",
+    "category": "nameplate",
+    "legibility": "partial",
+    "fields": {
+      "manufacturer": "Soviet-made (logo only, maker name not legible)",
+      "model": "type string begins with Cyrillic letters, '-250000/220-' (rest not reliable)",
+      "serial": "140238",
+      "voltage_v": "235 / 15.75 kV (HT/BT)",
+      "phase": null,
+      "hz": 50,
+      "kw_or_hp_or_kva": "250000 kVA",
+      "other": "transformateur; currents 614 / 9164 A; open-circuit Uk 12.3 %; winding group Yn/D-11; test voltage HT 325/750; neutral 200/400; contract no. 5312112100; produit en URSS"
+    },
+    "notes": "Corroded engraved bronze plate, French text; serial and several values need magnification; phase not stated in words (only vector group printed), so left null."
+  },
+  {
+    "file": "nameplates/NP15.jpg",
+    "category": "nameplate",
+    "legibility": "good",
+    "fields": {
+      "manufacturer": "Zhejiang Sanai Transformer Co., Ltd",
+      "model": "LZZBJ-11",
+      "serial": "31074",
+      "voltage_v": null,
+      "phase": null,
+      "hz": 50,
+      "kw_or_hp_or_kva": "5 VA, class 0.5",
+      "other": "current measuring instrument; rated current ratio 15/5 A; 1S1-1S2; rated insulation level 12/28/75 kV; standard IEC60044-1; 1S thermal current 1.5 kA; dynamic stability current 3.75 kA; date 2012 Y 11 M; made in China"
+    },
+    "notes": "Left side glare, perspective skew, dark surroundings; current transformer, not a power rating plate."
+  },
+  {
+    "file": "nameplates/NP16.jpg",
+    "category": "nameplate",
+    "legibility": "partial",
+    "fields": {
+      "manufacturer": "VEB Starkstrom-Anlagenbau Rostock (VEM)",
+      "model": "C4",
+      "serial": "140 557 103 007 18",
+      "voltage_v": "380/220",
+      "phase": null,
+      "hz": 50,
+      "kw_or_hp_or_kva": null,
+      "other": "year 1968; Nennstrom 100 A; Steuerspannung 220 V 50 Hz; IP 44F; temp range -30 to +35 C; label 'Ds' next to frequency; Made in Germany / DDR"
+    },
+    "notes": "Sun and hard shadow, rusty backdrop; phase left null: only the marking 'Ds' is printed; weight partly cut off; type field faint."
+  },
+  {
+    "file": "nameplates/NP17.jpg",
+    "category": "nameplate",
+    "legibility": "good",
+    "fields": {
+      "manufacturer": "MAFFEI-SCHWARTZKOPFF Werke, Berlin",
+      "model": "DGV 1200/250",
+      "serial": "36734",
+      "voltage_v": "5250 +/-10 %",
+      "phase": null,
+      "hz": 50,
+      "kw_or_hp_or_kva": "1200 kVA",
+      "other": "132 A; 250 rpm; cos phi 1-0.75; Errg.V 110/50; R.E.M. 1923; several fields blank"
+    },
+    "notes": "Clean cast plate; many empty boxes."
+  },
+  {
+    "file": "nameplates/NP18.jpg",
+    "category": "nameplate",
+    "legibility": "partial",
+    "fields": {
+      "manufacturer": null,
+      "model": "DG 182/8",
+      "serial": "254175",
+      "voltage_v": "2 x 3400",
+      "phase": null,
+      "hz": 50,
+      "kw_or_hp_or_kva": "1000 kVA continuous (800 kW at cos phi 0.8)",
+      "other": "generator; 147 (208 M) A; 750 Drehz.; exciter voltage 120; maker name not shown on plate"
+    },
+    "notes": "Oblique angle, low contrast brass; 'Hz' value and amps formatting slightly ambiguous."
+  },
+  {
+    "file": "nameplates/NP19.jpg",
+    "category": "nameplate",
+    "legibility": "poor",
+    "fields": {
+      "manufacturer": "URALELEKTROAPPARAT (Cyrillic)",
+      "model": "BGS-375/49-28 (Cyrillic letters, hydrogenerator type)",
+      "serial": null,
+      "voltage_v": "6300",
+      "phase": "3",
+      "hz": 50,
+      "kw_or_hp_or_kva": "4800 kVA",
+      "other": "synchronous 3-phase hydrogenerator; 440 A; cos phi 0.8; 214 rpm; runaway speed 375 rpm; rotor current 430 A; weight 75 t; GOST 5616-50; made in USSR; year 196? (last digit obscured)"
+    },
+    "notes": "Cyrillic text, rust patches; serial box faint and not transcribed; type string transliterated."
+  },
+  {
+    "file": "nameplates/NP20.jpg",
+    "category": "nameplate",
+    "legibility": "poor",
+    "fields": {
+      "manufacturer": "Marelli (A.R.C.E., Usines de Witry-les-Reims, Marne)",
+      "model": null,
+      "serial": null,
+      "voltage_v": null,
+      "phase": "3",
+      "hz": null,
+      "kw_or_hp_or_kva": null,
+      "other": "moteur asynchrone triphase; connection delta and star diagrams"
+    },
+    "notes": "Rusted motor in vegetation, stamped values mostly illegible; only maker and printed headers readable."
+  },
+  {
+    "file": "slips/SL01.jpg",
+    "category": "slip",
+    "legibility": "partial",
+    "fields": {
+      "vendor": "Mozilla Corporation (331 E. Evelyn Avenue, Mountain View, CA 94041)",
+      "document_no": null,
+      "date": "09/23/14 (shipping date)",
+      "po_or_order_no": "Neo900 UG (Customer P.O.)",
+      "line_items": [
+        {
+          "description": "Nokia N900 Cellular Phones with 3.7 Volt Li-Ion Battery (Packaged Seperately) [spelling as printed]",
+          "sku_or_code": null,
+          "qty": 55.0,
+          "unit_price": null
+        }
+      ],
+      "total": null
+    },
+    "notes": "Packing list. Pack List Number starts 'WPR002' but the rest is covered by a white bar, so document_no is null. Serial numbers are listed (prefix 356938/03/...) but partly hidden by redaction bars and are not transcribed. Total weight 17.19 LBS, unit weight 5.00 OZ, shipping method FedEx, required-by date 9/26/2014. No prices on this document."
+  },
+  {
+    "file": "slips/SL02.jpg",
+    "category": "slip",
+    "legibility": "partial",
+    "fields": {
+      "vendor": "Dairymen's League Co-operative Association, Inc., 120 West 42nd Street, New York, N.Y. (issuer of this purchase order)",
+      "document_no": null,
+      "date": "10/6/25",
+      "po_or_order_no": "WHE-8381-C",
+      "line_items": [
+        {
+          "description": "ICE",
+          "sku_or_code": null,
+          "qty": "311 TONS",
+          "unit_price": null
+        }
+      ],
+      "total": null
+    },
+    "notes": "Purchase order (form P-2038) with 'CONFIRMATION - DO NOT DUPLICATE' stamp over the lower half. Addressee omitted (private name). Ship to Wheelerville, PA; req. no. 9/29-9/30; 'to arrive at once'. Price column empty, so unit_price and total are null. Printed year shows '192' followed by hand-written date '10/6/25'."
+  },
+  {
+    "file": "slips/SL03.jpg",
+    "category": "slip",
+    "legibility": "good",
+    "fields": {
+      "vendor": "上海市宝山区潮杰百货店",
+      "document_no": "21226067",
+      "date": "2020年06月11日",
+      "po_or_order_no": null,
+      "line_items": [
+        {
+          "description": "*纸制品*信封 (paper products: envelope)",
+          "sku_or_code": null,
+          "qty": 100,
+          "unit_price": "0.1728712871"
+        }
+      ],
+      "total": "17.46 (price plus tax total, small-case, CNY)"
+    },
+    "notes": "Shanghai VAT ordinary invoice. Invoice code 031001900204. Line amount 17.29, tax rate 1 %, tax 0.17, total 17.46 (large-case text reads 壹拾柒圆肆角陆分). Seller tax ID 92310113MA1L0G8B28. Buyer name is the generic word 个人 (individual)."
+  },
+  {
+    "file": "slips/SL04.jpg",
+    "category": "slip",
+    "legibility": "partial",
+    "fields": {
+      "vendor": "VEB (B) Ziegelkombinat Erfurt, Samuel-Beck-Weg 4, Erfurt",
+      "document_no": "6019",
+      "date": null,
+      "po_or_order_no": null,
+      "line_items": [
+        {
+          "description": "HZ 150",
+          "sku_or_code": "HZ 150",
+          "qty": 300,
+          "unit_price": null
+        },
+        {
+          "description": "MZ 150 (second typed line, appears over-typed or struck)",
+          "sku_or_code": "MZ 150",
+          "qty": null,
+          "unit_price": null
+        }
+      ],
+      "total": null
+    },
+    "notes": "Brickworks delivery note. Quantity 300 is hand-written in purple next to the first typed line. Blue stamp reads 'VEB Ziegelwerke 5601 Ferna'. Date written by hand ('4.9.' followed by two unclear digits), so date is null. 'Baustelle' entry hand-written 'w.o.' (not transcribed as a field). Prices (E. Pr.) blank."
+  },
+  {
+    "file": "slips/SL05.jpg",
+    "category": "slip",
+    "legibility": "partial",
+    "fields": {
+      "vendor": "Donner-Bräu (Fassbier-Lieferschein), Saarlouis",
+      "document_no": "03706",
+      "date": "29.11.51",
+      "po_or_order_no": null,
+      "line_items": [
+        {
+          "description": "Lager keg beer, litres total (hand-written column sum)",
+          "sku_or_code": null,
+          "qty": 193,
+          "unit_price": null
+        },
+        {
+          "description": "Spezial keg beer, litres total (hand-written column sum)",
+          "sku_or_code": null,
+          "qty": 224,
+          "unit_price": null
+        }
+      ],
+      "total": "18979 (Rechnung: 12320 + 6659; currency not stated)"
+    },
+    "notes": "Hand-written pencil entries on a printed form. Individual keg numbers and per-keg litres are too faint to transcribe reliably, only the printed column totals 193 and 224 and the invoice figures 12320, 6659 and 18979 are recorded (they add up). Recipient name omitted."
+  },
+  {
+    "file": "slips/SL06.jpg",
+    "category": "slip",
+    "legibility": "poor",
+    "fields": {
+      "vendor": "A. G. Schlossbrauerei, Neunkirchen / Völklingen",
+      "document_no": "21893 A",
+      "date": "27.4.1953 (year faint)",
+      "po_or_order_no": null,
+      "line_items": [
+        {
+          "description": "Schloßpils (hand-written amount 28.055 Frs)",
+          "sku_or_code": null,
+          "qty": null,
+          "unit_price": null
+        },
+        {
+          "description": "Starkbier (hand-written amount 3.915 Frs)",
+          "sku_or_code": null,
+          "qty": null,
+          "unit_price": null
+        }
+      ],
+      "total": "31.970 Frs (Summe, faint; equals 28.055 + 3.915)"
+    },
+    "notes": "Very faint pencil entries. Keg numbers and litres in the Schloß-Pils and Starkbier columns are not reliable and are not transcribed. Blue hand-written note 'W. 177' not recorded. Recipient name omitted."
+  },
+  {
+    "file": "slips/SL07.jpg",
+    "category": "slip",
+    "legibility": "partial",
+    "fields": {
+      "vendor": "The Alloa Coal Co., Ltd., Alloa",
+      "document_no": null,
+      "date": "11 Feb 1946",
+      "po_or_order_no": null,
+      "line_items": [
+        {
+          "description": "Craigrie Best (hand-written on the Dross line)",
+          "sku_or_code": null,
+          "qty": "1 ton 2 cwts",
+          "unit_price": null
+        }
+      ],
+      "total": null
+    },
+    "notes": "Printed quality list (Bannockburn Wallsend, Devon Valley Jewel, Devon Ell, Splint, Treble Nuts, Dross) with a single hand-written entry. Price columns empty. 'Carted by' and 'Weight attested by' names are hand-written and not transcribed."
+  },
+  {
+    "file": "slips/SL08.jpg",
+    "category": "slip",
+    "legibility": "poor",
+    "fields": {
+      "vendor": "Unterberger & Comp., Kolonialwaren-Großhandlung, Innsbruck, Herzog Friedrichstraße 26",
+      "document_no": "8202",
+      "date": "12.9. (year printed as '193' plus one unclear digit)",
+      "po_or_order_no": null,
+      "line_items": [
+        {
+          "description": "Amerik. Fette (hand-written, first line)",
+          "sku_or_code": null,
+          "qty": "25 kg",
+          "unit_price": null
+        }
+      ],
+      "total": null
+    },
+    "notes": "Purple pencil cursive handwriting; only the first item line is read with moderate confidence. Remaining lines (sugar, rice, semolina, potato flour, chocolate, mixed goods) are not transcribed. Customer name and town omitted."
+  },
+  {
+    "file": "slips/SL09.jpg",
+    "category": "slip",
+    "legibility": "partial",
+    "fields": {
+      "vendor": "VEB Rauchwarenkombinat Leipzig, Brandenburger Straße 14-16, Leipzig C1",
+      "document_no": "109827",
+      "date": "20.4.64",
+      "po_or_order_no": null,
+      "line_items": [
+        {
+          "description": "1 schwarzgef. Lammstck. mtl I 'Zwickau' m88 (hand-written)",
+          "sku_or_code": "Na/174",
+          "qty": 1,
+          "unit_price": null
+        }
+      ],
+      "total": null
+    },
+    "notes": "Printed delivery note with blue-ink handwriting and rubber stamps over the lines. Two amounts follow the item ('307,26' and '370,-') but which is unit price and which is line total is not clear, so both price fields are null. Purpose line 'zweckgebunden fuer Koelln Fuss Bereich 144' not transcribed as a field."
+  },
+  {
+    "file": "slips/SL10.jpg",
+    "category": "slip",
+    "legibility": "partial",
+    "fields": {
+      "vendor": "Libreria Espaxs Editorial, Avda. Virgen de Montserrat 220, Barcelona-13",
+      "document_no": "051663",
+      "date": "10 de [month illegible] de 1969",
+      "po_or_order_no": null,
+      "line_items": [
+        {
+          "description": "Opitz tomos 4-5-7 (hand-written)",
+          "sku_or_code": null,
+          "qty": null,
+          "unit_price": "2500"
+        }
+      ],
+      "total": "7.500 pesetas"
+    },
+    "notes": "Hand-written entries on printed form. Quantity digit in 'Ejemplares' is ambiguous (looks like 1), so qty is null even though 7,500 = 3 x 2,500. Written place 'Mislata Valencia'. Also hand-written 'Reembolso' and 'Nota de Suscripcion'. Customer line redacted in white."
+  },
+  {
+    "file": "slips/SL11.jpg",
+    "category": "slip",
+    "legibility": "partial",
+    "fields": {
+      "vendor": "H. G. Behr, Bergedorf (sender, label initials H. G. B.)",
+      "document_no": "3521 (hand-written, last digit faint)",
+      "date": "22 Okt. 1930",
+      "po_or_order_no": null,
+      "line_items": [],
+      "total": null
+    },
+    "notes": "Consignment label glued on a timber board. Printed 'Von Station Bergedorf', stamped destination 'nach Station: Boizenburg-Elbe'. The count of bundles/pieces ('Die Sendung besteht aus ... Bund ... Stueck') is hand-written but too faint, so line_items is empty."
+  },
+  {
+    "file": "slips/SL12.jpg",
+    "category": "slip",
+    "legibility": "poor",
+    "fields": {
+      "vendor": null,
+      "document_no": null,
+      "date": null,
+      "po_or_order_no": null,
+      "line_items": [],
+      "total": null
+    },
+    "notes": "Railway consignment label on a wooden crate: printed 'Von Schweinfurt-Sennfeld ... nach Station'. Blue cursive entries (number, date and destination station) are partly illegible: number looks like 68?, date like '16 [month] 33' and destination starts with 'Neustadt'. Nothing recorded with high confidence except the printed origin station Schweinfurt-Sennfeld."
+  },
+  {
+    "file": "slips/SL13.jpg",
+    "category": "slip",
+    "legibility": "partial",
+    "fields": {
+      "vendor": null,
+      "document_no": null,
+      "date": null,
+      "po_or_order_no": null,
+      "line_items": [
+        {
+          "description": "J.STB PROMO",
+          "sku_or_code": null,
+          "qty": null,
+          "unit_price": "17500"
+        },
+        {
+          "description": "Y.B.BAT",
+          "sku_or_code": null,
+          "qty": null,
+          "unit_price": "46000"
+        },
+        {
+          "description": "Y.BASO PROM",
+          "sku_or_code": null,
+          "qty": null,
+          "unit_price": "27500"
+        }
+      ],
+      "total": "91000"
+    },
+    "notes": "Thermal retail receipt. Vendor name, address, date and time are blurred by the dataset authors. Only a single price per line is printed, recorded in unit_price (it is the line amount). CASH 91000. Quantities not printed."
+  },
+  {
+    "file": "slips/SL14.jpg",
+    "category": "slip",
+    "legibility": "poor",
+    "fields": {
+      "vendor": null,
+      "document_no": null,
+      "date": null,
+      "po_or_order_no": null,
+      "line_items": [
+        {
+          "description": "ICE BLACKCOFFE",
+          "sku_or_code": null,
+          "qty": 2,
+          "unit_price": "82000 (line amount)"
+        },
+        {
+          "description": "AVOCADO COFFEE",
+          "sku_or_code": null,
+          "qty": 1,
+          "unit_price": "61000 (line amount)"
+        },
+        {
+          "description": "CHIKEN KATSU FF",
+          "sku_or_code": null,
+          "qty": 1,
+          "unit_price": "51000 (line amount)"
+        }
+      ],
+      "total": "174600"
+    },
+    "notes": "Crumpled thermal receipt on a notebook, low contrast. Sub total 194,000, discount 19,400, total 174,600, cash 200,000, change 25,400. Vendor, address and date blurred by the dataset authors. Printed quantity column shows 2, 1, 1."
+  }
+]
